@@ -1,0 +1,113 @@
+import React from 'react';
+import { Compass, EnvelopeSimple, Hospital, MapPin, Phone } from '@phosphor-icons/react';
+
+export interface HealthCenterCardProps {
+  name: string;
+  address: string;
+  distanceLabel: string;
+  onEmailClick?: () => void;
+  onPhoneClick?: () => void;
+}
+
+export const HealthCenterCard: React.FC<HealthCenterCardProps> = ({
+  name,
+  address,
+  distanceLabel,
+  onEmailClick,
+  onPhoneClick,
+}) => {
+  return (
+    <div
+      style={{
+        background: '#FFFFFF',
+        borderRadius: 18,
+        padding: '14px 16px',
+        fontFamily: 'var(--font-sans)',
+        boxShadow: '0 2px 10px rgba(32, 85, 84, 0.05)',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          paddingBottom: 10,
+          borderBottom: '1px solid #EEF4F4',
+        }}
+      >
+        <span style={{ color: 'var(--vaxie-teal-500)', display: 'inline-flex' }}>
+          <Hospital size={20} weight="regular" />
+        </span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--vaxie-teal-500)' }}>{name}</span>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '10px 0',
+          borderBottom: '1px solid #EEF4F4',
+          color: '#5A6A6A',
+          fontSize: 13,
+        }}
+      >
+        <MapPin size={18} weight="regular" style={{ flexShrink: 0 }} />
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{address}</span>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingTop: 10,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#5A6A6A', fontSize: 13 }}>
+          <Compass size={16} weight="regular" />
+          <span>{distanceLabel}</span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button
+            type="button"
+            aria-label={`Enviar e-mail para ${name}`}
+            onClick={onEmailClick}
+            style={{
+              width: 'var(--vaxie-touch-min)',
+              height: 'var(--vaxie-touch-min)',
+              background: 'none',
+              border: 'none',
+              color: 'var(--vaxie-teal-500)',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <EnvelopeSimple size={20} weight="regular" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Ligar para ${name}`}
+            onClick={onPhoneClick}
+            style={{
+              width: 'var(--vaxie-touch-min)',
+              height: 'var(--vaxie-touch-min)',
+              background: 'none',
+              border: 'none',
+              color: 'var(--vaxie-teal-500)',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Phone size={20} weight="regular" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

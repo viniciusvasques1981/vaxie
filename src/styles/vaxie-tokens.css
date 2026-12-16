@@ -1,0 +1,425 @@
+/* Vaxie Design System — Tokens & Personalização
+ * Tipografia: 100% Outfit
+ * Paleta: Teal (#359695 / #47B5B3), Mint (#E3F3F2), Amber (#FBB04C), Coral (#C25B5B)
+ */
+
+:root, [data-theme="light"] {
+  /* Tipografia 100% Outfit */
+  --font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Outfit", "Helvetica Neue", Arial, sans-serif;
+
+  /* Paleta de marca Vaxie */
+  --vaxie-teal-50: #E3F3F2;
+  --vaxie-teal-100: #CDE8E6;
+  --vaxie-teal-200: #9FD6D4;
+  --vaxie-teal-400: #63C4C2;
+  --vaxie-teal-500: #47B5B3;
+  --vaxie-teal-600: #359695;
+  --vaxie-teal-700: #287B7A;
+  --vaxie-teal-800: #1D5E5D;
+
+  --vaxie-amber-400: #FBB04C;
+  --vaxie-amber-500: #EE9B2F;
+  --vaxie-amber-600: #C87412;
+
+  --vaxie-coral-500: #C25B5B;
+  --vaxie-coral-600: #A64343;
+  --vaxie-coral-bg: #FBEAEA;
+
+  /* Mapeamento semântico Vaxie */
+  --bg: #E3F3F2;
+  --bg-top: #EFF9F8;
+  --bg-glow: rgba(71, 181, 179, 0.16);
+  --bg-glow-ink: rgba(40, 123, 122, 0.08);
+  --bg-dot: rgba(40, 123, 122, 0.14);
+  --bg-dot-soft: rgba(40, 123, 122, 0.09);
+
+  --surface: #FFFFFF;
+  --surface-2: #F0F7F7;
+  --ink: #243434;
+  --muted: #5A7070;
+  --faded: #8DA3A3;
+  --line: #CCE3E2;
+  --control-border: #6A8A89;
+  --toggle-track-off: #D6E7E6;
+  --control-on: var(--vaxie-teal-500);
+
+  --accent: var(--vaxie-amber-400);
+  --accent-text: var(--vaxie-amber-600);
+  --on-accent: #FFFFFF;
+
+  --cyan: var(--vaxie-teal-600);
+  --on-cyan: #FFFFFF;
+  --focus: var(--vaxie-teal-500);
+
+  --primary: var(--vaxie-teal-500);
+  --on-primary: #FFFFFF;
+
+  --danger: var(--vaxie-coral-500);
+  --on-danger: #FFFFFF;
+  --tab-indicator: var(--vaxie-teal-600);
+
+  --field-bg: #FFFFFF;
+  --field-border: #D4E7E6;
+  --field-ring: rgba(71, 181, 179, 0.22);
+  --field-ring-error: rgba(194, 91, 91, 0.18);
+  --field-ring-warning: rgba(251, 176, 76, 0.22);
+
+  --glass-surface: rgba(255, 255, 255, 0.85);
+  --glass-line: rgba(40, 123, 122, 0.14);
+  --glass-muted: #4E6666;
+
+  --status-ok-bg: #DFF4F3;
+  --status-ok-fg: #1F7371;
+  --status-watch-bg: #FFF1D9;
+  --status-watch-fg: #9A5B0A;
+  --status-alert-bg: #FBEAEA;
+  --status-alert-fg: #A64343;
+  --status-info-bg: #E3F1F8;
+  --status-info-fg: #266482;
+  --status-neutral-bg: #EEF4F4;
+  --status-neutral-fg: #5A7070;
+
+  --shadow-popover: 0 10px 28px rgba(32, 85, 84, 0.12);
+  --shadow-modal: 0 24px 64px rgba(20, 62, 61, 0.22);
+
+  /* Raios arredondados suaves característicos das telas Vaxie */
+  --radius-field: 999px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+}
+
+[data-theme="dark"] {
+  --font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Outfit", "Helvetica Neue", Arial, sans-serif;
+
+  --bg: #0E1B1B;
+  --bg-top: #132525;
+  --bg-glow: rgba(71, 181, 179, 0.14);
+  --bg-glow-ink: rgba(227, 243, 242, 0.05);
+  --surface: #152626;
+  --surface-2: #1D3333;
+  --ink: #ECF6F5;
+  --muted: #9DB8B7;
+  --faded: #5B7877;
+  --line: #254040;
+  --control-border: #6D9492;
+  --toggle-track-off: #274141;
+  --control-on: #5AC8C6;
+
+  --accent: #FBB04C;
+  --accent-text: #FBB04C;
+  --on-accent: #1B140A;
+
+  --cyan: #5AC8C6;
+  --on-cyan: #0B1919;
+  --primary: #47B5B3;
+  --on-primary: #FFFFFF;
+
+  --danger: #D87272;
+  --on-danger: #FFFFFF;
+
+  --field-bg: #1B3030;
+  --field-border: #2B4A4A;
+  --glass-surface: rgba(21, 38, 38, 0.86);
+  --glass-line: rgba(90, 200, 198, 0.16);
+  --glass-muted: #A9C2C1;
+
+  --status-ok-bg: #163635;
+  --status-ok-fg: #6FD6D4;
+  --status-watch-bg: #3A2A12;
+  --status-watch-fg: #FBB04C;
+  --status-alert-bg: #3A1D1D;
+  --status-alert-fg: #F08A8A;
+}
+
+/* Ajustes tipográficos Outfit para escalas de destaque Vaxie */
+.display {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.title-page {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.title-section {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.card-title {
+  font-weight: 600;
+}
+
+.body {
+  font-weight: 400;
+}
+
+/* Superfícies temáticas das telas Vaxie */
+.vaxie-teal-surface {
+  background: linear-gradient(180deg, #4AB3B1 0%, #339594 100%);
+  color: #FFFFFF;
+}
+
+.vaxie-mint-surface {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.vaxie-cta-amber {
+  background: var(--vaxie-amber-400) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  font-weight: 600 !important;
+}
+
+.vaxie-cta-amber:hover {
+  background: var(--vaxie-amber-500) !important;
+}
+
+.vaxie-cta-coral {
+  background: var(--vaxie-coral-500) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  font-weight: 500 !important;
+}
+
+.vaxie-cta-coral:hover {
+  background: var(--vaxie-coral-600) !important;
+}
+
+/* =========================================================
+ * ERGONOMIA MOBILE (Medidas, Touch Targets & Safe Areas)
+ * ========================================================= */
+:root {
+  --vaxie-touch-min: 44px;          /* Alvo mínimo de toque (WCAG / Apple HIG) */
+  --vaxie-input-height: 48px;       /* Altura confortável para inputs mobile em pílula */
+  --vaxie-header-height: 56px;      /* Header mobile (sem safe-area) */
+  --vaxie-tabbar-height: 64px;      /* Bottom Tab Bar (sem safe-area) */
+  --vaxie-sheet-radius: 28px;       /* Raio superior de Bottom Sheets */
+  --vaxie-safe-top: env(safe-area-inset-top, 0px);
+  --vaxie-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Inputs personalizados para o estilo pílula mobile do Vaxie */
+.vaxie-mobile-scope input[type="text"],
+.vaxie-mobile-scope input[type="search"],
+.vaxie-mobile-scope input[type="date"],
+.vaxie-mobile-scope input[type="number"],
+.vaxie-mobile-scope select {
+  min-height: var(--vaxie-input-height);
+  border-radius: 999px !important;
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 14px !important;
+}
+
+.vaxie-mobile-scope label {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--vaxie-teal-700) !important;
+}
+
+/* Bottom Sheet mobile nativo para modais rápidos */
+.vaxie-bottom-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 27, 27, 0.52);
+  backdrop-filter: blur(3px);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.vaxie-bottom-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  color: var(--ink);
+  border-top-left-radius: var(--vaxie-sheet-radius);
+  border-top-right-radius: var(--vaxie-sheet-radius);
+  padding: 12px 20px calc(24px + var(--vaxie-safe-bottom));
+  box-shadow: var(--shadow-modal);
+  font-family: var(--font-sans);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.vaxie-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 0 auto 14px;
+}
+
+/* =========================================================
+ * FUNDOS COM DEGRADÊS LEVES, VIDRO (BLUR) & MOVIMENTO
+ * ========================================================= */
+:root {
+  --vaxie-ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --vaxie-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --vaxie-glass-light: rgba(255, 255, 255, 0.72);
+  --vaxie-glass-light-border: rgba(255, 255, 255, 0.78);
+  --vaxie-glass-teal: rgba(255, 255, 255, 0.16);
+  --vaxie-glass-teal-border: rgba(255, 255, 255, 0.28);
+}
+
+/* Fundos atmosféricos suaves */
+.vaxie-bg-mint-mesh {
+  background:
+    radial-gradient(640px circle at 8% -4%, rgba(71, 181, 179, 0.18), transparent 60%),
+    radial-gradient(520px circle at 96% 14%, rgba(251, 176, 76, 0.10), transparent 55%),
+    radial-gradient(600px circle at 50% 100%, rgba(53, 150, 149, 0.12), transparent 65%),
+    linear-gradient(180deg, #EFF9F8 0%, #DFEFEF 100%);
+}
+
+.vaxie-bg-teal-mesh {
+  background:
+    radial-gradient(320px circle at 18% 8%, rgba(255, 255, 255, 0.18), transparent 65%),
+    radial-gradient(280px circle at 88% 72%, rgba(251, 176, 76, 0.14), transparent 65%),
+    linear-gradient(160deg, #54C4C1 0%, #359695 52%, #237271 100%);
+  color: #FFFFFF;
+}
+
+.vaxie-bg-amber-glow {
+  background:
+    radial-gradient(360px circle at 80% 15%, rgba(255, 255, 255, 0.28), transparent 60%),
+    linear-gradient(145deg, #FFC46B 0%, #FBB04C 55%, #EE9726 100%);
+  color: #FFFFFF;
+}
+
+/* Superfícies translúcidas com desfoque */
+.vaxie-glass-card {
+  background: var(--vaxie-glass-light);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--vaxie-glass-light-border);
+  box-shadow: 0 10px 30px rgba(28, 84, 83, 0.08);
+}
+
+.vaxie-glass-teal-card {
+  background: var(--vaxie-glass-teal);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid var(--vaxie-glass-teal-border);
+  box-shadow: 0 12px 32px rgba(15, 58, 57, 0.16);
+}
+
+.vaxie-header-glass-mint {
+  background: rgba(205, 232, 230, 0.72);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.vaxie-header-glass-teal {
+  background: rgba(29, 98, 97, 0.28);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.vaxie-tabbar-glass {
+  background: rgba(247, 250, 250, 0.82);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-top: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+/* Interação tátil e movimento em botões e cards */
+.vaxie-btn-motion {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 200ms var(--vaxie-ease-spring),
+    box-shadow 220ms var(--vaxie-ease-out),
+    filter 180ms ease;
+}
+
+.vaxie-btn-motion:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.03);
+}
+
+.vaxie-btn-motion:active {
+  transform: scale(0.96) translateY(0);
+}
+
+.vaxie-btn-teal-glow {
+  background: linear-gradient(135deg, #56C5C2 0%, #3B9F9D 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(59, 159, 157, 0.28);
+}
+
+.vaxie-btn-teal-glow:hover {
+  box-shadow: 0 12px 26px rgba(59, 159, 157, 0.38);
+}
+
+.vaxie-btn-amber-glow {
+  background: linear-gradient(135deg, #FFC163 0%, #F49E2C 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(244, 158, 44, 0.32);
+}
+
+.vaxie-btn-amber-glow:hover {
+  box-shadow: 0 12px 26px rgba(244, 158, 44, 0.44);
+}
+
+.vaxie-btn-coral-glow {
+  background: linear-gradient(135deg, #D06C6C 0%, #B74E4E 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(183, 78, 78, 0.26);
+}
+
+.vaxie-btn-coral-glow:hover {
+  box-shadow: 0 12px 26px rgba(183, 78, 78, 0.36);
+}
+
+.vaxie-row-motion {
+  transition:
+    transform 200ms var(--vaxie-ease-spring),
+    box-shadow 200ms var(--vaxie-ease-out),
+    background-color 180ms ease;
+}
+
+.vaxie-row-motion:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(20, 62, 61, 0.12) !important;
+}
+
+.vaxie-row-motion:active {
+  transform: scale(0.985);
+}
+
+.vaxie-row-motion .vaxie-chevron {
+  transition: transform 200ms var(--vaxie-ease-spring);
+}
+
+.vaxie-row-motion:hover .vaxie-chevron {
+  transform: translateX(3px);
+}
+
+@keyframes vaxieSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vaxie-bottom-sheet {
+  animation: vaxieSheetUp 280ms var(--vaxie-ease-out);
+}
+
+

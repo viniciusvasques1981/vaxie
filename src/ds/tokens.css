@@ -1,0 +1,401 @@
+/* ConviverOS — generated from tokens.json */
+:root, [data-theme="light"] {
+  --bg: #f4efe8; /* Fundo da página: greige quente das paredes no claro, marrom quase preto no escuro. */
+  --bg-top: #faf7f2; /* Topo do degradê vertical do fundo (PageBackground), um passo acima de bg; desce até bg em size-bg-fade. Só fundo. */
+  --bg-glow: rgba(180,85,58,0.10); /* Mancha de luz terracota (accent a 10%) no fundo da página, à direita e no alto. Decorativa. */
+  --bg-glow-ink: rgba(36,29,23,0.05); /* Mancha de luz em tinta a 5%, à esquerda e embaixo no fundo da página. Decorativa. */
+  --bg-dot: rgba(36,29,23,0.15); /* Pontos de 1px da grade do fundo da página, como a palhinha do moodboard. Decorativa; nunca fundo de texto. */
+  --bg-dot-soft: rgba(36,29,23,0.11); /* Pontos da grade do fundo abaixo de 720px de largura. */
+  --surface: #fffcf7; /* Superfície de cards, campos, tabelas e menus. */
+  --surface-2: #ede4d7; /* Superfície rebaixada em tom de carvalho claro: trilho de abas, chips neutros, linhas selecionadas, série Planejado no escuro. */
+  --ink: #241d17; /* Texto principal e ícones sobre bg, surface e surface-2 (≥ 12:1 nos dois temas). */
+  --muted: #66584b; /* Texto secundário, metadados e legendas sobre bg, surface e surface-2 (≥ 5,4:1). */
+  --faded: #8f8070; /* Só títulos decorativos de 32px ou mais (3,1:1). Nunca texto comum. */
+  --line: #e2d8ca; /* Linha decorativa: divisórias, bordas de card e de tabela. */
+  --control-border: #857565; /* Borda de controles de formulário (Checkbox, Radio, gatilho do Dropdown): ≥ 3,5:1 sobre bg, surface e surface-2. */
+  --toggle-track-off: #e4dbce; /* Trilho do Toggle desligado, no padrão Apple (exceção de contraste registrada no README). */
+  --control-on: var(--cyan); /* Cor de ligado/marcado do Toggle, Checkbox e Radio (tint do padrão Apple), em sálvia (cyan). */
+  --danger: var(--status-alert-fg); /* Fundo do botão de ação destrutiva (Button variant="danger"), ex.: Excluir, Cancelar tarefa. */
+  --on-danger: #ffffff; /* Texto e ícone sobre danger (botão destrutivo). */
+  --tab-indicator: var(--accent-text); /* Traço de 2px da aba ativa, em terracota: marca o item selecionado. No claro usa accent-text (≥ 3:1 para elemento gráfico). */
+  --field-bg: #fffcf7; /* Fundo dos campos de texto. */
+  --field-border: var(--line); /* Borda discreta dos campos de texto, herdada do PMStudio (abaixo de 3:1, exceção registrada); erro e alerta usam borda forte. */
+  --field-ring: rgba(78,104,73,0.15); /* Halo do campo em foco, em sálvia. */
+  --field-ring-error: rgba(150,47,30,0.12); /* Halo do campo com erro. */
+  --field-ring-warning: rgba(118,80,6,0.12); /* Halo do campo com alerta. */
+  --glass-surface: rgba(255,252,247,0.8); /* Vidro: surface a 80%, com blur-glass. Cards, indicadores, painéis, Modal, Drawer e Toast. */
+  --glass-line: rgba(36,29,23,0.08); /* Borda de 1px do vidro. */
+  --glass-muted: #554739; /* Texto secundário sobre vidro: ≥ 4,7:1 no pior caso (vidro sobre ink, accent ou cyan). */
+  --tooltip-bg: rgba(36,29,23,0.92); /* Fundo do Tooltip. */
+  --tooltip-fg: #f6f0e8; /* Texto do Tooltip sobre tooltip-bg (≥ 10:1). */
+  --skeleton-base: rgba(36,29,23,0.06); /* Bloco do Skeleton. */
+  --skeleton-shine: rgba(255,252,247,0.7); /* Brilho que percorre o Skeleton. */
+  --rule: rgba(36,29,23,0.35); /* Borda no hover de cards e linhas. */
+  --chip: rgba(36,29,23,0.06); /* Fundo do Chip e de pílulas neutras. */
+  --hair: rgba(78,104,73,0.35); /* Linha fina de destaque em sálvia (régua do dia, guias de gráfico). */
+  --accent: #b4553a; /* Terracota, cor da marca: o que está selecionado e o “agora”, preenchimentos de destaque, série Projetado, logotipo. Como texto no claro, use accent-text. */
+  --accent-text: #9a4430; /* Terracota como texto ou ícone: item ativo, asterisco de obrigatório, links de destaque (≥ 5,6:1 sobre bg e surface). */
+  --on-accent: #ffffff; /* Texto e ícone sobre accent (≥ 4,8:1). */
+  --cyan: #4e6849; /* Sálvia, cor funcional (mantém o nome do token herdado): ação, dado medido, controle ligado, foco, progresso. Texto permitido sobre bg, surface e surface-2 (≥ 4,9:1). */
+  --on-cyan: #ffffff; /* Texto e ícone sobre cyan (caixa marcada, radio, toggle). */
+  --focus: var(--cyan); /* Anel de foco: contorno de 2px com 3px de afastamento em todo elemento interativo. */
+  --primary: var(--ink); /* Fundo do botão principal, em ink (marrom quase preto no claro), como os detalhes pretos do moodboard. */
+  --on-primary: var(--bg); /* Texto do botão principal (≥ 14:1). */
+  --status-ok-bg: #e1eadb; /* Fundo do status positivo: Em dia, Concluído, Confirmada. */
+  --status-ok-fg: #3b5a36; /* Texto e ícone do status positivo sobre status-ok-bg (≥ 6,2:1). */
+  --status-watch-bg: #f7e8c6; /* Fundo do status de atenção: Atenção (vence em até 15 dias), Em análise. */
+  --status-watch-fg: #765006; /* Texto e ícone do status de atenção sobre status-watch-bg (≥ 5,9:1). */
+  --status-alert-bg: #f5dcd3; /* Fundo do status de alerta: Vencido, Recusada, erro. */
+  --status-alert-fg: #962f1e; /* Texto e ícone do status de alerta sobre status-alert-bg (≥ 5,9:1); também fundo do botão danger. */
+  --status-info-bg: #e2e9f2; /* Fundo do status informativo: Agendado, Aberto, avisos neutros. */
+  --status-info-fg: #2f5682; /* Texto e ícone do status informativo sobre status-info-bg (≥ 6,1:1). Único azul do sistema, só em status. */
+  --status-neutral-bg: var(--surface-2); /* Fundo de Não aplicável, Rascunho, Cancelado. */
+  --status-neutral-fg: var(--muted); /* Texto sobre status-neutral-bg. */
+  --category-product: var(--cyan); /* Ponto de categoria em sálvia na etiqueta (Tag), por exemplo Manutenção. */
+  --category-project: var(--accent); /* Ponto de categoria em terracota na etiqueta (Tag), por exemplo Assembleia. */
+  --series-actual: var(--cyan); /* Barra de Realizado nos gráficos (receitas e despesas do mês). */
+  --series-planned: #d7c8b3; /* Série Planejado nos gráficos (orçamento previsto). */
+  --series-projected: var(--accent); /* Contorno tracejado de Projetado nos gráficos, em terracota. */
+  --series-target: var(--ink); /* Linha de referência nos gráficos (orçamento ou meta). */
+  --wood: #d9c3a0; /* Carvalho claro do moodboard. Só preenchimento decorativo (capa, ilustrações de estado vazio); nunca fundo de texto. */
+  --mahogany: #6a3426; /* Madeira escura do piso do moodboard. Só preenchimento decorativo, em pequenas áreas. */
+  --shadow-none: none; /* Padrão: o sistema separa por borda (line), não por sombra, como o PMStudio. */
+  --shadow-modal: 0 24px 64px rgba(0,0,0,0.18); /* Só Modal e Drawer, sobre o fundo esmaecido. */
+  --shadow-popover: 0 8px 24px rgba(0,0,0,0.12); /* Camadas que flutuam sem fundo esmaecido: popover do DatePicker e BottomNav em pílula. */
+  --illustration-bg: #ebe2d1; /* Papel das ilustrações: fundo da moldura das imagens do grupo Ilustracoes. */
+  --on-illustration: #241d17; /* Texto sobre illustration-bg (cartão de imagem "banner"), igual nos dois temas: ≥ 11:1 sobre o papel das ilustrações. */
+  --on-illustration-muted: #5a4c3f; /* Texto secundário sobre illustration-bg, igual nos dois temas (≥ 5,7:1). */
+  --on-illustration-accent: #9a4430; /* Sobrelinha e link em terracota sobre illustration-bg, igual nos dois temas (≥ 4,5:1). */
+  --on-illustration-inverse: #fffcf7; /* Texto do botão principal sobre illustration-bg, cujo fundo é on-illustration (16:1). */
+}
+[data-theme="dark"] {
+  --bg: #171412;
+  --bg-top: #221e1a;
+  --bg-glow: rgba(217,120,90,0.10);
+  --bg-glow-ink: rgba(242,235,226,0.05);
+  --bg-dot: rgba(242,235,226,0.15);
+  --bg-dot-soft: rgba(242,235,226,0.11);
+  --surface: #1f1b18;
+  --surface-2: #2d2723;
+  --ink: #f2ebe2;
+  --muted: #a99b8c;
+  --faded: #6f6358;
+  --line: #302a25;
+  --control-border: #8e8173;
+  --toggle-track-off: #3b3530;
+  --control-on: var(--cyan);
+  --danger: var(--status-alert-fg);
+  --on-danger: #171412;
+  --tab-indicator: var(--accent);
+  --field-bg: rgba(255,245,235,0.05);
+  --field-border: var(--line);
+  --field-ring: rgba(163,184,156,0.18);
+  --field-ring-error: rgba(232,145,122,0.18);
+  --field-ring-warning: rgba(232,184,90,0.18);
+  --glass-surface: rgba(31,27,24,0.8);
+  --glass-line: rgba(255,245,235,0.08);
+  --glass-muted: #c3b5a5;
+  --tooltip-bg: rgba(62,54,47,0.92);
+  --tooltip-fg: #f2ebe2;
+  --skeleton-base: rgba(255,245,235,0.08);
+  --skeleton-shine: rgba(255,245,235,0.08);
+  --rule: rgba(255,245,235,0.4);
+  --chip: rgba(255,245,235,0.08);
+  --hair: rgba(163,184,156,0.3);
+  --accent: #d9785a;
+  --accent-text: var(--accent);
+  --on-accent: #171412;
+  --cyan: #a3b89c;
+  --on-cyan: #171412;
+  --focus: var(--cyan);
+  --primary: var(--ink);
+  --on-primary: var(--bg);
+  --status-ok-bg: #25321f;
+  --status-ok-fg: #9dc28f;
+  --status-watch-bg: #3f321a;
+  --status-watch-fg: #e8b85a;
+  --status-alert-bg: #3a1f17;
+  --status-alert-fg: #e8917a;
+  --status-info-bg: #1e2937;
+  --status-info-fg: #96b5dc;
+  --status-neutral-bg: var(--surface-2);
+  --status-neutral-fg: var(--muted);
+  --category-product: var(--cyan);
+  --category-project: var(--accent);
+  --series-actual: var(--cyan);
+  --series-planned: color-mix(in srgb, var(--muted) 55%, transparent); /* Previsto legível sobre a superfície escura. */
+  --series-projected: var(--accent);
+  --series-target: var(--ink);
+  --wood: #b79e79;
+  --mahogany: #8a4a37;
+  --shadow-none: none;
+  --shadow-modal: 0 24px 64px rgba(0,0,0,0.6);
+  --shadow-popover: 0 8px 24px rgba(0,0,0,0.5);
+}
+:root {
+  --space-1: 4px; /* Gap entre glifo e texto. */
+  --space-1-5: 6px; /* Meio passo, só entre glifo e texto ou dentro de controles compactos: gap de Tag, Dropdown, Progress e rodapé do Card, padding do Tooltip. Nunca entre blocos. */
+  --space-2: 8px; /* Gap entre chips e entre cards na coluna. */
+  --space-3: 12px; /* Gap entre itens dentro de um bloco de contêiner e entre linhas do InitiativeCard; padding vertical de linha. */
+  --space-4: 16px; /* Padding de card. */
+  --space-5: 20px; /* Grid de contêiner: padding de KpiTile, InitiativeCard, Panel, Modal e Drawer, espaço entre cabeçalho, corpo e rodapé, entre blocos do corpo e entre as colunas do rodapé. */
+  --space-6: 24px; /* Distância do Toast às bordas da tela. */
+  --space-8: 32px; /* Margem mínima do Modal até a borda da tela na vertical. */
+  --space-10: 40px; /* Separação entre blocos de página. */
+  --radius-xs: 4px; /* Canto do anel de foco. */
+  --radius-sm: 8px; /* Mini-cards e barras de gráfico. */
+  --radius-md: 12px; /* Linhas de lista e cards de KR. */
+  --radius-field: 10px; /* Campos de texto de 40px, padrão macOS 27; campos compactos (32px) usam radius-sm (8px); busca usa radius-pill. */
+  --radius-lg: 16px; /* Toast. */
+  --radius-xl: 20px; /* Contêineres: KpiTile, InitiativeCard, Panel, Modal e Drawer (grid de contêiner: radius-xl, border-1, padding space-5). */
+  --radius-2xl: 24px; /* Reservado; sem uso nos componentes atuais. */
+  --radius-pill: 999px; /* Botões, chips, etiquetas, navegação em pílula, barra de progresso. */
+  --radius-round: 50%; /* Avatares e pontos. */
+  --blur-glass: 16px; /* Cards, indicadores, painéis e modal de vidro. */
+  --blur-sm: 8px; /* Tooltip: desfoque leve para superfícies pequenas. */
+  --blur-scrim: 2px; /* Fundo atrás de Modal, Drawer com overlay e AlertDialog: desfoque de 2px junto do esmaecimento (opacity-scrim), entra com o mesmo fade; separa a camada de cima do conteúdo de fundo. */
+  --size-container-max: 1440px; /* Largura máxima do conteúdo nos dois modelos do desktop; acima disso o conteúdo fica centralizado. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-grid-gutter-desktop: 24px; /* Gutter do grid de 12 colunas, desktop, modelo padrão (cadastros, configuração, listas). Equivale a space-6. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-grid-gutter-desktop-dense: 8px; /* Gutter do grid de 12 colunas, desktop, modelo denso (painel financeiro e telas de gráfico). Equivale a space-2. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-grid-gutter-tablet: 16px; /* Gutter do grid de 8 colunas, tablet. Equivale a space-4. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-grid-gutter-mobile: 12px; /* Gutter do grid de 4 colunas, smartphone. Equivale a space-3. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-page-margin-desktop: 32px; /* Margem lateral da página, desktop, modelo padrão. Equivale a space-8. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-page-margin-desktop-dense: 8px; /* Margem lateral da página, desktop, modelo denso. Equivale a space-2. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-page-margin-tablet: 24px; /* Margem lateral da página, tablet (sem variante densa). Equivale a space-6. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-page-margin-mobile: 16px; /* Margem lateral da página, smartphone (sem variante densa). Equivale a space-4. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-page-margin-block-desktop: 24px; /* Margem de topo e base da página, desktop, modelo padrão. Equivale a space-6. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-page-margin-block-desktop-dense: 8px; /* Margem de topo e base da página, desktop, modelo denso. Equivale a space-2. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-page-margin-block-tablet: 16px; /* Margem de topo e base da página, tablet. Equivale a space-4. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-page-margin-block-mobile: 12px; /* Margem de topo e base da página, smartphone; soma-se a env(safe-area-inset-top/bottom). Equivale a space-3. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --size-grid-row-gap-desktop: 24px; /* Espaço entre linhas do grid de 12 colunas, desktop padrão. Igual ao gutter (size-grid-gutter-desktop, space-6): linhas e colunas com o mesmo ritmo. Herdado do PMStudio (DD-10, 01/12/2026); o grid de origem não fixa espaço vertical. */
+  --size-grid-row-gap-desktop-dense: 8px; /* Espaço entre linhas do grid no desktop denso. Igual ao gutter (size-grid-gutter-desktop-dense, space-2). Herdado do PMStudio (DD-10, 01/12/2026); o grid de origem não fixa espaço vertical. */
+  --size-grid-row-gap-tablet: 16px; /* Espaço entre linhas do grid de 8 colunas, tablet. Igual ao gutter (size-grid-gutter-tablet, space-4). Herdado do PMStudio (DD-10, 01/12/2026); o grid de origem não fixa espaço vertical. */
+  --size-grid-row-gap-mobile: 12px; /* Espaço entre linhas do grid de 4 colunas, smartphone. Igual ao gutter (size-grid-gutter-mobile, space-3). Herdado do PMStudio (DD-10, 01/12/2026); o grid de origem não fixa espaço vertical. */
+  --size-section-gap-desktop: 32px; /* Espaço entre seções da página (título + bloco) no desktop padrão (space-8): maior que o gutter, separa assuntos por proximidade, sem linha divisória. Herdado do PMStudio (DD-10, 01/12/2026); o grid de origem não fixa espaço vertical. */
+  --size-section-gap-desktop-dense: 24px; /* Espaço entre seções da página no desktop denso (space-6). Herdado do PMStudio (DD-10, 01/12/2026); o grid de origem não fixa espaço vertical. */
+  --size-section-gap-tablet: 24px; /* Espaço entre seções da página no tablet (space-6). Herdado do PMStudio (DD-10, 01/12/2026); o grid de origem não fixa espaço vertical. */
+  --size-section-gap-mobile: 20px; /* Espaço entre seções da página no smartphone (space-5). Herdado do PMStudio (DD-10, 01/12/2026); o grid de origem não fixa espaço vertical. */
+  --size-icon-s: 16px; /* Ícone pequeno: dentro de chips e do botão interno do Toggle. */
+  --size-icon-m: 20px; /* Ícone médio: IconButton, Callout, Checkbox e Radio. */
+  --size-icon-l: 24px; /* Ícone grande: Toast e cabeçalhos de painel. */
+  --size-icon-xl: 32px; /* Ícone extra grande: estados vazios. */
+  --size-control-s: 32px; /* Altura de controle compacto: item de Dropdown compacto, botões do rodapé do Dropdown no desktop. */
+  --size-control-m: 40px; /* Altura de controle médio: item de Dropdown, gatilho de Dropdown. */
+  --size-touch-min: 44px; /* Alvo mínimo de toque abaixo de 600px: IconButton e controles passam a 44px. */
+  --size-icon-button: 36px; /* IconButton no tablet e no desktop (ícone de 20px + 8px em volta). */
+  --size-toggle-width: 52px; /* Largura do trilho do Toggle (52 × 24), proporção do padrão Apple do iOS 27 em tamanho reduzido. */
+  --size-scrollbar-width: 4px; /* Espessura da Scrollbar abaixo de 600px. */
+  --size-scrollbar-width-wide: 8px; /* Espessura da Scrollbar a partir de 600px. */
+  --size-toast-min-width: 240px; /* Largura mínima do Toast. */
+  --size-toast-max-width: 480px; /* Largura máxima do Toast. */
+  --size-tooltip-width: 196px; /* Largura do Tooltip simples. */
+  --size-tooltip-detail-width: 320px; /* Largura do Tooltip de detalhe (título e linhas rótulo/valor). */
+  --size-menu-min-width: 220px; /* Largura mínima do painel do Dropdown; acompanha o gatilho quando ele é mais largo. */
+  --size-toggle-height: 24px; /* Altura do trilho do Toggle. */
+  --size-toggle-knob-width: 30px; /* Largura do botão em cápsula do Toggle (altura 18px, 3px de afastamento); ao pressionar cresce 6px. */
+  --size-surface-head: 36px; /* Altura mínima do cabeçalho de Panel, Modal e Drawer (título + IconButton de 36px). */
+  --size-panel-width: 304px; /* Largura do Panel fora do grid = 4 colunas do desktop padrão (conteúdo de 262px). Dentro do Grid usa span-panel-desktop. Calculado: N colunas × coluna + (N−1) × gutter, na menor tela da faixa (desktop padrão 1024px: coluna 58px, gutter 24px; denso 1024px: coluna 76,7px, gutter 8px; tablet 600px: coluna 55px, gutter 16px). Mudou o grid, recalcule. */
+  --size-modal-width: 632px; /* Largura do Modal = 8 colunas do desktop padrão a 1024px (conteúdo de 590px); fixa acima disso; encolhe até a tela menos as margens. Calculado: N colunas × coluna + (N−1) × gutter, na menor tela da faixa (desktop padrão 1024px: coluna 58px, gutter 24px; denso 1024px: coluna 76,7px, gutter 8px; tablet 600px: coluna 55px, gutter 16px). Mudou o grid, recalcule. */
+  --size-drawer-width-max: 760px; /* Largura máxima do Drawer em telas grandes: a partir de 1024px ocupa 42% da tela, entre size-drawer-width e este valor. */
+  --size-drawer-width: 468px; /* Largura do Drawer = 6 colunas do desktop padrão a 1024px (conteúdo de 426px; rodapé em 2 colunas de 203px); fixa acima disso; abaixo de 1024px, a tela menos as margens. Calculado: N colunas × coluna + (N−1) × gutter, na menor tela da faixa (desktop padrão 1024px: coluna 58px, gutter 24px; denso 1024px: coluna 76,7px, gutter 8px; tablet 600px: coluna 55px, gutter 16px). Mudou o grid, recalcule. */
+  --size-slider-thumb: 16px; /* Altura do botão do Slider (cápsula horizontal branca, padrão macOS 27). */
+  --size-slider-thumb-width: 24px; /* Largura do botão do Slider; cresce 12% e fica translúcido ao arrastar. */
+  --size-slider-track: 4px; /* Espessura do trilho do Slider (mais fino que a ProgressBar, de 6px). */
+  --size-spinner-s: 16px; /* Spinner dentro de botão e de linha de lista. */
+  --size-spinner-m: 20px; /* Spinner padrão, ao lado de texto. */
+  --size-spinner-l: 32px; /* Spinner de área inteira (painel, gráfico). */
+  --size-step-btn: 32px; /* Botões − e + do NumberField dentro do campo de 40px (24px no compacto, 36px abaixo de 600px). */
+  --size-chip: 28px; /* Altura do Chip (com ou sem exclusão); botão × de 20px com área de toque de 24px. */
+  --size-card-min-width: 304px; /* Largura mínima do Card = 4 colunas do desktop padrão. Calculado: N colunas × coluna + (N−1) × gutter, na menor tela da faixa (desktop padrão 1024px: coluna 58px, gutter 24px; denso 1024px: coluna 76,7px, gutter 8px; tablet 600px: coluna 55px, gutter 16px). Mudou o grid, recalcule. */
+  --size-modal-compact-width: 386px; /* Largura do AlertDialog = 5 colunas do desktop padrão a 1024px (conteúdo de 344px). Calculado: N colunas × coluna + (N−1) × gutter, na menor tela da faixa (desktop padrão 1024px: coluna 58px, gutter 24px; denso 1024px: coluna 76,7px, gutter 8px; tablet 600px: coluna 55px, gutter 16px). Mudou o grid, recalcule. */
+  --size-table-row: 48px; /* Altura da linha da tabela (40px no modo denso). */
+  --size-table-header: 36px; /* Altura do cabeçalho da tabela. */
+  --size-tab-min-width: 96px; /* Largura mínima de uma aba; abaixo disso a lista rola e aparecem as setas. */
+  --size-kpi-min: 246px; /* Largura mínima do KpiTile = 3 colunas do desktop denso. Calculado: N colunas × coluna + (N−1) × gutter, na menor tela da faixa (desktop padrão 1024px: coluna 58px, gutter 24px; denso 1024px: coluna 76,7px, gutter 8px; tablet 600px: coluna 55px, gutter 16px). Mudou o grid, recalcule. */
+  --size-card-wide-min: 500px; /* Largura mínima do Card largo (gráficos) = 6 colunas do desktop denso. Calculado: N colunas × coluna + (N−1) × gutter, na menor tela da faixa (desktop padrão 1024px: coluna 58px, gutter 24px; denso 1024px: coluna 76,7px, gutter 8px; tablet 600px: coluna 55px, gutter 16px). Mudou o grid, recalcule. */
+  --size-bg-fade: 520px; /* Altura do degradê vertical do fundo da página, de bg-top até bg; fixo na janela. */
+  --size-bg-dot-grid: 48px; /* Passo da grade de pontos do fundo da página . */
+  --size-bg-glow: 760px; /* Diâmetro da mancha bg-glow . */
+  --size-bg-glow-ink: 640px; /* Diâmetro da mancha bg-glow-ink . */
+  --size-appheader: 56px; /* Altura da barra do AppHeader (sem a área segura do topo). */
+  --size-bottomnav: 72px; /* Altura da BottomNav abaixo de 600px (sem a área segura de baixo); ícone de 24px e rótulo. */
+  --size-bottomnav-max: 640px; /* Largura máxima da lista de destinos da BottomNav em telas largas. */
+  --size-list-item: 56px; /* Altura mínima do ListItem de uma linha e da linha de arquivo do FileUpload. */
+  --size-list-item-2l: 72px; /* Altura mínima do ListItem com descrição. */
+  --size-calendar-width: 320px; /* Largura do Calendar e do popover do DatePicker (7 colunas de 40px + respiro). */
+  --size-calendar-cell: 40px; /* Dia do Calendar a partir de 600px; abaixo de 600px usa size-touch-min (44px). */
+  --size-calendar-dot: 4px; /* Marca de evento sob o número do dia (até 3 por dia). */
+  --size-dropzone-min: 128px; /* Altura mínima da área de envio do FileUpload. */
+  --size-empty-max: 400px; /* Largura máxima do texto do EmptyState. */
+  --size-empty-media: 240px; /* Largura máxima da ilustração do EmptyState. */
+  --size-badge: 18px; /* Altura e largura mínima do Badge com número. */
+  --size-badge-dot: 8px; /* Diâmetro do Badge em ponto (novidade sem contagem). */
+  --size-stepper-mark: 28px; /* Círculo numerado do Stepper. */
+  --motion-duration-fast: 120ms; /* Hover, cor e borda de controles e itens de lista. */
+  --motion-duration-base: 200ms; /* Entrada de popover e de menus. */
+  --motion-duration-slow: 300ms; /* Folha inferior (DatePicker abaixo de 600px), Drawer e saída da ActionBar. */
+  --motion-ease-standard: cubic-bezier(.2, 0, 0, 1); /* Curva padrão: entra rápido e assenta devagar. */
+  --motion-ease-exit: cubic-bezier(.4, 0, 1, 1); /* Saída de camadas (fechar popover, folha e Drawer). */
+  --motion-bounce: cubic-bezier(.3, 1.35, .5, 1); /* Bounce leve: ProgressBar, Slider e indicador das Tabs passam um pouco do valor e voltam. */
+  --motion-bounce-duration: 600ms; /* Duração do bounce da ProgressBar. */
+  --breakpoint-grid-tablet: 600px; /* Início do tablet (8 colunas). Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --breakpoint-lg: 1024px; /* Início do desktop (12 colunas). Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --grid-columns-mobile: 4; /* Colunas do grid no smartphone (0 a 599px). Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --grid-columns-tablet: 8; /* Colunas do grid no tablet (600 a 1023px). Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --grid-columns-desktop: 12; /* Colunas do grid no desktop (a partir de 1024px), nos dois modelos. Valor do grid herdado do Design System base de Vinicius, onde é informado pelo design. */
+  --border-0: 0px; /* Sem borda. */
+  --border-1: 1px; /* Cards, painéis, chips, divisores e vidro (glass-line). */
+  --border-2: 2px; /* Checkbox, Radio, anel de foco (2px de contorno) e trilho do Toggle. */
+  --border-4: 4px; /* Reservado; sem uso nos componentes atuais. */
+  --opacity-hover: 0.08; /* Camada de hover em itens (igual ao token chip). */
+  --opacity-disabled: 0.4; /* Controles desabilitados: o controle inteiro a 40%; isento de contraste mínimo (WCAG). */
+  --opacity-scrim: 0.6; /* Fundo esmaecido atrás de Modal, Drawer com overlay e AlertDialog, somado ao desfoque blur-scrim. */
+  --z-base: 0; /* Conteúdo. */
+  --z-sticky: 1100; /* Cabeçalho e navegação em pílula fixos. */
+  --z-dropdown: 1200; /* Painel do Dropdown e Tooltip. */
+  --z-modal: 1300; /* Modal e fundo esmaecido. */
+  --z-toast: 1400; /* Região de Toast, acima de tudo. */
+  --span-kpi-desktop: 3; /* KpiTile no desktop (modelo denso): 4 por linha; mínimo 246px. */
+  --span-kpi-tablet: 4; /* KpiTile no tablet: 2 por linha; mínimo 268px. */
+  --span-kpi-mobile: 4; /* KpiTile no smartphone: largura toda. */
+  --span-card-desktop: 4; /* Card no desktop (modelo padrão): 3 por linha; mínimo 304px. */
+  --span-card-tablet: 4; /* Card no tablet: 2 por linha; mínimo 268px. */
+  --span-card-mobile: 4; /* Card no smartphone: largura toda. */
+  --span-card-wide-desktop: 6; /* Card largo (gráfico) no desktop: 2 por linha; mínimo 500px no denso. */
+  --span-card-wide-tablet: 8; /* Card largo no tablet: largura toda; mínimo 552px. */
+  --span-card-wide-mobile: 4; /* Card largo no smartphone: largura toda. */
+  --span-panel-desktop: 4; /* Panel no desktop; no tablet e no smartphone use Drawer. */
+  --span-alertdialog: 5; /* AlertDialog: 5 colunas do desktop padrão a 1024px = 386px. */
+  --span-drawer: 6; /* Drawer: 6 colunas do desktop padrão a 1024px = 468px. */
+  --span-modal: 8; /* Modal: 8 colunas do desktop padrão a 1024px = 632px. */
+  --font-sans: Outfit, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Newsreader, "Iowan Old Style", Georgia, serif;
+  --text-display: 400 44px/1.08 var(--font-serif); /* Título de tela cheia e de destaque, em serifa. */
+  --text-title-page: 400 28px/1.1 var(--font-serif); /* Título da tela, em serifa. */
+  --text-title-detail: 500 24px/1.15 var(--font-serif); /* Título do item aberto (manutenção, ata, chamado), em serifa. */
+  --text-metric: 400 32px/1 var(--font-serif); /* Valor de indicador do painel financeiro, em serifa leve. */
+  --text-title-section: 500 18px/1.25 var(--font-serif); /* Título de seção em painel, card largo e modal, em serifa. */
+  --text-card-title: 500 16px/1.3 var(--font-sans); /* Título de card e de coluna, em Outfit. */
+  --text-body: 300 16px/1.6 var(--font-sans); /* Descrições e texto corrido. */
+  --text-label: 400 14px/1.4 var(--font-sans); /* Botões, abas, células de tabela, em Outfit. */
+  --text-caption: 400 13px/1.4 var(--font-sans); /* Metadados e legendas. */
+  --text-chip: 400 12px/1.3 var(--font-sans); /* Status, etiquetas e rótulos de campo. Menor texto do sistema. */
+  --text-label-strong: 500 14px/1.3 var(--font-sans); /* Botões, rótulos de campo e texto de ênfase em controles. */
+  --text-body-s: 300 14px/1.5 var(--font-sans); /* Parágrafo curto em painéis, callouts, drawers e ajuda. */
+  --text-caption-strong: 500 13px/1.3 var(--font-sans); /* Legenda com ênfase: valores ao lado de rótulos, contadores. */
+  --text-overline: 500 12px/1.3 var(--font-sans); /* Cabeçalho de tabela, sobrelinha, iniciais do Avatar e contadores de aba. Menor tamanho do sistema com peso 500. */
+}
+.display {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.title-page {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.title-detail {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.metric {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.title-section {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.chip {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label-strong {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+.body-s {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 300;
+  letter-spacing: 0em;
+}
+.caption-strong {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0em;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("fonts/Outfit-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("fonts/Outfit-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}

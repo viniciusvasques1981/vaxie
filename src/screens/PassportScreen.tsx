@@ -1,0 +1,138 @@
+import React, { useState } from 'react';
+import { CheckCircle, FilePdf, WarningDiamond } from '@phosphor-icons/react';
+import { PassportCard, VaxiePillRow } from '../components/vaxie';
+import { SUS_PNI_SCHEDULE } from '../data/susSchedule';
+import { exportPassportPdf } from '../services/exportService';
+import { useVaxie } from '../state/vaxieStore';
+
+function calcAge(birthDate: string): number {
+  const b = new Date(birthDate);
+  if (Number.isNaN(b.getTime())) return 30;
+  const diff = Date.now() - b.getTime();
+  return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)));
+}
+
+export const PassportScreen: React.FC<{
+  onSelectVaccine: (vaccineName: string) => void;
+  onNotify: (msg: string) => void;
+}> = ({ onSelectVaccine, onNotify }) => {
+  const { activeProfile, activeRecords, t } = useVaxie();
+  const [showAll, setShowAll] = useState(false);
+
+  const visibleRecords = showAll ? activeRecords : activeRecords.slice(0, 4);
+  const susItems = SUS_PNI_SCHEDULE.filter((item) =>
+    item.lifeStages.includes(activeProfile.lifeStage),
+  );
+
+  const handleExportPdf = async () => {
+    await exportPassportPdf(activeProfile, activeRecords);
+    onNotify('PDF do Passaporte gerado!');
+  };
+
+  return (
+    <div style={{ padding: '16px 18px 92px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <PassportCard
+        name={activeProfile.name}
+        age={calcAge(activeProfile.birthDate)}
+        birthDate={activeProfile.birthDate}
+        country={activeProfile.country}
+        documentId={activeProfile.documentId}
+        avatarUrl={activeProfile.avatarUrl}
+        qrPayload={JSON.stringify({
+          vaxie: 1,
+          id: activeProfile.id,
+          name: activeProfile.name,
+          vaccines: activeRecords.length,
+        })}
+      />
+
+      <button
+        type="button"
+        className="vaxie-btn-motion vaxie-btn-amber-glow"
+        onClick={handleExportPdf}
+        style={{
+          width: '100%',
+          minHeight: 44,
+          borderRadius: 999,
+          border: 'none',
+          fontFamily: 'var(--font-sans)',
+          fontSize: 13,
+          fontWeight: 600,
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          cursor: 'pointer',
+        }}
+      >
+        <FilePdf size={18} weight="bold" />
+        <span>{t('exportPdf')}</span>
+      </button>
+
+      <h2 style={{ margin: '4px 0 0', fontSize: 18, fontWeight: 700, color: '#FFFFFF' }}>
+        {t('latestVaccines')}
+      </h2>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {visibleRecords.map((rec) => (
+          <VaxiePillRow
+            key={rec.id}
+            label={`${rec.vaccineName} (${rec.dose})`}
+            onClick={() => onSelectVaccine(rec.vaccineName)}
+          />
+        ))}
+        {activeRecords.length > 4 && !showAll ? (
+          <VaxiePillRow
+            label={t('seeMore')}
+            iconName="search"
+            iconColor="#4A5555"
+            showChevron={false}
+            onClick={() => setShowAll(true)}
+          />
+        ) : null}
+      </div>
+
+      {/* Calendário Nacional Gratuito SUS (PNI) */}
+      <div style={{ marginTop: 6 }}>
+        <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 700, color: '#FFFFFF' }}>
+          {t('susCalendar')}
+        </h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {susItems.map((item) => {
+            const hasTaken = activeRecords.some(
+              (r) =>
+                r.pniCode === item.pniCode ||
+                r.vaccineName.toLowerCase().includes(item.name.split(' ')[0].toLowerCase()),
+            );
+            return (
+              <div
+                key={item.id}
+                className="vaxie-glass-teal-card"
+                onClick={() => onSelectVaccine(item.name)}
+                style={{
+                  borderRadius: 16,
+                  padding: '12px 14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  cursor: 'pointer',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>{item.name}</div>
+                  <div style={{ fontSize: 12, opacity: 0.88 }}>{item.dosesDescription}</div>
+                </div>
+                {hasTaken ? (
+                  <CheckCircle size={22} weight="fill" color="#DFF4F3" />
+                ) : (
+                  <WarningDiamond size={22} weight="fill" color="#FBB04C" />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
