@@ -398,6 +398,17 @@ html {
   scroll-padding-block-start: calc(var(--vaxie-header-height) + var(--vaxie-safe-top) + 12px);
 }
 
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 .vaxie-btn-motion {
   position: relative;
   overflow: hidden;
