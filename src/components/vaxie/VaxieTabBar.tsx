@@ -1,7 +1,13 @@
 import React from 'react';
-import { CalendarBlank, GlobeHemisphereWest, Syringe } from '@phosphor-icons/react';
+import {
+  BookOpenText,
+  CalendarBlank,
+  GlobeHemisphereWest,
+  MapPin,
+  Syringe,
+} from '@phosphor-icons/react';
 
-export type VaxieTab = 'travel' | 'passport' | 'reminder';
+export type VaxieTab = 'passport' | 'reminder' | 'guide' | 'centers' | 'travel';
 
 export interface VaxieTabBarProps {
   activeTab: VaxieTab;
@@ -10,19 +16,29 @@ export interface VaxieTabBarProps {
 
 const TABS: { id: VaxieTab; label: string; renderIcon: (active: boolean) => React.ReactNode }[] = [
   {
-    id: 'travel',
-    label: 'travel',
-    renderIcon: (active) => <GlobeHemisphereWest size={22} weight={active ? 'fill' : 'regular'} />,
-  },
-  {
     id: 'passport',
-    label: 'passport',
-    renderIcon: (active) => <Syringe size={22} weight={active ? 'fill' : 'regular'} />,
+    label: 'Vacinas',
+    renderIcon: (active) => <Syringe size={21} weight={active ? 'fill' : 'regular'} />,
   },
   {
     id: 'reminder',
-    label: 'reminder',
-    renderIcon: (active) => <CalendarBlank size={22} weight={active ? 'fill' : 'regular'} />,
+    label: 'Alertas',
+    renderIcon: (active) => <CalendarBlank size={21} weight={active ? 'fill' : 'regular'} />,
+  },
+  {
+    id: 'guide',
+    label: 'Guia',
+    renderIcon: (active) => <BookOpenText size={21} weight={active ? 'fill' : 'regular'} />,
+  },
+  {
+    id: 'centers',
+    label: 'Postos',
+    renderIcon: (active) => <MapPin size={21} weight={active ? 'fill' : 'regular'} />,
+  },
+  {
+    id: 'travel',
+    label: 'Viagem',
+    renderIcon: (active) => <GlobeHemisphereWest size={21} weight={active ? 'fill' : 'regular'} />,
   },
 ];
 
@@ -33,8 +49,8 @@ export const VaxieTabBar: React.FC<VaxieTabBarProps> = ({ activeTab, onChange })
       className="vaxie-tabbar-glass"
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(3, 1fr)',
-        padding: '6px 12px calc(8px + var(--vaxie-safe-bottom))',
+        gridTemplateColumns: 'repeat(5, 1fr)',
+        padding: '6px 6px calc(8px + var(--vaxie-safe-bottom))',
         minHeight: 'var(--vaxie-tabbar-height)',
         fontFamily: 'var(--font-sans)',
       }}
@@ -60,9 +76,10 @@ export const VaxieTabBar: React.FC<VaxieTabBarProps> = ({ activeTab, onChange })
               cursor: 'pointer',
               color,
               fontFamily: 'var(--font-sans)',
-              fontSize: 11,
-              fontWeight: active ? 600 : 400,
+              fontSize: 10.5,
+              fontWeight: active ? 700 : 500,
               minHeight: 'var(--vaxie-touch-min)',
+              padding: '2px 0',
             }}
           >
             {tab.renderIcon(active)}

@@ -124,7 +124,6 @@ interface VaxieContextValue extends PersistedState {
   t: (key: string) => string;
   activeProfile: VaxieProfile;
   activeRecords: VaccineRecord[];
-  setLocale: (loc: Locale) => void;
   loginLocal: (email?: string) => void;
   logout: () => void;
   setActiveProfileId: (id: string) => void;
@@ -143,7 +142,7 @@ function loadInitialState(): PersistedState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedState;
-      if (parsed.profiles?.length) return parsed;
+      if (parsed.profiles?.length) return { ...parsed, locale: 'pt' };
     }
   } catch {
     // fallback default
@@ -176,8 +175,7 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ...state,
     activeProfile,
     activeRecords,
-    t: (key: string) => TRANSLATIONS[state.locale]?.[key] ?? TRANSLATIONS.en[key] ?? key,
-    setLocale: (locale) => setState((s) => ({ ...s, locale })),
+    t: (key: string) => TRANSLATIONS.pt[key] ?? key,
     loginLocal: (email) => setState((s) => ({ ...s, isAuthenticated: true, userEmail: email })),
     logout: () => setState((s) => ({ ...s, isAuthenticated: false, userEmail: undefined })),
     setActiveProfileId: (activeProfileId) => setState((s) => ({ ...s, activeProfileId })),

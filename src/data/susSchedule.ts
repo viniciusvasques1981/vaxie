@@ -132,53 +132,143 @@ export const SUS_PNI_SCHEDULE: SusVaccineItem[] = [
 
 export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
   {
-    id: 'ref-yf',
-    name: 'Yellow Fever (Attenuated)',
-    manufacturer: 'Bio-Manguinhos / Fiocruz (SUS) · Sanofi',
+    id: 'ref-bcg',
+    name: 'BCG',
+    manufacturer: 'FAP / Ministério da Saúde (SUS)',
     summary:
-      'Vacina de vírus vivo atenuado que protege contra a febre amarela. Uma dose aplicada ao menos 10 dias antes da viagem confere imunidade e permite emitir o Certificado Internacional (CIVP).',
+      'Aplicada ao nascer em dose única, protege recém-nascidos contra as formas graves e disseminadas da tuberculose (como meningite tuberculosa) e oferece efeito protetor contra hanseníase.',
+    protectsAgainst: ['Tuberculose grave', 'Meningite tuberculosa', 'Hanseníase'],
+    sideEffects: 'Pequena lesão/cicatriz vacinal no braço direito faz parte da resposta esperada.',
+    source: 'Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-hepb',
+    name: 'Hepatite B (Recombinante)',
+    manufacturer: 'Instituto Butantan / Fiocruz (SUS)',
+    summary:
+      'Previne a infecção pelo vírus da hepatite B e, indiretamente, da hepatite D, protegendo o fígado contra hepatite crônica, cirrose e câncer hepático ao longo de toda a vida.',
+    protectsAgainst: ['Hepatite B', 'Hepatite D'],
+    sideEffects: 'Dor leve no local da aplicação ou febre baixa nas primeiras 24h.',
+    source: 'OMS / Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-penta',
+    name: 'Penta (DTP+Hib+HB)',
+    manufacturer: 'Bio-Manguinhos / Fiocruz (SUS)',
+    summary:
+      'Vacina combinada aplicada aos 2, 4 e 6 meses que protege o bebê de uma só vez contra cinco doenças graves: difteria, tétano, coqueluche, Haemophilus influenzae b e hepatite B.',
+    protectsAgainst: ['Difteria', 'Tétano', 'Coqueluche', 'Haemophilus influenzae b', 'Hepatite B'],
+    sideEffects: 'Vermelhidão local, irritabilidade ou febre baixa nas primeiras 48h.',
+    source: 'Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-vip',
+    name: 'Poliomielite Inativada (VIP)',
+    manufacturer: 'Bio-Manguinhos / Sanofi (SUS)',
+    summary:
+      'Vacina injetável segura que impede a paralisia infantil (poliomielite), aplicada aos 2, 4 e 6 meses com reforços aos 15 meses e aos 4 anos.',
+    protectsAgainst: ['Poliomielite (Paralisia Infantil)'],
+    sideEffects: 'Sensibilidade leve no local da injeção.',
+    source: 'OMS / Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-pneumo',
+    name: 'Pneumocócica 20-valente / 10-valente',
+    manufacturer: 'Pfizer / Bio-Manguinhos (SUS)',
+    summary:
+      'Protege crianças e idosos vulneráveis contra infecções invasivas causadas pela bactéria pneumococo, reduzindo casos de pneumonia, meningite e otite média.',
+    protectsAgainst: ['Pneumonia pneumocócica', 'Meningite pneumocócica', 'Sepse', 'Otite'],
+    sideEffects: 'Dor ou inchaço leve no local e febrícula passageira.',
+    source: 'Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-meningo',
+    name: 'Meningocócica C / ACWY',
+    manufacturer: 'Funed / GSK / Pfizer / Sanofi (SUS)',
+    summary:
+      'Previne a doença meningocócica invasiva (meningite e meningococcemia), de evolução rápida e grave, protegendo bebês (C e ACWY aos 12 meses) e adolescentes (ACWY aos 11 anos).',
+    protectsAgainst: ['Meningite meningocócica A, C, W-135 e Y'],
+    sideEffects: 'Dor local ou dor de cabeça leve por 1–2 dias.',
+    source: 'Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-yf',
+    name: 'Febre Amarela (Atenuada)',
+    manufacturer: 'Bio-Manguinhos / Fiocruz (SUS)',
+    summary:
+      'Vacina de vírus vivo atenuado que protege contra a febre amarela. Aplicada aos 9 meses com reforço aos 4 anos (ou dose única em adultos), permite emitir o Certificado Internacional (CIVP).',
     protectsAgainst: ['Febre Amarela Urbana', 'Febre Amarela Silvestre'],
     sideEffects: 'Dor leve no local, febre baixa ou mal-estar passageiro entre o 3º e 7º dia.',
-    source: 'OMS (WHO) / Ministério da Saúde (PNI)',
+    source: 'OMS (WHO) / Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-scr',
+    name: 'Tríplice Viral (SCR)',
+    manufacturer: 'Bio-Manguinhos / Fiocruz · MSD',
+    summary:
+      'Imunizante combinado contra sarampo, caxumba e rubéola (incluindo prevenção da síndrome da rubéola congênita), essencial na infância, adolescência e para adultos e profissionais de saúde.',
+    protectsAgainst: ['Sarampo', 'Caxumba', 'Rubéola'],
+    sideEffects: 'Febre baixa ou exantema leve após 7–12 dias.',
+    source: 'OMS / Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-hpv',
+    name: 'HPV4 (Quadrivalente)',
+    manufacturer: 'Instituto Butantan / MSD (SUS)',
+    summary:
+      'Aplicada em dose única dos 9 aos 14 anos pelo SUS, previne infecções pelo papilomavírus humano associadas a câncer de colo do útero, ânus, pênis, garganta e verrugas genitais.',
+    protectsAgainst: ['Papilomavírus Humano (HPV 6, 11, 16 e 18)'],
+    sideEffects: 'Dor local leve ou tontura passageira logo após a aplicação.',
+    source: 'OMS / Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-dng',
+    name: 'DNG4 (Dengue)',
+    manufacturer: 'Takeda (SUS)',
+    summary:
+      'Vacina em esquema de 2 doses que reduz o risco de dengue sintomática e hospitalizações pelos quatro sorotipos do vírus da dengue (1, 2, 3 e 4).',
+    protectsAgainst: ['Dengue (sorotipos 1, 2, 3 e 4)'],
+    sideEffects: 'Dor no local, dor de cabeça ou mal-estar leve por 1–3 dias.',
+    source: 'Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-tdap',
+    name: 'Dupla Adulto (dT) / dTpa',
+    manufacturer: 'Instituto Butantan / GSK / Sanofi',
+    summary:
+      'Protege contra difteria, tétano e coqueluche acelular. Requer reforço a cada 10 anos na vida adulta e uma dose de dTpa em toda gestação (a partir da 20ª semana) para proteger o bebê.',
+    protectsAgainst: ['Difteria', 'Tétano', 'Coqueluche (Pertussis)'],
+    sideEffects: 'Vermelhidão ou dor local leve.',
+    source: 'OMS / Ministério da Saúde (PNI 2026)',
+  },
+  {
+    id: 'ref-vvsr',
+    name: 'Vírus Sincicial Respiratório (VVSR)',
+    manufacturer: 'SUS / PNI 2026',
+    summary:
+      'Aplicada na gestante a partir da 28ª semana gestacional para transferir anticorpos ao bebê e prevenir bronquiolite, pneumonia e hospitalizações nos primeiros meses de vida.',
+    protectsAgainst: ['Bronquiolite por VSR', 'Pneumonia viral no recém-nascido'],
+    sideEffects: 'Dor leve no braço ou fadiga passageira.',
+    source: 'Ministério da Saúde (PNI 2026)',
   },
   {
     id: 'ref-flu',
-    name: 'Influenza (Gripe)',
-    manufacturer: 'Instituto Butantan (SUS) · Sanofi / GSK',
+    name: 'Influenza Trivalente (Gripe)',
+    manufacturer: 'Instituto Butantan (SUS)',
     summary:
-      'Vacina inativada trivalente ou tetravalente atualizada anualmente conforme cepas circulantes recomendadas pela OMS para o hemisfério sul e norte.',
+      'Vacina atualizada anualmente para as cepas de gripe circulantes, prevenindo formas graves e pneumonias em crianças, gestantes, idosos e adultos.',
     protectsAgainst: ['Influenza A (H1N1)', 'Influenza A (H3N2)', 'Influenza B'],
     sideEffects: 'Sensibilidade no braço por 24–48h, febrícula rara.',
-    source: 'OMS / CDC / PNI-SUS',
+    source: 'OMS / Ministério da Saúde (PNI 2026)',
   },
   {
     id: 'ref-covid',
     name: 'COVID-19',
     manufacturer: 'Pfizer / Moderna / Fiocruz',
     summary:
-      'Vacina contra SARS-CoV-2 recomendada para prevenção de formas graves, hospitalizações e complicações pós-virais, com reforços periódicos para grupos prioritários.',
+      'Protege contra formas graves, internações e complicações da COVID-19 (SARS-CoV-2), com esquema infantil e reforços semestrais/anuais para idosos e gestantes.',
     protectsAgainst: ['SARS-CoV-2 (COVID-19)', 'Síndrome Respiratória Aguda Grave'],
     sideEffects: 'Dor local, fadiga leve ou dor de cabeça por 1–2 dias.',
-    source: 'OMS / CDC / Ministério da Saúde',
-  },
-  {
-    id: 'ref-tdap',
-    name: 'Tdap / Dupla Adulto (dT)',
-    manufacturer: 'Instituto Butantan / GSK / Sanofi',
-    summary:
-      'Protege contra difteria, tétano e coqueluche acelular. Requer reforço a cada 10 anos na vida adulta e em cada gestação.',
-    protectsAgainst: ['Difteria', 'Tétano', 'Coqueluche (Pertussis)'],
-    sideEffects: 'Vermelhidão ou dor local leve.',
-    source: 'OMS / CDC / PNI-SUS',
-  },
-  {
-    id: 'ref-scr',
-    name: 'Tríplice Viral (SCR / MMR)',
-    manufacturer: 'Bio-Manguinhos / Fiocruz · MSD',
-    summary:
-      'Imunizante combinado contra sarampo, caxumba e rubéola, altamente recomendado antes de viagens internacionais para Europa, Américas e Ásia.',
-    protectsAgainst: ['Sarampo', 'Caxumba', 'Rubéola'],
-    sideEffects: 'Febre baixa ou exantema leve após 7–12 dias.',
-    source: 'OMS / CDC / PNI-SUS',
+    source: 'OMS / Ministério da Saúde (PNI 2026)',
   },
 ];

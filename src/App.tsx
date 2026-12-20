@@ -31,10 +31,12 @@ import {
   VaxieTabBar,
 } from './components/vaxie';
 import { VACCINE_REFERENCES } from './data/susSchedule';
+import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { PassportScreen } from './screens/PassportScreen';
 import { ReminderScreen } from './screens/ReminderScreen';
 import { TravelScreen } from './screens/TravelScreen';
+import { VaccineGuideScreen } from './screens/VaccineGuideScreen';
 import { exportLgpdJson } from './services/exportService';
 import { searchHealthCenters } from './services/healthCenterService';
 import { parseHealthExportFile } from './services/healthImportService';
@@ -49,9 +51,7 @@ export default function App() {
     activeProfile,
     profiles,
     records,
-    locale,
     t,
-    setLocale,
     setActiveProfileId,
     addProfile,
     updateProfile,
@@ -295,7 +295,11 @@ export default function App() {
       ? t('passportTitle')
       : tab === 'reminder'
         ? t('reminderTitle')
-        : 'Travel Planning';
+        : tab === 'guide'
+          ? 'O que cada vacina faz'
+          : tab === 'centers'
+            ? t('findHealthCenter')
+            : 'Guia de Viagem';
 
   return (
     <div
@@ -344,16 +348,24 @@ export default function App() {
 
           {tab === 'reminder' ? (
             <ReminderScreen
-              onFindHealthCenter={() => handleOpenHealthCenters()}
+              onFindHealthCenter={() => setTab('centers')}
               onSelectVaccineInfo={(name) => setVaccineInfoName(name)}
               onAddVaccine={() => setRegisterOpen(true)}
               onNotify={(msg) => toasts.push({ title: msg, tone: 'success' })}
             />
           ) : null}
 
+          {tab === 'guide' ? (
+            <VaccineGuideScreen onSelectVaccine={(name) => setVaccineInfoName(name)} />
+          ) : null}
+
+          {tab === 'centers' ? (
+            <HealthCentersScreen onSelectCenterForMap={(c) => setSelectedCenterForMap(c)} />
+          ) : null}
+
           {tab === 'travel' ? (
             <TravelScreen
-              onFindHealthCenter={() => handleOpenHealthCenters()}
+              onFindHealthCenter={() => setTab('centers')}
               onSelectVaccineInfo={(name) => setVaccineInfoName(name)}
             />
           ) : null}
@@ -440,7 +452,7 @@ export default function App() {
                 key={c.id}
                 name={c.name}
                 address={c.address}
-                distanceLabel={`${c.distanceKm} km away`}
+                distanceLabel={`${c.distanceKm} km de distância`}
                 onMapClick={() => setSelectedCenterForMap(c)}
                 onPhoneClick={c.phone ? () => window.open(`tel:${c.phone}`) : undefined}
                 onEmailClick={c.email ? () => window.open(`mailto:${c.email}`) : undefined}
@@ -662,56 +674,6 @@ export default function App() {
             <Plus size={18} weight="bold" />
             <span>Cadastrar novo perfil</span>
           </Button>
-
-          {/* Controle segmentado de Idioma em texto */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--vaxie-teal-700)' }}>
-              {t('language')}
-            </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: 6,
-                background: 'var(--surface-2)',
-                padding: 4,
-                borderRadius: 999,
-              }}
-            >
-              {(
-                [
-                  { id: 'pt', label: 'Português' },
-                  { id: 'en', label: 'English' },
-                  { id: 'es', label: 'Español' },
-                ] as const
-              ).map((item) => {
-                const active = locale === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    className="vaxie-chip-hit"
-                    onClick={() => setLocale(item.id)}
-                    style={{
-                      minHeight: 36,
-                      border: 'none',
-                      background: active ? '#FFFFFF' : 'transparent',
-                      color: active ? 'var(--vaxie-teal-700)' : 'var(--muted)',
-                      borderRadius: 999,
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: 12,
-                      fontWeight: active ? 700 : 500,
-                      boxShadow: active ? '0 2px 8px rgba(20,62,61,0.08)' : 'none',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           {/* Itens do Drawer: Importar App Saúde & Termos */}
           <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>

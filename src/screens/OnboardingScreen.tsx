@@ -8,7 +8,7 @@ import { useVaxie } from '../state/vaxieStore';
 export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> = ({
   onSuccess,
 }) => {
-  const { t, locale, setLocale, loginLocal } = useVaxie();
+  const { t, loginLocal } = useVaxie();
   const [loading, setLoading] = useState(false);
   const heroImgRef = useParallax<HTMLImageElement>({ maxX: 10, maxY: 14, baseScale: 1.07 });
 
@@ -106,7 +106,7 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
           </h1>
         </div>
 
-        {/* ZONA DO POLEGAR (BASE): Idioma + CTAs */}
+        {/* ZONA DO POLEGAR (BASE): CTAs */}
         <div
           className="vaxie-hero-cta"
           style={{
@@ -119,30 +119,6 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
             alignItems: 'center',
           }}
         >
-          <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
-            {(['pt', 'en', 'es'] as const).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLocale(l)}
-                style={{
-                  minHeight: 36,
-                  minWidth: 48,
-                  border: '1px solid rgba(255,255,255,0.45)',
-                  background: locale === l ? 'rgba(255,255,255,0.30)' : 'rgba(0,0,0,0.22)',
-                  color: '#FFFFFF',
-                  borderRadius: 999,
-                  padding: '4px 12px',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  cursor: 'pointer',
-                }}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
 
           <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.95 }}>
             {t('accessPassport')}
