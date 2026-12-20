@@ -312,17 +312,6 @@ export default function App() {
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <img
-              src={`${import.meta.env.BASE_URL}img/health-center-clinic.jpg`}
-              alt="Sala de Vacinação"
-              style={{
-                width: '100%',
-                height: 150,
-                objectFit: 'cover',
-                objectPosition: 'center 35%',
-                borderRadius: 18,
-              }}
-            />
             {centers.map((c) => (
               <HealthCenterCard
                 key={c.id}
