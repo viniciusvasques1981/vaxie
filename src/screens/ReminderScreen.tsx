@@ -110,7 +110,9 @@ export const ReminderScreen: React.FC<{
                     <div
                       key={day}
                       style={{
-                        height: 28,
+                        width: 32,
+                        height: 32,
+                        margin: '0 auto',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
