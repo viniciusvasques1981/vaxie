@@ -28,6 +28,14 @@ const STAGE_FILTERS: { id: StageFilter; label: string }[] = [
   { id: 'elderly', label: 'Idoso' },
 ];
 
+const STAGE_COLORS: Record<LifeStage, { bg: string; fg: string; border: string }> = {
+  child: { bg: '#E8F4FD', fg: '#1565A8', border: '#BBDDF7' },
+  adolescent: { bg: '#EFEAFE', fg: '#5B3CC4', border: '#D5C7FA' },
+  adult: { bg: '#E3F5F4', fg: '#1F6F6D', border: '#B2DFDD' },
+  pregnant: { bg: '#FDECEE', fg: '#B43E4E', border: '#F7C2C9' },
+  elderly: { bg: '#FFF4E2', fg: '#A8620A', border: '#FAD79E' },
+};
+
 export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, records, onSelectVaccine }) => {
   const [filter, setFilter] = useState<StageFilter>('all');
   const nowRef = useRef<HTMLDivElement>(null);
@@ -87,6 +95,7 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
         {milestones.map((m) => {
           const current = isCurrent(m);
           const past = m.maxMonths >= 0 && m.maxMonths < age.totalMonths;
+          const stageColor = STAGE_COLORS[m.stage];
           return (
             <div
               key={m.id}
@@ -95,9 +104,25 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
             >
               <span className={`vx-timeline-dot${current ? ' is-now' : past ? ' is-done' : ''}`} aria-hidden="true" />
               <div className="vx-container">
-                <div className="vx-row">
+                <div className="vx-row" style={{ flexWrap: 'wrap', gap: 6 }}>
                   <h3 className="vx-heading is-grow">{m.ageLabel}</h3>
-                  {current ? <Tag tone="ambition">Você está aqui</Tag> : <Tag tone="neutral">{m.stageLabel}</Tag>}
+                  {current ? <Tag tone="ambition">Você está aqui</Tag> : null}
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      height: 24,
+                      padding: '0 10px',
+                      borderRadius: 999,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      background: stageColor.bg,
+                      color: stageColor.fg,
+                      border: `1px solid ${stageColor.border}`,
+                    }}
+                  >
+                    {m.stageLabel}
+                  </span>
                 </div>
                 <List inset label={`Vacinas aos ${m.ageLabel}`}>
                   {m.vaccines.map((v, idx) => {
