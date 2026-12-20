@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { CheckCircle, FilePdf, Plus, WarningDiamond } from '@phosphor-icons/react';
+import { CheckCircle, Plus, WarningDiamond } from '@phosphor-icons/react';
 import { PassportCard, PniTimeline, VaxiePillRow } from '../components/vaxie';
 import { SUS_PNI_SCHEDULE } from '../data/susSchedule';
-import { exportPassportPdf } from '../services/exportService';
 import { useVaxie } from '../state/vaxieStore';
 
 function calcAge(birthDate: string): number {
@@ -15,8 +14,8 @@ function calcAge(birthDate: string): number {
 export const PassportScreen: React.FC<{
   onSelectVaccine: (vaccineName: string) => void;
   onAddVaccine: () => void;
-  onNotify: (msg: string) => void;
-}> = ({ onSelectVaccine, onAddVaccine, onNotify }) => {
+  onNotify?: (msg: string) => void;
+}> = ({ onSelectVaccine, onAddVaccine }) => {
   const { activeProfile, activeRecords, t } = useVaxie();
   const [showAll, setShowAll] = useState(false);
   const [susView, setSusView] = useState<'timeline' | 'stage'>('timeline');
@@ -25,11 +24,6 @@ export const PassportScreen: React.FC<{
   const susItems = SUS_PNI_SCHEDULE.filter((item) =>
     item.lifeStages.includes(activeProfile.lifeStage),
   );
-
-  const handleExportPdf = async () => {
-    await exportPassportPdf(activeProfile, activeRecords);
-    onNotify('PDF do Passaporte gerado!');
-  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
@@ -215,55 +209,36 @@ export const PassportScreen: React.FC<{
         </div>
       </div>
 
-      {/* ZONA DO POLEGAR (BASE): Botões completos com texto e respiro */}
-      <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
+      {/* ZONA DO POLEGAR (BASE): Botão circular + padronizado */}
+      <div
+        className="vaxie-thumb-dock"
+        style={{
+          marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))',
+          justifyContent: 'flex-end',
+          background: 'transparent',
+          backdropFilter: 'none',
+          WebkitBackdropFilter: 'none',
+          pointerEvents: 'none',
+        }}
+      >
         <button
           type="button"
-          className="vaxie-btn-motion"
-          onClick={handleExportPdf}
-          style={{
-            flex: 1,
-            minHeight: 46,
-            borderRadius: 999,
-            border: '1px solid rgba(255,255,255,0.45)',
-            background: 'rgba(255,255,255,0.18)',
-            backdropFilter: 'blur(10px)',
-            color: '#FFFFFF',
-            fontFamily: 'var(--font-sans)',
-            fontSize: 13,
-            fontWeight: 600,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-            cursor: 'pointer',
-          }}
-        >
-          <FilePdf size={17} weight="bold" />
-          <span>Exportar PDF</span>
-        </button>
-
-        <button
-          type="button"
+          aria-label="Registrar vacina"
           className="vaxie-btn-motion vaxie-btn-amber-glow"
           onClick={onAddVaccine}
           style={{
-            flex: 1.2,
-            minHeight: 46,
-            borderRadius: 999,
+            width: 52,
+            height: 52,
+            borderRadius: '50%',
             border: 'none',
-            fontFamily: 'var(--font-sans)',
-            fontSize: 13,
-            fontWeight: 700,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 6,
             cursor: 'pointer',
+            pointerEvents: 'auto',
           }}
         >
-          <Plus size={17} weight="bold" />
-          <span>{t('registerVaccineTitle')}</span>
+          <Plus size={24} weight="bold" />
         </button>
       </div>
     </div>

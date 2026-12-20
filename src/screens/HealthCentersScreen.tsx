@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Compass } from '@phosphor-icons/react';
-import { HealthCenterCard } from '../components/vaxie';
-import { Button, TextField } from '../ds';
+import { HealthCenterCard, VaxieSearchInput } from '../components/vaxie';
 import { searchHealthCenters } from '../services/healthCenterService';
 import type { HealthCenterResult } from '../types/vaxie';
 
@@ -56,32 +54,17 @@ export const HealthCentersScreen: React.FC<{
         )}
       </div>
 
-      {/* ZONA DO POLEGAR (BASE): Busca por cidade/bairro */}
+      {/* ZONA DO POLEGAR (BASE): Busca minimalista padronizada */}
       <div
-        className="vaxie-thumb-dock vaxie-mobile-scope"
-        style={{
-          marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))',
-          display: 'flex',
-          gap: 10,
-          alignItems: 'flex-end',
-        }}
+        className="vaxie-thumb-dock vaxie-thumb-dock-mint"
+        style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}
       >
-        <div style={{ flex: 1 }}>
-          <TextField
-            label="Buscar por cidade ou bairro"
-            value={cityQuery}
-            onChange={setCityQuery}
-            placeholder="Belo Horizonte, MG"
-          />
-        </div>
-        <Button
-          className="vaxie-btn-motion vaxie-btn-teal-glow"
-          onClick={() => runSearch(cityQuery)}
-          style={{ minHeight: 48, padding: '0 18px', flexShrink: 0 }}
-        >
-          <Compass size={18} />
-          <span>Buscar</span>
-        </Button>
+        <VaxieSearchInput
+          value={cityQuery}
+          onChange={setCityQuery}
+          placeholder="Buscar UBS por cidade ou bairro..."
+          onSubmit={() => runSearch(cityQuery)}
+        />
       </div>
     </div>
   );

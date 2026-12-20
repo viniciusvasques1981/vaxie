@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { CalendarBlank, CaretDown, CaretUp, DownloadSimple, Plus } from '@phosphor-icons/react';
+import { CalendarBlank, CaretDown, CaretUp, Plus } from '@phosphor-icons/react';
 import { VaccineReminderCard, type ReminderUrgency } from '../components/vaxie';
-import { exportRemindersIcs } from '../services/exportService';
 import { useVaxie } from '../state/vaxieStore';
 
 function computeUrgency(expirationDate?: string): {
@@ -30,15 +29,10 @@ export const ReminderScreen: React.FC<{
   onFindHealthCenter: () => void;
   onSelectVaccineInfo: (vaccineName: string) => void;
   onAddVaccine: () => void;
-  onNotify: (msg: string) => void;
-}> = ({ onFindHealthCenter, onSelectVaccineInfo, onAddVaccine, onNotify }) => {
-  const { activeProfile, activeRecords, t } = useVaxie();
+  onNotify?: (msg: string) => void;
+}> = ({ onFindHealthCenter, onSelectVaccineInfo, onAddVaccine }) => {
+  const { activeRecords, t } = useVaxie();
   const [calendarOpen, setCalendarOpen] = useState(true);
-
-  const handleExportIcs = () => {
-    exportRemindersIcs(activeProfile, activeRecords);
-    onNotify('Arquivo .ics gerado para seu calendário!');
-  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
@@ -168,56 +162,36 @@ export const ReminderScreen: React.FC<{
         ) : null}
       </div>
 
-      {/* ZONA DO POLEGAR (BASE): Botões completos com texto e respiro */}
-      <div className="vaxie-thumb-dock vaxie-thumb-dock-mint" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
+      {/* ZONA DO POLEGAR (BASE): Botão circular + padronizado */}
+      <div
+        className="vaxie-thumb-dock"
+        style={{
+          marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))',
+          justifyContent: 'flex-end',
+          background: 'transparent',
+          backdropFilter: 'none',
+          WebkitBackdropFilter: 'none',
+          pointerEvents: 'none',
+        }}
+      >
         <button
           type="button"
-          className="vaxie-btn-motion"
-          onClick={handleExportIcs}
-          style={{
-            flex: 1,
-            minHeight: 46,
-            border: '1px solid var(--line)',
-            background: '#FFFFFF',
-            color: 'var(--vaxie-teal-700)',
-            borderRadius: 999,
-            padding: '0 12px',
-            fontSize: 13,
-            fontWeight: 600,
-            fontFamily: 'var(--font-sans)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-            cursor: 'pointer',
-            boxShadow: '0 4px 12px rgba(20,62,61,0.08)',
-          }}
-        >
-          <DownloadSimple size={16} weight="bold" />
-          <span>Salvar .ics</span>
-        </button>
-
-        <button
-          type="button"
+          aria-label="Registrar vacina"
           className="vaxie-btn-motion vaxie-btn-teal-glow"
           onClick={onAddVaccine}
           style={{
-            flex: 1.2,
-            minHeight: 46,
-            borderRadius: 999,
+            width: 52,
+            height: 52,
+            borderRadius: '50%',
             border: 'none',
-            fontFamily: 'var(--font-sans)',
-            fontSize: 13,
-            fontWeight: 700,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 6,
             cursor: 'pointer',
+            pointerEvents: 'auto',
           }}
         >
-          <Plus size={17} weight="bold" />
-          <span>{t('registerVaccineTitle')}</span>
+          <Plus size={24} weight="bold" />
         </button>
       </div>
     </div>

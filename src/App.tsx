@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   ClipboardText,
-  Compass,
   Heartbeat,
   MapPin,
   PencilSimple,
@@ -27,6 +26,7 @@ import {
   VaxieHeader,
   VaxiePhotoCaptureButton,
   VaxiePillRow,
+  VaxieSearchInput,
   VaxieTab,
   VaxieTabBar,
 } from './components/vaxie';
@@ -425,24 +425,12 @@ export default function App() {
         onClose={() => setHealthCenterOpen(false)}
         title={t('findHealthCenter')}
         footer={
-          <div className="vaxie-mobile-scope" style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
-            <div style={{ flex: 1 }}>
-              <TextField
-                label={t('searchByLocation')}
-                value={cityQuery}
-                onChange={setCityQuery}
-                placeholder="Belo Horizonte, MG"
-              />
-            </div>
-            <Button
-              className="vaxie-btn-motion vaxie-btn-teal-glow"
-              onClick={() => handleOpenHealthCenters(cityQuery)}
-              style={{ minHeight: 48, padding: '0 18px', flexShrink: 0 }}
-            >
-              <Compass size={18} />
-              <span>Buscar</span>
-            </Button>
-          </div>
+          <VaxieSearchInput
+            value={cityQuery}
+            onChange={setCityQuery}
+            placeholder="Buscar UBS por cidade ou bairro..."
+            onSubmit={() => handleOpenHealthCenters(cityQuery)}
+          />
         }
       >
         {loadingCenters ? (

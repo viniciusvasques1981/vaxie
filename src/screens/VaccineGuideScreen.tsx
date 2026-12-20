@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { CaretRight, MagnifyingGlass, ShieldCheck } from '@phosphor-icons/react';
+import { CaretRight, ShieldCheck } from '@phosphor-icons/react';
+import { VaxieSearchInput } from '../components/vaxie';
 import { VACCINE_REFERENCES } from '../data/susSchedule';
-import { TextField } from '../ds';
 
 export const VaccineGuideScreen: React.FC<{
   onSelectVaccine: (name: string) => void;
@@ -94,22 +94,16 @@ export const VaccineGuideScreen: React.FC<{
         )}
       </div>
 
-      {/* ZONA DO POLEGAR (BASE): Busca */}
+      {/* ZONA DO POLEGAR (BASE): Busca minimalista padronizada */}
       <div
-        className="vaxie-thumb-dock vaxie-mobile-scope"
+        className="vaxie-thumb-dock vaxie-thumb-dock-mint"
         style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <MagnifyingGlass size={18} color="var(--vaxie-teal-700)" style={{ flexShrink: 0 }} />
-          <div style={{ flex: 1 }}>
-            <TextField
-              label="Buscar vacina ou doença"
-              value={query}
-              onChange={setQuery}
-              placeholder="Ex.: Febre Amarela, HPV, Sarampo..."
-            />
-          </div>
-        </div>
+        <VaxieSearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder="Buscar vacina ou doença..."
+        />
       </div>
     </div>
   );

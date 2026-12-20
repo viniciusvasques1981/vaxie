@@ -3,6 +3,7 @@ import { ArrowLeft, GlobeHemisphereWest, Info, MagnifyingGlass } from '@phosphor
 import {
   TravelRequirementRow,
   VaxiePillRow,
+  VaxieSearchInput,
   type TravelVaccineStatus,
 } from '../components/vaxie';
 import { fetchAllCountries } from '../services/travelService';
@@ -266,33 +267,29 @@ export const TravelScreen: React.FC<{
           ) : null}
         </div>
 
-        {/* ZONA DO POLEGAR (BASE): Voltar + Buscar Posto */}
+        {/* ZONA DO POLEGAR (BASE): Voltar circular + Buscar Posto */}
         <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
           <button
             type="button"
+            aria-label="Voltar"
             className="vaxie-btn-motion"
             onClick={() => setStep('countries')}
             style={{
-              minHeight: 46,
-              padding: '0 16px',
-              borderRadius: 999,
-              border: '1px solid rgba(255,255,255,0.45)',
-              background: 'rgba(255,255,255,0.18)',
-              backdropFilter: 'blur(10px)',
-              color: '#FFFFFF',
-              fontFamily: 'var(--font-sans)',
-              fontSize: 13,
-              fontWeight: 600,
+              width: 48,
+              height: 48,
+              borderRadius: '50%',
+              border: '1px solid #D4E7E6',
+              background: 'rgba(255, 255, 255, 0.96)',
+              color: 'var(--vaxie-teal-700)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6,
               cursor: 'pointer',
               flexShrink: 0,
+              boxShadow: '0 4px 12px rgba(20, 62, 61, 0.10)',
             }}
           >
-            <ArrowLeft size={16} weight="bold" />
-            <span>Voltar</span>
+            <ArrowLeft size={20} weight="bold" />
           </button>
 
           <button
@@ -376,59 +373,36 @@ export const TravelScreen: React.FC<{
         )}
       </div>
 
-      {/* ZONA DO POLEGAR (BASE): Voltar + Busca de País perto dos dedos */}
+      {/* ZONA DO POLEGAR (BASE): Voltar circular + Busca minimalista */}
       <div className="vaxie-thumb-dock vaxie-thumb-dock-mint" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
         <button
           type="button"
+          aria-label="Voltar"
           className="vaxie-btn-motion"
           onClick={() => setStep(step === 'countries' ? 'regions' : 'hero')}
           style={{
-            minHeight: 46,
-            padding: '0 14px',
-            borderRadius: 999,
-            border: '1px solid var(--line)',
+            width: 48,
+            height: 48,
+            borderRadius: '50%',
+            border: '1px solid #D4E7E6',
             background: '#FFFFFF',
             color: 'var(--vaxie-teal-700)',
-            fontFamily: 'var(--font-sans)',
-            fontSize: 13,
-            fontWeight: 600,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 6,
             cursor: 'pointer',
             flexShrink: 0,
-            boxShadow: '0 4px 12px rgba(20,62,61,0.08)',
+            boxShadow: '0 4px 12px rgba(20, 62, 61, 0.08)',
           }}
         >
-          <ArrowLeft size={16} weight="bold" />
-          <span>Voltar</span>
+          <ArrowLeft size={20} weight="bold" />
         </button>
 
-        <div style={{ position: 'relative', flex: 1 }}>
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('enterCountry')}
-            style={{
-              width: '100%',
-              height: 48,
-              borderRadius: 999,
-              border: '1px solid rgba(255,255,255,0.75)',
-              padding: '0 42px 0 16px',
-              fontFamily: 'var(--font-sans)',
-              fontSize: 14,
-              outline: 'none',
-              background: 'rgba(255,255,255,0.95)',
-              color: 'var(--ink)',
-            }}
-          />
-          <MagnifyingGlass
-            size={18}
-            style={{ position: 'absolute', right: 14, top: 15, color: 'var(--vaxie-teal-600)' }}
-          />
-        </div>
+        <VaxieSearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t('enterCountry')}
+        />
       </div>
     </div>
   );
