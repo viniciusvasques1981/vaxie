@@ -71,7 +71,7 @@ export interface HealthCenterResult {
   email?: string;
   lat: number;
   lng: number;
-  source: 'google' | 'osm';
+  source: 'sus' | 'google' | 'osm';
 }
 
 export interface VaccineReferenceInfo {

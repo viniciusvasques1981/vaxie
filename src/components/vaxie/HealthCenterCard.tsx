@@ -5,6 +5,7 @@ export interface HealthCenterCardProps {
   name: string;
   address: string;
   distanceLabel: string;
+  source?: 'sus' | 'google' | 'osm';
   onMapClick?: () => void;
   onEmailClick?: () => void;
   onPhoneClick?: () => void;
@@ -14,6 +15,7 @@ export const HealthCenterCard: React.FC<HealthCenterCardProps> = ({
   name,
   address,
   distanceLabel,
+  source,
   onMapClick,
   onEmailClick,
   onPhoneClick,
@@ -32,15 +34,33 @@ export const HealthCenterCard: React.FC<HealthCenterCardProps> = ({
         style={{
           display: 'flex',
           alignItems: 'center',
+          justifyContent: 'space-between',
           gap: 10,
           paddingBottom: 10,
           borderBottom: '1px solid #EEF4F4',
         }}
       >
-        <span style={{ color: 'var(--vaxie-teal-500)', display: 'inline-flex' }}>
-          <Hospital size={20} weight="regular" />
-        </span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--vaxie-teal-500)' }}>{name}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <span style={{ color: 'var(--vaxie-teal-500)', display: 'inline-flex', flexShrink: 0 }}>
+            <Hospital size={20} weight="regular" />
+          </span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--vaxie-teal-500)' }}>{name}</span>
+        </div>
+        {source === 'sus' ? (
+          <span
+            style={{
+              fontSize: 10,
+              fontWeight: 700,
+              padding: '3px 8px',
+              borderRadius: 999,
+              background: 'var(--vaxie-teal-50)',
+              color: 'var(--vaxie-teal-700)',
+              flexShrink: 0,
+            }}
+          >
+            UBS · SUS
+          </span>
+        ) : null}
       </div>
 
       <button

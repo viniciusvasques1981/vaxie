@@ -46,6 +46,7 @@ export const HealthCentersScreen: React.FC<{
                 name={c.name}
                 address={c.address}
                 distanceLabel={`${c.distanceKm} km de distância`}
+                source={c.source}
                 onMapClick={() => onSelectCenterForMap(c)}
                 onPhoneClick={c.phone ? () => window.open(`tel:${c.phone}`) : undefined}
                 onEmailClick={c.email ? () => window.open(`mailto:${c.email}`) : undefined}
