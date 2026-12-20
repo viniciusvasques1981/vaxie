@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { GoogleLogo, ShieldCheck } from '@phosphor-icons/react';
 import { Button } from '../ds';
 import { isFirebaseConfigured, signInWithGoogle } from '../services/firebaseService';
+import { useParallax } from '../hooks/useParallax';
 import { useVaxie } from '../state/vaxieStore';
 
 export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> = ({
@@ -9,6 +10,7 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
 }) => {
   const { t, locale, setLocale, loginLocal } = useVaxie();
   const [loading, setLoading] = useState(false);
+  const heroImgRef = useParallax<HTMLImageElement>({ maxX: 10, maxY: 14, baseScale: 1.07 });
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -57,6 +59,8 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
         }}
       >
         <img
+          ref={heroImgRef}
+          className="vaxie-hero-parallax"
           src={`${import.meta.env.BASE_URL}img/onboarding-passport.jpg`}
           alt="Vaxie Onboarding"
           style={{
@@ -79,7 +83,10 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
         />
 
         {/* ZONA DE LEITURA (TOPO): Marca + Headline */}
-        <div style={{ position: 'relative', zIndex: 2, padding: 'calc(18px + var(--vaxie-safe-top)) var(--vaxie-gutter) 12px' }}>
+        <div
+          className="vaxie-hero-reveal"
+          style={{ position: 'relative', zIndex: 2, padding: 'calc(18px + var(--vaxie-safe-top)) var(--vaxie-gutter) 12px' }}
+        >
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: 17, letterSpacing: '0.06em', marginBottom: 14 }}>
             <ShieldCheck size={22} weight="fill" />
             <span>VAXIE</span>
@@ -101,6 +108,7 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
 
         {/* ZONA DO POLEGAR (BASE): Idioma + CTAs */}
         <div
+          className="vaxie-hero-cta"
           style={{
             position: 'relative',
             zIndex: 2,

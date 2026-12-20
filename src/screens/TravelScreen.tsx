@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, GlobeHemisphereWest, Info, MagnifyingGlass } from '@phosphor-icons/react';
 import { TravelRequirementRow, VaxiePillRow } from '../components/vaxie';
 import { fetchAllCountries } from '../services/travelService';
+import { useParallax } from '../hooks/useParallax';
 import { useVaxie } from '../state/vaxieStore';
 import type { CountryTravelRule } from '../types/vaxie';
 
@@ -26,6 +27,12 @@ export const TravelScreen: React.FC<{
   const [search, setSearch] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<string>('South America');
   const [selectedCountry, setSelectedCountry] = useState<CountryTravelRule | null>(null);
+  const travelHeroImgRef = useParallax<HTMLImageElement>({
+    maxX: 10,
+    maxY: 14,
+    baseScale: 1.07,
+    trigger: step,
+  });
 
   useEffect(() => {
     fetchAllCountries().then(setCountries);
@@ -51,6 +58,8 @@ export const TravelScreen: React.FC<{
         }}
       >
         <img
+          ref={travelHeroImgRef}
+          className="vaxie-hero-parallax"
           src={`${import.meta.env.BASE_URL}img/travel-world-map.jpg`}
           alt="World Map"
           style={{
@@ -72,7 +81,7 @@ export const TravelScreen: React.FC<{
         />
 
         {/* Leitura no topo */}
-        <div style={{ position: 'relative', zIndex: 2, marginTop: 8 }}>
+        <div className="vaxie-hero-reveal" style={{ position: 'relative', zIndex: 2, marginTop: 8 }}>
           <h2
             style={{
               margin: 0,
@@ -88,7 +97,7 @@ export const TravelScreen: React.FC<{
         </div>
 
         {/* Interação na base (Thumb Zone) */}
-        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+        <div className="vaxie-hero-cta" style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
           <p style={{ margin: 0, textAlign: 'center', fontSize: 14, fontWeight: 500, maxWidth: 270 }}>
             {t('makeSafeTripSub')}
           </p>

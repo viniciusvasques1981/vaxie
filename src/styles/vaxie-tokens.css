@@ -506,6 +506,13 @@ html {
   .vaxie-bottom-sheet {
     animation: none !important;
   }
+
+  .vaxie-hero-reveal,
+  .vaxie-hero-cta {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 .vaxie-chip-hit {
@@ -517,4 +524,30 @@ html {
   position: absolute;
   inset: -6px -2px;
 }
+
+/* Motion choreography: Hero entrance (GPU transform + opacity only) */
+@keyframes vaxieHeroFadeRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vaxie-hero-parallax {
+  will-change: transform;
+  transform-origin: center center;
+}
+
+.vaxie-hero-reveal {
+  animation: vaxieHeroFadeRise 480ms var(--vaxie-ease-out) both;
+}
+
+.vaxie-hero-cta {
+  animation: vaxieHeroFadeRise 480ms var(--vaxie-ease-out) 120ms both;
+}
+
 
