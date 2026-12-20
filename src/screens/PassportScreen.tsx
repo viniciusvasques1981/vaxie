@@ -41,6 +41,8 @@ export const PassportScreen: React.FC<{
           birthDate={activeProfile.birthDate}
           country={activeProfile.country}
           documentId={activeProfile.documentId}
+          cnsNumber={activeProfile.cnsNumber}
+          bloodType={activeProfile.health?.bloodType}
           avatarUrl={activeProfile.avatarUrl}
           qrPayload={JSON.stringify({
             vaxie: 1,

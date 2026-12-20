@@ -82,6 +82,7 @@ export default function App() {
   const [pfBirthDate, setPfBirthDate] = useState('1995-01-01');
   const [pfCountry, setPfCountry] = useState('Brazil');
   const [pfDocument, setPfDocument] = useState('');
+  const [pfCnsNumber, setPfCnsNumber] = useState('');
   const [pfRole, setPfRole] = useState<ProfileRole>('dependent');
   const [pfLifeStage, setPfLifeStage] = useState<LifeStage>('adult');
   const [pfBloodType, setPfBloodType] = useState('');
@@ -111,6 +112,7 @@ export default function App() {
       setPfBirthDate(profile.birthDate);
       setPfCountry(profile.country);
       setPfDocument(profile.documentId);
+      setPfCnsNumber(profile.cnsNumber ?? '');
       setPfRole(profile.role);
       setPfLifeStage(profile.lifeStage);
       setPfBloodType(profile.health?.bloodType ?? '');
@@ -121,8 +123,9 @@ export default function App() {
       setEditingProfileId(null);
       setPfName('');
       setPfBirthDate('1995-01-01');
-      setPfCountry('Brazil');
+      setPfCountry('Brasil');
       setPfDocument('');
+      setPfCnsNumber('');
       setPfRole('dependent');
       setPfLifeStage('adult');
       setPfBloodType('');
@@ -141,8 +144,9 @@ export default function App() {
     const payload = {
       name: pfName.trim(),
       birthDate: pfBirthDate || '1995-01-01',
-      country: pfCountry.trim() || 'Brazil',
+      country: pfCountry.trim() || 'Brasil',
       documentId: pfDocument.trim() || 'SUS-LOCAL',
+      cnsNumber: pfCnsNumber.trim() || undefined,
       role: pfRole,
       lifeStage: pfLifeStage,
       health: {
@@ -750,8 +754,9 @@ export default function App() {
         <div className="vaxie-mobile-scope" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <TextField label="Nome completo" value={pfName} onChange={setPfName} placeholder="Ex.: Ellen Peartree" />
           <DatePicker label="Data de nascimento" value={pfBirthDate} onChange={setPfBirthDate} />
-          <TextField label="País" value={pfCountry} onChange={setPfCountry} placeholder="Brazil" />
-          <TextField label="Documento (CPF / Cartão SUS / Passaporte)" value={pfDocument} onChange={setPfDocument} placeholder="123.456.789-00" />
+          <TextField label="País" value={pfCountry} onChange={setPfCountry} placeholder="Brasil" />
+          <TextField label="CPF / Passaporte" value={pfDocument} onChange={setPfDocument} placeholder="123.456.789-00" />
+          <TextField label="Cartão do SUS (CNS)" value={pfCnsNumber} onChange={setPfCnsNumber} placeholder="704 2087 1635 0001" />
 
           <div>
             <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--vaxie-teal-700)', marginBottom: 8 }}>

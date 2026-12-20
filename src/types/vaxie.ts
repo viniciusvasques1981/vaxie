@@ -16,6 +16,7 @@ export interface VaxieProfile {
   birthDate: string; // YYYY-MM-DD
   country: string;
   documentId: string;
+  cnsNumber?: string;
   role: ProfileRole;
   lifeStage: LifeStage;
   avatarUrl?: string;
