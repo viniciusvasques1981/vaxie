@@ -29,6 +29,29 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
 }) => {
   const sheetRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const [mounted, setMounted] = React.useState(open);
+  const [closing, setClosing] = React.useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      setClosing(false);
+      return;
+    }
+    if (!mounted) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setMounted(false);
+      setClosing(false);
+      return;
+    }
+    setClosing(true);
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+      setClosing(false);
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) return;
@@ -71,19 +94,19 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   return (
     <div
-      className="vx-scrim"
+      className={`vx-scrim${closing ? ' is-closing' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={title ?? 'Painel'}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && !closing) onClose();
       }}
     >
-      <div ref={sheetRef} className="vx-sheet">
+      <div ref={sheetRef} className={`vx-sheet${closing ? ' is-closing' : ''}`}>
         <div className="vx-sheet-handle" />
         <div className="vx-sheet-head">
           <div>

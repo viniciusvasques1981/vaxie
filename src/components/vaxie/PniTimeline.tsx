@@ -65,11 +65,18 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
   return (
     <div className="vx-stack">
       <div className="vx-container is-tint">
-        <div className="vx-row">
-          <MapPin size={20} weight="fill" color="var(--vaxie-amber-600)" />
-          <span className="vx-label is-grow">Você está aqui: {age.label}</span>
+        <div className="vx-row" style={{ alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+              <MapPin size={14} weight="fill" color="var(--vaxie-amber-600)" />
+              <span>Você está aqui</span>
+            </div>
+            <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--ink)' }}>
+              {age.label}
+            </div>
+          </div>
           <Button variant="secondary" onClick={jumpToCurrentAge}>
-            Ir para minha fase
+            Ir para minha idade
           </Button>
         </div>
       </div>

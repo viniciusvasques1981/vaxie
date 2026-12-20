@@ -33,19 +33,21 @@ export const VaccineGuideScreen: React.FC<{
           Tente outro nome de vacina ou de doença.
         </EmptyState>
       ) : (
-        <List inset label="Vacinas">
-          {filtered.map((item) => (
-            <ListItem
-              key={item.id}
-              icon={<ShieldCheck size={20} />}
-              tone="ok"
-              title={item.name}
-              description={item.summary}
-              chevron
-              onClick={() => onSelectVaccine(item.name)}
-            />
-          ))}
-        </List>
+        <div className="vx-guide-list">
+          <List inset label="Vacinas">
+            {filtered.map((item) => (
+              <ListItem
+                key={item.id}
+                icon={<ShieldCheck size={20} />}
+                tone="ok"
+                title={item.name}
+                description={item.summary}
+                chevron
+                onClick={() => onSelectVaccine(item.name)}
+              />
+            ))}
+          </List>
+        </div>
       )}
     </div>
   );

@@ -370,7 +370,7 @@
   border-color: var(--vaxie-amber-400);
 }
 
-/* Bottom sheet (todo modal sobe da base) */
+/* Bottom sheet (todo modal sobe da base com leve bounce e fecha no movimento inverso) */
 .vx-scrim {
   position: fixed;
   inset: 0;
@@ -379,6 +379,12 @@
   align-items: flex-end;
   justify-content: center;
   background: rgba(14, 27, 27, var(--opacity-scrim));
+  animation: vx-scrim-in 220ms ease-out both;
+}
+
+.vx-scrim.is-closing {
+  animation: vx-scrim-out 240ms ease-in both;
+  pointer-events: none;
 }
 
 .vx-sheet {
@@ -392,7 +398,11 @@
   color: var(--ink);
   font-family: var(--font-sans);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  animation: vx-sheet-in var(--motion-duration-slow, 240ms) var(--motion-ease-standard, ease-out);
+  animation: vx-sheet-in 340ms cubic-bezier(0.34, 1.28, 0.64, 1) both;
+}
+
+.vx-sheet.is-closing {
+  animation: vx-sheet-out 240ms cubic-bezier(0.36, 0, 0.66, -0.22) both;
 }
 
 .vx-sheet-handle {
@@ -435,14 +445,35 @@
   flex: 1;
 }
 
+@keyframes vx-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vx-scrim-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 @keyframes vx-sheet-in {
   from {
     opacity: 0;
-    transform: translateY(var(--space-6));
+    transform: translate3d(0, 100%, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vx-sheet-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
   }
 }
 
@@ -463,8 +494,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vx-sheet {
-    animation: none;
+  .vx-sheet,
+  .vx-scrim,
+  .pm-toast {
+    animation: none !important;
   }
 }
 
@@ -587,7 +620,7 @@
 .vx-container:not(.is-tint),
 .vx-shell .pm-list.is-inset .pm-list-items,
 .vx-shell .pm-card {
-  box-shadow: var(--vx-elev-1);
+  box-shadow: none;
 }
 
 .vx-container.is-brand {
@@ -837,3 +870,72 @@
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   background: var(--vx-cta);
 }
+
+/* Calendário ocupa 100% da largura disponível */
+.vx-shell .pm-cal {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Espaçamento entre itens no Guia de Vacinas */
+.vx-guide-list .pm-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: transparent !important;
+  border: none !important;
+  overflow: visible !important;
+}
+
+.vx-guide-list .pm-listitem {
+  background: var(--surface);
+  border: var(--border-1) solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+
+/* Toasts centralizados vindos do topo da tela */
+@keyframes vx-toast-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vx-toast-up {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0) scale(0.96);
+  }
+}
+
+.pm-toast-region {
+  top: calc(12px + var(--vaxie-safe-top)) !important;
+  bottom: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(calc(100vw - 32px), calc(var(--vaxie-phone-max) - 32px)) !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+}
+
+.pm-toast {
+  width: 100%;
+  max-width: 100% !important;
+  transform-origin: top center !important;
+  animation: vx-toast-down 280ms cubic-bezier(0.34, 1.28, 0.64, 1) both !important;
+}
+
+.pm-toast.is-leaving {
+  animation: vx-toast-up 200ms ease-in both !important;
+}
+
