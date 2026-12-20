@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Compass, Plus, ShieldCheck, SignOut, Trash, Virus } from '@phosphor-icons/react';
+import { Compass, ShieldCheck, SignOut, Trash, Virus } from '@phosphor-icons/react';
 import {
-  AlertDialog,
   Button,
   DatePicker,
-  Modal,
   TextField,
   ToastRegion,
   useToasts,
@@ -51,12 +49,12 @@ export default function App() {
   const toasts = useToasts();
   const [tab, setTab] = useState<VaxieTab>('passport');
 
-  // Modais / Sheets
+  // Todos os modais/drawers são Bottom Sheets vindos da base da tela
   const [registerOpen, setRegisterOpen] = useState(false);
   const [healthCenterOpen, setHealthCenterOpen] = useState(false);
   const [vaccineInfoName, setVaccineInfoName] = useState<string | null>(null);
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
-  const [clearAlertOpen, setClearAlertOpen] = useState(false);
+  const [clearSheetOpen, setClearSheetOpen] = useState(false);
 
   // Form Register Vaccine + OCR
   const [disease, setDisease] = useState('');
@@ -187,12 +185,12 @@ export default function App() {
     >
       <ToastRegion toasts={toasts} />
 
-      {/* Container Mobile-First PWA */}
+      {/* Container Mobile-First 6" (360px–412px) */}
       <div
         className={isTealTab ? 'vaxie-bg-teal-mesh' : 'vaxie-bg-mint-mesh'}
         style={{
           width: '100%',
-          maxWidth: 480,
+          maxWidth: 'var(--vaxie-phone-max)',
           minHeight: '100dvh',
           position: 'relative',
           display: 'flex',
@@ -211,10 +209,11 @@ export default function App() {
           />
         </div>
 
-        <main style={{ flex: 1 }}>
+        <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           {tab === 'passport' ? (
             <PassportScreen
               onSelectVaccine={(name) => setVaccineInfoName(name)}
+              onAddVaccine={() => setRegisterOpen(true)}
               onNotify={(msg) => toasts.push({ title: msg, tone: 'success' })}
             />
           ) : null}
@@ -223,6 +222,7 @@ export default function App() {
             <ReminderScreen
               onFindHealthCenter={() => handleOpenHealthCenters()}
               onSelectVaccineInfo={(name) => setVaccineInfoName(name)}
+              onAddVaccine={() => setRegisterOpen(true)}
               onNotify={(msg) => toasts.push({ title: msg, tone: 'success' })}
             />
           ) : null}
@@ -235,48 +235,26 @@ export default function App() {
           ) : null}
         </main>
 
-        {/* FAB para adicionar vacina */}
-        {tab === 'passport' || tab === 'reminder' ? (
-          <button
-            type="button"
-            aria-label={t('registerVaccineTitle')}
-            className="vaxie-btn-motion vaxie-btn-teal-glow"
-            onClick={() => setRegisterOpen(true)}
-            style={{
-              position: 'fixed',
-              bottom: 80,
-              right: 'max(20px, calc(50% - 220px))',
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
-              border: '2px solid rgba(255,255,255,0.6)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              zIndex: 35,
-            }}
-          >
-            <Plus size={26} weight="bold" />
-          </button>
-        ) : null}
-
-        <div style={{ position: 'fixed', bottom: 0, width: '100%', maxWidth: 480, zIndex: 30 }}>
+        <div style={{ position: 'fixed', bottom: 0, width: '100%', maxWidth: 'var(--vaxie-phone-max)', zIndex: 30 }}>
           <VaxieTabBar activeTab={tab} onChange={setTab} />
         </div>
       </div>
 
-      {/* Modal: Register Vaccine + OCR */}
-      <Modal
+      {/* Bottom Sheet: Register Vaccine + OCR (ações no rodapé) */}
+      <VaxieBottomSheet
         open={registerOpen}
         onClose={() => setRegisterOpen(false)}
         title={t('registerVaccineTitle')}
         footer={
-          <div style={{ display: 'flex', gap: 10, width: '100%' }}>
-            <Button variant="secondary" onClick={() => setRegisterOpen(false)} style={{ flex: 1 }}>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <Button variant="secondary" onClick={() => setRegisterOpen(false)} style={{ flex: 1, minHeight: 46 }}>
               Cancelar
             </Button>
-            <Button className="vaxie-btn-motion vaxie-btn-teal-glow" onClick={handleSaveVaccine} style={{ flex: 2 }}>
+            <Button
+              className="vaxie-btn-motion vaxie-btn-teal-glow"
+              onClick={handleSaveVaccine}
+              style={{ flex: 2, minHeight: 46 }}
+            >
               {t('registerBtn')}
             </Button>
           </div>
@@ -294,16 +272,15 @@ export default function App() {
           <DatePicker label={t('expirationTime')} value={expirationDate} onChange={setExpirationDate} />
           <VaxieDoseSelector value={dose} onChange={setDose} label={t('doseNumber')} />
         </div>
-      </Modal>
+      </VaxieBottomSheet>
 
-      {/* Modal: Find a Health Center (Google Maps / OSM) */}
-      <Modal
+      {/* Bottom Sheet: Find a Health Center (resultados no topo, busca em baixo perto do polegar) */}
+      <VaxieBottomSheet
         open={healthCenterOpen}
         onClose={() => setHealthCenterOpen(false)}
         title={t('findHealthCenter')}
-      >
-        <div className="vaxie-mobile-scope" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', gap: 8 }}>
+        footer={
+          <div className="vaxie-mobile-scope" style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
             <div style={{ flex: 1 }}>
               <TextField
                 label={t('searchByLocation')}
@@ -318,7 +295,6 @@ export default function App() {
               className="vaxie-btn-motion vaxie-btn-teal-glow"
               onClick={() => handleOpenHealthCenters(cityQuery)}
               style={{
-                alignSelf: 'flex-end',
                 height: 48,
                 width: 48,
                 borderRadius: '50%',
@@ -327,38 +303,66 @@ export default function App() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
+                flexShrink: 0,
               }}
             >
               <Compass size={22} />
             </button>
           </div>
+        }
+      >
+        {loadingCenters ? (
+          <div style={{ padding: 24, textAlign: 'center', color: 'var(--muted)', fontSize: 14 }}>
+            Buscando unidades de saúde próximas...
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {centers.map((c) => (
+              <HealthCenterCard
+                key={c.id}
+                name={c.name}
+                address={c.address}
+                distanceLabel={`${c.distanceKm} km away`}
+                onPhoneClick={() => c.phone && window.open(`tel:${c.phone}`)}
+                onEmailClick={() => c.email && window.open(`mailto:${c.email}`)}
+              />
+            ))}
+          </div>
+        )}
+      </VaxieBottomSheet>
 
-          {loadingCenters ? (
-            <div style={{ padding: 20, textAlign: 'center', color: 'var(--muted)', fontSize: 14 }}>
-              Buscando unidades de saúde próximas...
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: '52vh', overflowY: 'auto' }}>
-              {centers.map((c) => (
-                <HealthCenterCard
-                  key={c.id}
-                  name={c.name}
-                  address={c.address}
-                  distanceLabel={`${c.distanceKm} km away`}
-                  onPhoneClick={() => c.phone && window.open(`tel:${c.phone}`)}
-                  onEmailClick={() => c.email && window.open(`mailto:${c.email}`)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </Modal>
-
-      {/* Modal: Vaccine Info (Guia de Referência OMS / PNI) */}
-      <Modal
+      {/* Bottom Sheet: Vaccine Info (leitura no topo, botões na base) */}
+      <VaxieBottomSheet
         open={Boolean(matchedRef)}
         onClose={() => setVaccineInfoName(null)}
         title={t('vaccineInfoTitle')}
+        footer={
+          matchedRef ? (
+            <div style={{ display: 'flex', gap: 10 }}>
+              <Button
+                variant="secondary"
+                style={{ flex: 1, minHeight: 46 }}
+                onClick={() => {
+                  setVaccineInfoName(null);
+                  handleOpenHealthCenters();
+                }}
+              >
+                {t('searchHealthCenter')}
+              </Button>
+              <Button
+                className="vaxie-btn-motion vaxie-btn-teal-glow"
+                style={{ flex: 1, minHeight: 46 }}
+                onClick={() => {
+                  setVaccineName(matchedRef.name);
+                  setVaccineInfoName(null);
+                  setRegisterOpen(true);
+                }}
+              >
+                {t('registerVaccineTitle')}
+              </Button>
+            </div>
+          ) : undefined
+        }
       >
         {matchedRef ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -382,40 +386,115 @@ export default function App() {
                 ))}
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <Button
-                className="vaxie-btn-motion vaxie-btn-teal-glow"
-                style={{ flex: 1 }}
-                onClick={() => {
-                  setVaccineName(matchedRef.name);
-                  setVaccineInfoName(null);
-                  setRegisterOpen(true);
-                }}
-              >
-                {t('registerVaccineTitle')}
-              </Button>
-              <Button
-                variant="secondary"
-                style={{ flex: 1 }}
-                onClick={() => {
-                  setVaccineInfoName(null);
-                  handleOpenHealthCenters();
-                }}
-              >
-                {t('searchHealthCenter')}
-              </Button>
-            </div>
           </div>
         ) : null}
-      </Modal>
+      </VaxieBottomSheet>
 
       {/* Bottom Sheet: Perfis, Idioma e LGPD */}
       <VaxieBottomSheet
         open={profileSheetOpen}
         onClose={() => setProfileSheetOpen(false)}
         title={t('selectProfile')}
+        footer={
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input
+                type="text"
+                value={newProfileName}
+                onChange={(e) => setNewProfileName(e.target.value)}
+                placeholder={t('addProfile')}
+                style={{
+                  flex: 1,
+                  height: 46,
+                  borderRadius: 999,
+                  border: '1px solid var(--field-border)',
+                  padding: '0 14px',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              />
+              <Button
+                className="vaxie-btn-motion vaxie-btn-teal-glow"
+                style={{ minHeight: 46, minWidth: 46 }}
+                onClick={() => {
+                  if (!newProfileName.trim()) return;
+                  addProfile({
+                    name: newProfileName.trim(),
+                    birthDate: '2024-01-15',
+                    country: 'Brazil',
+                    documentId: 'SUS-LOCAL',
+                    role: 'dependent',
+                    lifeStage: 'child',
+                  });
+                  setNewProfileName('');
+                  toasts.push({ title: 'Perfil criado!', tone: 'success' });
+                }}
+              >
+                +
+              </Button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 13, fontWeight: 600 }}>{t('language')}</span>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {(['pt', 'en', 'es'] as const).map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => setLocale(l)}
+                    style={{
+                      minHeight: 36,
+                      border: '1px solid var(--line)',
+                      background: locale === l ? 'var(--vaxie-teal-500)' : '#FFFFFF',
+                      color: locale === l ? '#FFFFFF' : 'var(--ink)',
+                      borderRadius: 999,
+                      padding: '4px 12px',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Button
+                variant="secondary"
+                style={{ flex: 1, minHeight: 44 }}
+                onClick={() => {
+                  exportLgpdJson({ profiles, records });
+                  toasts.push({ title: 'Dados exportados (JSON)', tone: 'success' });
+                }}
+              >
+                <ShieldCheck size={16} />
+                <span>{t('exportJson')}</span>
+              </Button>
+              <Button
+                className="vaxie-btn-motion vaxie-btn-coral-glow"
+                style={{ minHeight: 44 }}
+                onClick={() => setClearSheetOpen(true)}
+              >
+                <Trash size={16} />
+              </Button>
+              <Button
+                variant="secondary"
+                style={{ minHeight: 44 }}
+                onClick={async () => {
+                  await signOutGoogle();
+                  logout();
+                  setProfileSheetOpen(false);
+                }}
+              >
+                <SignOut size={16} />
+              </Button>
+            </div>
+          </div>
+        }
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {profiles.map((p) => (
             <VaxiePillRow
               key={p.id}
@@ -427,129 +506,39 @@ export default function App() {
               }}
             />
           ))}
-
-          <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-            <input
-              type="text"
-              value={newProfileName}
-              onChange={(e) => setNewProfileName(e.target.value)}
-              placeholder={t('addProfile')}
-              style={{
-                flex: 1,
-                height: 44,
-                borderRadius: 999,
-                border: '1px solid var(--field-border)',
-                padding: '0 14px',
-                fontFamily: 'var(--font-sans)',
-              }}
-            />
-            <Button
-              className="vaxie-btn-motion vaxie-btn-teal-glow"
-              onClick={() => {
-                if (!newProfileName.trim()) return;
-                addProfile({
-                  name: newProfileName.trim(),
-                  birthDate: '2024-01-15',
-                  country: 'Brazil',
-                  documentId: 'SUS-LOCAL',
-                  role: 'dependent',
-                  lifeStage: 'child',
-                });
-                setNewProfileName('');
-                toasts.push({ title: 'Perfil criado!', tone: 'success' });
-              }}
-            >
-              +
-            </Button>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6 }}>
-            <span style={{ fontSize: 13, fontWeight: 600 }}>{t('language')}</span>
-            <div style={{ display: 'flex', gap: 6 }}>
-              {(['pt', 'en', 'es'] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setLocale(l)}
-                  style={{
-                    border: '1px solid var(--line)',
-                    background: locale === l ? 'var(--vaxie-teal-500)' : '#FFFFFF',
-                    color: locale === l ? '#FFFFFF' : 'var(--ink)',
-                    borderRadius: 999,
-                    padding: '4px 12px',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--vaxie-teal-700)', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <ShieldCheck size={16} />
-              <span>{t('privacyLgpd')}</span>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Button
-                variant="secondary"
-                style={{ flex: 1 }}
-                onClick={() => {
-                  exportLgpdJson({ profiles, records });
-                  toasts.push({ title: 'Dados exportados (JSON)', tone: 'success' });
-                }}
-              >
-                {t('exportJson')}
-              </Button>
-              <Button
-                className="vaxie-btn-motion vaxie-btn-coral-glow"
-                onClick={() => setClearAlertOpen(true)}
-              >
-                <Trash size={16} />
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={async () => {
-                  await signOutGoogle();
-                  logout();
-                  setProfileSheetOpen(false);
-                }}
-              >
-                <SignOut size={16} />
-              </Button>
-            </div>
-          </div>
         </div>
       </VaxieBottomSheet>
 
-      <AlertDialog
-        open={clearAlertOpen}
-        onClose={() => setClearAlertOpen(false)}
-        tone="danger"
+      {/* Bottom Sheet de confirmação (substitui AlertDialog centrado) */}
+      <VaxieBottomSheet
+        open={clearSheetOpen}
+        onClose={() => setClearSheetOpen(false)}
         title={t('clearData')}
-        description="Todos os registros locais serão removidos deste dispositivo (LGPD)."
-        actions={[
-          <Button key="cancel" variant="secondary" onClick={() => setClearAlertOpen(false)}>
-            Cancelar
-          </Button>,
-          <Button
-            key="confirm"
-            className="vaxie-btn-motion vaxie-btn-coral-glow"
-            onClick={() => {
-              clearAllLocalData();
-              setClearAlertOpen(false);
-              setProfileSheetOpen(false);
-              toasts.push({ title: 'Dados locais apagados', tone: 'error' });
-            }}
-          >
-            Apagar
-          </Button>,
-        ]}
-      />
+        subtitle="Todos os registros locais serão removidos deste dispositivo (LGPD)."
+        footer={
+          <div style={{ display: 'flex', gap: 10 }}>
+            <Button variant="secondary" style={{ flex: 1, minHeight: 46 }} onClick={() => setClearSheetOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              className="vaxie-btn-motion vaxie-btn-coral-glow"
+              style={{ flex: 1, minHeight: 46 }}
+              onClick={() => {
+                clearAllLocalData();
+                setClearSheetOpen(false);
+                setProfileSheetOpen(false);
+                toasts.push({ title: 'Dados locais apagados', tone: 'error' });
+              }}
+            >
+              Apagar
+            </Button>
+          </div>
+        }
+      >
+        <div style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.5 }}>
+          Esta ação não pode ser desfeita. Caso queira guardar uma cópia antes, use <strong>{t('exportJson')}</strong>.
+        </div>
+      </VaxieBottomSheet>
     </div>
   );
 }

@@ -41,11 +41,11 @@ export const TravelScreen: React.FC<{
       <div
         style={{
           position: 'relative',
-          minHeight: 'calc(100dvh - 120px)',
+          minHeight: 'calc(100dvh - 114px)',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '24px 22px 96px',
+          padding: '20px var(--vaxie-gutter) 84px',
           color: '#FFFFFF',
           overflow: 'hidden',
         }}
@@ -67,18 +67,19 @@ export const TravelScreen: React.FC<{
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(180deg, rgba(28, 128, 134, 0.45) 0%, rgba(28, 128, 134, 0.1) 50%, rgba(19, 98, 102, 0.82) 100%)',
+              'linear-gradient(180deg, rgba(28, 128, 134, 0.45) 0%, rgba(28, 128, 134, 0.1) 50%, rgba(19, 98, 102, 0.85) 100%)',
           }}
         />
 
-        <div style={{ position: 'relative', zIndex: 2, marginTop: 12 }}>
+        {/* Leitura no topo */}
+        <div style={{ position: 'relative', zIndex: 2, marginTop: 8 }}>
           <h2
             style={{
               margin: 0,
-              fontSize: 42,
+              fontSize: 38,
               lineHeight: 1.02,
               fontWeight: 800,
-              maxWidth: 260,
+              maxWidth: 250,
               textShadow: '0 4px 16px rgba(0,0,0,0.18)',
             }}
           >
@@ -86,8 +87,9 @@ export const TravelScreen: React.FC<{
           </h2>
         </div>
 
-        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
-          <p style={{ margin: 0, textAlign: 'center', fontSize: 15, fontWeight: 500, maxWidth: 280 }}>
+        {/* Interação na base (Thumb Zone) */}
+        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+          <p style={{ margin: 0, textAlign: 'center', fontSize: 14, fontWeight: 500, maxWidth: 270 }}>
             {t('makeSafeTripSub')}
           </p>
           <button
@@ -119,78 +121,103 @@ export const TravelScreen: React.FC<{
 
   if (step === 'requirements' && selectedCountry) {
     return (
-      <div style={{ padding: '16px 18px 96px', display: 'flex', flexDirection: 'column', gap: 16, color: '#FFFFFF' }}>
-        <button
-          type="button"
-          onClick={() => setStep('countries')}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: '#FFFFFF',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 14,
-            fontWeight: 600,
-            cursor: 'pointer',
-            padding: 0,
-          }}
-        >
-          <ArrowLeft size={18} />
-          <span>{t('chooseDestination')}</span>
-        </button>
-
-        <div className="vaxie-glass-teal-card" style={{ borderRadius: 20, padding: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
-          {selectedCountry.flagUrl ? (
-            <img
-              src={selectedCountry.flagUrl}
-              alt={selectedCountry.name}
-              style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', border: '2px solid #FFFFFF' }}
-            />
-          ) : null}
-          <div>
-            <div style={{ fontSize: 20, fontWeight: 700 }}>{selectedCountry.name}</div>
-            <div style={{ fontSize: 12, opacity: 0.92, display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <Info size={14} />
-              <span>{selectedCountry.quarantineNote}</span>
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', color: '#FFFFFF' }}>
+        {/* ZONA DE LEITURA (TOPO/CENTRO) */}
+        <div style={{ padding: '14px var(--vaxie-gutter) 16px', display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
+          <div className="vaxie-glass-teal-card" style={{ borderRadius: 20, padding: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
+            {selectedCountry.flagUrl ? (
+              <img
+                src={selectedCountry.flagUrl}
+                alt={selectedCountry.name}
+                style={{ width: 50, height: 50, borderRadius: '50%', objectFit: 'cover', border: '2px solid #FFFFFF', flexShrink: 0 }}
+              />
+            ) : null}
+            <div>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>{selectedCountry.name}</div>
+              <div style={{ fontSize: 12, opacity: 0.92, display: 'flex', alignItems: 'flex-start', gap: 6, marginTop: 4 }}>
+                <Info size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{selectedCountry.quarantineNote}</span>
+              </div>
             </div>
+          </div>
+
+          {selectedCountry.mandatory.length > 0 ? (
+            <>
+              <h3 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700 }}>{t('mandatory')}</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {selectedCountry.mandatory.map((v) => (
+                  <TravelRequirementRow
+                    key={v}
+                    vaccineName={v}
+                    status={hasVaccine(v) ? 'compliant' : 'missing'}
+                    onClick={() => onSelectVaccineInfo(v)}
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
+
+          <h3 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700 }}>{t('recommended')}</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {selectedCountry.recommended.map((v) => (
+              <TravelRequirementRow
+                key={v}
+                vaccineName={v}
+                status={hasVaccine(v) ? 'compliant' : 'missing'}
+                onClick={() => onSelectVaccineInfo(v)}
+              />
+            ))}
           </div>
         </div>
 
-        {selectedCountry.mandatory.length > 0 ? (
-          <>
-            <h3 style={{ margin: '4px 0 0', fontSize: 18, fontWeight: 700 }}>{t('mandatory')}</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {selectedCountry.mandatory.map((v) => (
-                <TravelRequirementRow
-                  key={v}
-                  vaccineName={v}
-                  status={hasVaccine(v) ? 'compliant' : 'missing'}
-                  onClick={() => onSelectVaccineInfo(v)}
-                />
-              ))}
-            </div>
-          </>
-        ) : null}
+        {/* ZONA DO POLEGAR (BASE): Voltar + Buscar Posto */}
+        <div className="vaxie-thumb-dock" style={{ marginBottom: 62 }}>
+          <button
+            type="button"
+            aria-label="Voltar"
+            className="vaxie-btn-motion"
+            onClick={() => setStep('countries')}
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: '50%',
+              border: '1px solid rgba(255,255,255,0.4)',
+              background: 'rgba(255,255,255,0.18)',
+              backdropFilter: 'blur(10px)',
+              color: '#FFFFFF',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <ArrowLeft size={20} weight="bold" />
+          </button>
 
-        <h3 style={{ margin: '4px 0 0', fontSize: 18, fontWeight: 700 }}>{t('recommended')}</h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {selectedCountry.recommended.map((v) => (
-            <TravelRequirementRow
-              key={v}
-              vaccineName={v}
-              status={hasVaccine(v) ? 'compliant' : 'missing'}
-              onClick={() => onSelectVaccineInfo(v)}
-            />
-          ))}
+          <button
+            type="button"
+            className="vaxie-btn-motion vaxie-btn-amber-glow"
+            onClick={onFindHealthCenter}
+            style={{
+              flex: 1,
+              minHeight: 48,
+              borderRadius: 999,
+              border: 'none',
+              fontFamily: 'var(--font-sans)',
+              fontSize: 14,
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              cursor: 'pointer',
+            }}
+          >
+            <MagnifyingGlass size={18} weight="bold" />
+            <span>{t('findHealthCenter')}</span>
+          </button>
         </div>
-
-        <VaxiePillRow
-          label={t('findHealthCenter')}
-          iconName="search"
-          iconColor="#334141"
-          onClick={onFindHealthCenter}
-        />
       </div>
     );
   }
@@ -200,70 +227,28 @@ export const TravelScreen: React.FC<{
     : countries.filter((c) => c.region === selectedRegion);
 
   return (
-    <div style={{ padding: '16px 18px 96px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {step === 'countries' ? (
-          <button
-            type="button"
-            onClick={() => setStep('regions')}
-            style={{ background: 'none', border: 'none', color: 'var(--vaxie-teal-700)', cursor: 'pointer', padding: 4 }}
-          >
-            <ArrowLeft size={20} />
-          </button>
-        ) : null}
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--vaxie-teal-700)' }}>
-          {t('chooseDestination')}
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+      {/* ZONA DE LEITURA (TOPO/CENTRO): Título + Lista */}
+      <div style={{ padding: '14px var(--vaxie-gutter) 16px', display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
+        <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: '#FFFFFF' }}>
+          {search.trim() || step === 'countries' ? selectedRegion : t('selectRegion')}
         </h2>
-      </div>
 
-      <div style={{ position: 'relative' }}>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('enterCountry')}
-          style={{
-            width: '100%',
-            height: 48,
-            borderRadius: 999,
-            border: '1px solid var(--field-border)',
-            padding: '0 44px 0 18px',
-            fontFamily: 'var(--font-sans)',
-            fontSize: 14,
-            outline: 'none',
-            background: '#FFFFFF',
-          }}
-        />
-        <MagnifyingGlass
-          size={18}
-          style={{ position: 'absolute', right: 16, top: 15, color: 'var(--vaxie-teal-600)' }}
-        />
-      </div>
-
-      {search.trim() || step === 'countries' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {!search.trim() ? (
-            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--vaxie-teal-700)' }}>
-              {selectedRegion} /
-            </div>
-          ) : null}
-          {filteredCountries.slice(0, 30).map((c) => (
-            <VaxiePillRow
-              key={c.iso2}
-              label={c.name}
-              iconName="globe"
-              onClick={() => {
-                setSelectedCountry(c);
-                setStep('requirements');
-              }}
-            />
-          ))}
-        </div>
-      ) : (
-        <>
-          <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--vaxie-teal-700)' }}>
-            {t('selectRegion')}
+        {search.trim() || step === 'countries' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {filteredCountries.slice(0, 30).map((c) => (
+              <VaxiePillRow
+                key={c.iso2}
+                label={c.name}
+                iconName="globe"
+                onClick={() => {
+                  setSelectedCountry(c);
+                  setStep('requirements');
+                }}
+              />
+            ))}
           </div>
+        ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {REGIONS.map((reg) => (
               <VaxiePillRow
@@ -277,8 +262,59 @@ export const TravelScreen: React.FC<{
               />
             ))}
           </div>
-        </>
-      )}
+        )}
+      </div>
+
+      {/* ZONA DO POLEGAR (BASE): Voltar + Busca de País perto dos dedos */}
+      <div className="vaxie-thumb-dock" style={{ marginBottom: 62 }}>
+        <button
+          type="button"
+          aria-label="Voltar"
+          className="vaxie-btn-motion"
+          onClick={() => setStep(step === 'countries' ? 'regions' : 'hero')}
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: '50%',
+            border: '1px solid rgba(255,255,255,0.4)',
+            background: 'rgba(255,255,255,0.18)',
+            backdropFilter: 'blur(10px)',
+            color: '#FFFFFF',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            flexShrink: 0,
+          }}
+        >
+          <ArrowLeft size={20} weight="bold" />
+        </button>
+
+        <div style={{ position: 'relative', flex: 1 }}>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('enterCountry')}
+            style={{
+              width: '100%',
+              height: 48,
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.75)',
+              padding: '0 42px 0 16px',
+              fontFamily: 'var(--font-sans)',
+              fontSize: 14,
+              outline: 'none',
+              background: 'rgba(255,255,255,0.95)',
+              color: 'var(--ink)',
+            }}
+          />
+          <MagnifyingGlass
+            size={18}
+            style={{ position: 'absolute', right: 14, top: 15, color: 'var(--vaxie-teal-600)' }}
+          />
+        </div>
+      </div>
     </div>
   );
 };
