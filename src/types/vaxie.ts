@@ -3,6 +3,13 @@ import type { DoseOption } from '../components/vaxie';
 export type ProfileRole = 'titular' | 'dependent' | 'patient';
 export type LifeStage = 'child' | 'adolescent' | 'adult' | 'pregnant' | 'elderly';
 
+export interface HealthData {
+  bloodType?: string;
+  allergies?: string;
+  conditions?: string;
+  emergencyContact?: string;
+}
+
 export interface VaxieProfile {
   id: string;
   name: string;
@@ -12,6 +19,7 @@ export interface VaxieProfile {
   role: ProfileRole;
   lifeStage: LifeStage;
   avatarUrl?: string;
+  health?: HealthData;
 }
 
 /** Compatível com HL7 FHIR Immunization + dados do cartão físico */

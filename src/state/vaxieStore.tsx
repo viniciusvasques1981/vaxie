@@ -129,6 +129,8 @@ interface VaxieContextValue extends PersistedState {
   logout: () => void;
   setActiveProfileId: (id: string) => void;
   addProfile: (profile: Omit<VaxieProfile, 'id'>) => void;
+  updateProfile: (id: string, patch: Partial<Omit<VaxieProfile, 'id'>>) => void;
+  removeProfile: (id: string) => boolean;
   addRecord: (record: Omit<VaccineRecord, 'id' | 'resourceType' | 'status'>) => void;
   removeRecord: (id: string) => void;
   clearAllLocalData: () => void;
@@ -184,6 +186,27 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const id = `p-${Date.now()}`;
         return { ...s, profiles: [...s.profiles, { ...p, id }], activeProfileId: id };
       }),
+    updateProfile: (id, patch) =>
+      setState((s) => ({
+        ...s,
+        profiles: s.profiles.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      })),
+    removeProfile: (id) => {
+      if (state.profiles.length <= 1) return false;
+      setState((s) => {
+        const remaining = s.profiles.filter((p) => p.id !== id);
+        if (remaining.length === 0) return s;
+        const nextActive =
+          s.activeProfileId === id ? remaining[0].id : s.activeProfileId;
+        return {
+          ...s,
+          profiles: remaining,
+          records: s.records.filter((r) => r.profileId !== id),
+          activeProfileId: nextActive,
+        };
+      });
+      return true;
+    },
     addRecord: (rec) =>
       setState((s) => ({
         ...s,

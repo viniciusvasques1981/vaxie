@@ -49,6 +49,32 @@ export const PassportScreen: React.FC<{
           })}
         />
 
+        {activeProfile.health?.bloodType || activeProfile.health?.allergies ? (
+          <div
+            className="vaxie-glass-teal-card"
+            style={{
+              borderRadius: 16,
+              padding: '10px 14px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px 16px',
+              fontSize: 12,
+              color: '#FFFFFF',
+            }}
+          >
+            {activeProfile.health.bloodType ? (
+              <span>
+                <strong>Tipo sanguíneo:</strong> {activeProfile.health.bloodType}
+              </span>
+            ) : null}
+            {activeProfile.health.allergies ? (
+              <span>
+                <strong>Alergias:</strong> {activeProfile.health.allergies}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
         {visibleRecords.length > 0 ? (
           <>
             <h2 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700, color: '#FFFFFF' }}>
