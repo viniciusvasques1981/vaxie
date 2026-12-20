@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { CheckCircle, MapPin, WarningDiamond } from '@phosphor-icons/react';
-import { Button, List, ListItem, Tag } from '../../ds';
+import { ArrowDown, CheckCircle, MapPin, WarningDiamond } from '@phosphor-icons/react';
+import { IconButton, List, ListItem, Tag } from '../../ds';
 import {
   PNI_TIMELINE_2026,
   calcAgeMonths,
@@ -27,14 +27,6 @@ const STAGE_FILTERS: { id: StageFilter; label: string }[] = [
   { id: 'pregnant', label: 'Gestante' },
   { id: 'elderly', label: 'Idoso' },
 ];
-
-const STAGE_COLORS: Record<LifeStage, { bg: string; fg: string; border: string }> = {
-  child: { bg: '#E8F4FD', fg: '#1565A8', border: '#BBDDF7' },
-  adolescent: { bg: '#EFEAFE', fg: '#5B3CC4', border: '#D5C7FA' },
-  adult: { bg: '#E3F5F4', fg: '#1F6F6D', border: '#B2DFDD' },
-  pregnant: { bg: '#FDECEE', fg: '#B43E4E', border: '#F7C2C9' },
-  elderly: { bg: '#FFF4E2', fg: '#A8620A', border: '#FAD79E' },
-};
 
 export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, records, onSelectVaccine }) => {
   const [filter, setFilter] = useState<StageFilter>('all');
@@ -72,21 +64,20 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
 
   return (
     <div className="vx-stack">
-      <div className="vx-container is-tint">
-        <div className="vx-row" style={{ alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-              <MapPin size={14} weight="fill" color="var(--vaxie-amber-600)" />
-              <span>Você está aqui</span>
-            </div>
-            <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--ink)' }}>
-              {age.label}
-            </div>
-          </div>
-          <Button variant="secondary" onClick={jumpToCurrentAge}>
-            Ir para minha idade
-          </Button>
+      <div className="vx-age">
+        <span className="vx-age-pin" aria-hidden="true">
+          <MapPin size={22} weight="fill" />
+        </span>
+        <div className="vx-age-body">
+          <span className="vx-caption">Você está aqui</span>
+          <p className="vx-age-value">{age.label}</p>
         </div>
+        <IconButton
+          variant="outline"
+          label="Ir para minha idade"
+          icon={<ArrowDown size={20} />}
+          onClick={jumpToCurrentAge}
+        />
       </div>
 
       <VaxieChoice<StageFilter> ariaLabel="Filtrar por fase" options={STAGE_FILTERS} value={filter} onChange={setFilter} />
@@ -95,7 +86,6 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
         {milestones.map((m) => {
           const current = isCurrent(m);
           const past = m.maxMonths >= 0 && m.maxMonths < age.totalMonths;
-          const stageColor = STAGE_COLORS[m.stage];
           return (
             <div
               key={m.id}
@@ -104,25 +94,10 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
             >
               <span className={`vx-timeline-dot${current ? ' is-now' : past ? ' is-done' : ''}`} aria-hidden="true" />
               <div className="vx-container">
-                <div className="vx-row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                <div className="vx-row is-wrap">
                   <h3 className="vx-heading is-grow">{m.ageLabel}</h3>
                   {current ? <Tag tone="ambition">Você está aqui</Tag> : null}
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      height: 24,
-                      padding: '0 10px',
-                      borderRadius: 999,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      background: stageColor.bg,
-                      color: stageColor.fg,
-                      border: `1px solid ${stageColor.border}`,
-                    }}
-                  >
-                    {m.stageLabel}
-                  </span>
+                  <span className={`vx-stage is-${m.stage}`}>{m.stageLabel}</span>
                 </div>
                 <List inset label={`Vacinas aos ${m.ageLabel}`}>
                   {m.vaccines.map((v, idx) => {
