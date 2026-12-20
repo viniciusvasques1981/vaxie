@@ -159,7 +159,63 @@ export const ReminderScreen: React.FC<{
               })}
             </div>
           </>
-        ) : null}
+        ) : (
+          <div
+            className="vaxie-glass-card"
+            style={{
+              borderRadius: 20,
+              padding: '20px 18px',
+              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 10,
+            }}
+          >
+            <div
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: '50%',
+                background: 'var(--vaxie-teal-50)',
+                color: 'var(--vaxie-teal-600)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <CalendarBlank size={22} weight="fill" />
+            </div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
+              Sem alertas de reforço ainda
+            </div>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)', lineHeight: 1.45, maxWidth: 270 }}>
+              Registre suas vacinas com data de validade para acompanhar prazos e próximos reforços aqui.
+            </p>
+            <button
+              type="button"
+              className="vaxie-btn-motion vaxie-btn-teal-glow"
+              onClick={onAddVaccine}
+              style={{
+                minHeight: 44,
+                padding: '0 18px',
+                borderRadius: 999,
+                border: 'none',
+                fontFamily: 'var(--font-sans)',
+                fontSize: 13,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                cursor: 'pointer',
+                marginTop: 2,
+              }}
+            >
+              <Plus size={16} weight="bold" />
+              <span>Registrar primeira vacina</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ZONA DO POLEGAR (BASE): Botão circular + padronizado */}

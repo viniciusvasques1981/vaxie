@@ -31,6 +31,7 @@ import {
   VaxieTabBar,
 } from './components/vaxie';
 import { VACCINE_REFERENCES } from './data/susSchedule';
+import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
 import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { PassportScreen } from './screens/PassportScreen';
@@ -48,6 +49,7 @@ import type { HealthCenterResult, LifeStage, ProfileRole, VaxieProfile } from '.
 export default function App() {
   const {
     isAuthenticated,
+    hasProfiles,
     activeProfile,
     profiles,
     records,
@@ -206,6 +208,17 @@ export default function App() {
       <>
         <ToastRegion toasts={toasts} />
         <OnboardingScreen onSuccess={(msg) => toasts.push({ title: msg, tone: 'success' })} />
+      </>
+    );
+  }
+
+  if (!hasProfiles) {
+    return (
+      <>
+        <ToastRegion toasts={toasts} />
+        <FirstProfileSetupScreen
+          onCreated={(name) => toasts.push({ title: `Carteira de ${name} criada!`, tone: 'success' })}
+        />
       </>
     );
   }

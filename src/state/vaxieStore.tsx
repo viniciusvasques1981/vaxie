@@ -124,6 +124,7 @@ interface PersistedState {
 
 interface VaxieContextValue extends PersistedState {
   t: (key: string) => string;
+  hasProfiles: boolean;
   activeProfile: VaxieProfile;
   activeRecords: VaccineRecord[];
   loginLocal: (email?: string) => void;
@@ -134,6 +135,7 @@ interface VaxieContextValue extends PersistedState {
   removeProfile: (id: string) => boolean;
   addRecord: (record: Omit<VaccineRecord, 'id' | 'resourceType' | 'status'>) => void;
   removeRecord: (id: string) => void;
+  loadDemoData: () => void;
   clearAllLocalData: () => void;
 }
 
@@ -144,7 +146,7 @@ function loadInitialState(): PersistedState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedState;
-      if (parsed.profiles?.length) return { ...parsed, locale: 'pt' };
+      if (Array.isArray(parsed.profiles)) return { ...parsed, locale: 'pt' };
     }
   } catch {
     // fallback default
@@ -152,9 +154,9 @@ function loadInitialState(): PersistedState {
   return {
     locale: 'pt',
     isAuthenticated: false,
-    activeProfileId: DEFAULT_PROFILES[0].id,
-    profiles: DEFAULT_PROFILES,
-    records: DEFAULT_RECORDS,
+    activeProfileId: '',
+    profiles: [],
+    records: [],
   };
 }
 
@@ -169,12 +171,18 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [state]);
 
+  const hasProfiles = state.profiles.length > 0;
   const activeProfile =
-    state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0];
-  const activeRecords = state.records.filter((r) => r.profileId === activeProfile.id);
+    state.profiles.find((p) => p.id === state.activeProfileId) ??
+    state.profiles[0] ??
+    DEFAULT_PROFILES[0];
+  const activeRecords = hasProfiles
+    ? state.records.filter((r) => r.profileId === activeProfile.id)
+    : [];
 
   const value: VaxieContextValue = {
     ...state,
+    hasProfiles,
     activeProfile,
     activeRecords,
     t: (key: string) => TRANSLATIONS.pt[key] ?? key,
@@ -222,13 +230,21 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       })),
     removeRecord: (id) =>
       setState((s) => ({ ...s, records: s.records.filter((r) => r.id !== id) })),
+    loadDemoData: () =>
+      setState((s) => ({
+        ...s,
+        isAuthenticated: true,
+        activeProfileId: DEFAULT_PROFILES[0].id,
+        profiles: DEFAULT_PROFILES,
+        records: DEFAULT_RECORDS,
+      })),
     clearAllLocalData: () => {
       localStorage.removeItem(STORAGE_KEY);
       setState({
         locale: state.locale,
         isAuthenticated: false,
-        activeProfileId: DEFAULT_PROFILES[0].id,
-        profiles: DEFAULT_PROFILES,
+        activeProfileId: '',
+        profiles: [],
         records: [],
       });
     },

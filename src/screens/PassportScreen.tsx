@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle, Plus, WarningDiamond } from '@phosphor-icons/react';
+import { CheckCircle, Plus, Syringe, WarningDiamond } from '@phosphor-icons/react';
 import { PassportCard, PniTimeline, VaxiePillRow } from '../components/vaxie';
 import { SUS_PNI_SCHEDULE } from '../data/susSchedule';
 import { useVaxie } from '../state/vaxieStore';
@@ -97,7 +97,63 @@ export const PassportScreen: React.FC<{
               ) : null}
             </div>
           </>
-        ) : null}
+        ) : (
+          <div
+            className="vaxie-glass-teal-card"
+            style={{
+              borderRadius: 18,
+              padding: '18px 16px',
+              textAlign: 'center',
+              color: '#FFFFFF',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <div
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: '50%',
+                background: 'rgba(255, 255, 255, 0.16)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Syringe size={20} weight="fill" color="#FBB04C" />
+            </div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>
+              Nenhuma vacina registrada ainda
+            </div>
+            <p style={{ margin: 0, fontSize: 12.5, opacity: 0.9, lineHeight: 1.45, maxWidth: 270 }}>
+              Comece registrando sua primeira dose ou tirando foto da carteirinha / print do Meu SUS Digital.
+            </p>
+            <button
+              type="button"
+              className="vaxie-btn-motion vaxie-btn-amber-glow"
+              onClick={onAddVaccine}
+              style={{
+                minHeight: 42,
+                padding: '0 18px',
+                borderRadius: 999,
+                border: 'none',
+                fontFamily: 'var(--font-sans)',
+                fontSize: 13,
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                cursor: 'pointer',
+                marginTop: 4,
+              }}
+            >
+              <Plus size={16} weight="bold" />
+              <span>Registrar primeira vacina</span>
+            </button>
+          </div>
+        )}
 
         {/* Calendário Nacional Gratuito SUS (PNI) */}
         <div style={{ marginTop: 4 }}>
