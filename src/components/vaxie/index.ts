@@ -9,7 +9,7 @@ export type { VaccineReminderCardProps, ReminderUrgency } from './VaccineReminde
 export { HealthCenterCard } from './HealthCenterCard';
 export type { HealthCenterCardProps } from './HealthCenterCard';
 export { TravelRequirementRow } from './TravelRequirementRow';
-export type { TravelRequirementRowProps } from './TravelRequirementRow';
+export type { TravelRequirementRowProps, TravelVaccineStatus } from './TravelRequirementRow';
 export { VaxiePillRow } from './VaxiePillRow';
 export type { VaxiePillRowProps } from './VaxiePillRow';
 export { VaxieBottomSheet } from './VaxieBottomSheet';

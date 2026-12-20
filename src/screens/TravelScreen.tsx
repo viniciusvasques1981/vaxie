@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, GlobeHemisphereWest, Info, MagnifyingGlass } from '@phosphor-icons/react';
-import { TravelRequirementRow, VaxiePillRow } from '../components/vaxie';
+import {
+  TravelRequirementRow,
+  VaxiePillRow,
+  type TravelVaccineStatus,
+} from '../components/vaxie';
 import { fetchAllCountries } from '../services/travelService';
 import { useParallax } from '../hooks/useParallax';
 import { useVaxie } from '../state/vaxieStore';
-import type { CountryTravelRule } from '../types/vaxie';
+import type { CountryTravelRule, VaccineRecord } from '../types/vaxie';
 
 const REGIONS = [
   'North America',
@@ -16,6 +20,36 @@ const REGIONS = [
   'Asia',
   'Oceania',
 ];
+
+const VACCINE_SYNONYMS: [string, string[]][] = [
+  ['yellow fever', ['febre amarela', 'yellow fever', 'amarilla']],
+  ['hepatitis', ['hepatite', 'hepatitis', 'penta']],
+  ['tetanus', ['tétano', 'tetano', 'dt', 'dtpa', 'dupla', 'penta', 'tetanus']],
+  ['measles', ['sarampo', 'tríplice', 'triplice', 'scr', 'mmr', 'measles']],
+  ['polio', ['poliomielite', 'polio', 'vip']],
+  ['meningococcal', ['meningocócica', 'meningococica', 'meningo', 'acwy']],
+  ['influenza', ['influenza', 'gripe']],
+  ['covid', ['covid', 'sars-cov-2']],
+];
+
+function findMatchingRecord(requiredName: string, records: VaccineRecord[]): VaccineRecord | undefined {
+  const lower = requiredName.toLowerCase();
+  const firstToken = lower.split(' ')[0];
+  const synonymGroup = VACCINE_SYNONYMS.find(([key, list]) =>
+    lower.includes(key) || list.some((s) => lower.includes(s)),
+  );
+  const tokens = synonymGroup ? synonymGroup[1] : [firstToken];
+
+  const matches = records.filter((r) => {
+    const rName = `${r.vaccineName} ${r.diseaseProtection}`.toLowerCase();
+    return tokens.some((tok) => rName.includes(tok));
+  });
+
+  if (matches.length === 0) return undefined;
+  return [...matches].sort(
+    (a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime(),
+  )[0];
+}
 
 export const TravelScreen: React.FC<{
   onFindHealthCenter: () => void;
@@ -38,9 +72,50 @@ export const TravelScreen: React.FC<{
     fetchAllCountries().then(setCountries);
   }, []);
 
-  const hasVaccine = (name: string) => {
-    const token = name.toLowerCase().split(' ')[0];
-    return activeRecords.some((r) => r.vaccineName.toLowerCase().includes(token));
+  const getVaccineStatus = (
+    name: string,
+  ): { status: TravelVaccineStatus; note?: string } => {
+    const rec = findMatchingRecord(name, activeRecords);
+    if (!rec) {
+      return { status: 'missing', note: 'Nunca tomada' };
+    }
+
+    const now = Date.now();
+    const appliedMs = new Date(rec.appliedDate).getTime();
+    const lower = name.toLowerCase();
+    const isYellowFever = lower.includes('yellow') || lower.includes('febre amarela');
+
+    if (rec.expirationDate) {
+      const expMs = new Date(rec.expirationDate).getTime();
+      if (!Number.isNaN(expMs)) {
+        if (expMs < now) {
+          return { status: 'renewal', note: 'Vencida · Renovar' };
+        }
+        const daysLeft = (expMs - now) / (1000 * 60 * 60 * 24);
+        if (daysLeft <= 30) {
+          return { status: 'renewal', note: 'Vence em breve' };
+        }
+      }
+    }
+
+    const isFlu = lower.includes('influenza') || lower.includes('gripe');
+    const isCovid = lower.includes('covid');
+    const isTetanus = lower.includes('tetan') || lower.includes('dt');
+
+    if (!Number.isNaN(appliedMs)) {
+      const daysSinceApplied = (now - appliedMs) / (1000 * 60 * 60 * 24);
+      if (isYellowFever && daysSinceApplied < 10) {
+        return { status: 'renewal', note: 'Carência 10 dias' };
+      }
+      if ((isFlu || isCovid) && daysSinceApplied > 365) {
+        return { status: 'renewal', note: 'Reforço anual' };
+      }
+      if (isTetanus && daysSinceApplied > 3650) {
+        return { status: 'renewal', note: 'Reforço 10 anos' };
+      }
+    }
+
+    return { status: 'compliant', note: 'OK · No prazo' };
   };
 
   if (step === 'hero') {
@@ -154,14 +229,18 @@ export const TravelScreen: React.FC<{
             <>
               <h3 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700 }}>{t('mandatory')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {selectedCountry.mandatory.map((v) => (
-                  <TravelRequirementRow
-                    key={v}
-                    vaccineName={v}
-                    status={hasVaccine(v) ? 'compliant' : 'missing'}
-                    onClick={() => onSelectVaccineInfo(v)}
-                  />
-                ))}
+                {selectedCountry.mandatory.map((v) => {
+                  const res = getVaccineStatus(v);
+                  return (
+                    <TravelRequirementRow
+                      key={v}
+                      vaccineName={v}
+                      status={res.status}
+                      statusNote={res.note}
+                      onClick={() => onSelectVaccineInfo(v)}
+                    />
+                  );
+                })}
               </div>
             </>
           ) : null}
@@ -170,14 +249,18 @@ export const TravelScreen: React.FC<{
             <>
               <h3 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700 }}>{t('recommended')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {selectedCountry.recommended.map((v) => (
-                  <TravelRequirementRow
-                    key={v}
-                    vaccineName={v}
-                    status={hasVaccine(v) ? 'compliant' : 'missing'}
-                    onClick={() => onSelectVaccineInfo(v)}
-                  />
-                ))}
+                {selectedCountry.recommended.map((v) => {
+                  const res = getVaccineStatus(v);
+                  return (
+                    <TravelRequirementRow
+                      key={v}
+                      vaccineName={v}
+                      status={res.status}
+                      statusNote={res.note}
+                      onClick={() => onSelectVaccineInfo(v)}
+                    />
+                  );
+                })}
               </div>
             </>
           ) : null}
