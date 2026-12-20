@@ -41,11 +41,11 @@ export const TravelScreen: React.FC<{
       <div
         style={{
           position: 'relative',
-          minHeight: 'calc(100dvh - 114px)',
+          flex: 1,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '20px var(--vaxie-gutter) 84px',
+          padding: '20px var(--vaxie-gutter) calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom) + 20px)',
           color: '#FFFFFF',
           overflow: 'hidden',
         }}
