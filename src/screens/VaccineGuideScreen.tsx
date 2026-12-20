@@ -1,13 +1,13 @@
-import React, { useMemo, useState } from 'react';
-import { ShieldCheck } from '@phosphor-icons/react';
-import { EmptyState, List, ListItem } from '../ds';
-import { VaxieSearchInput } from '../components/vaxie';
-import { VACCINE_REFERENCES } from '../data/susSchedule';
+import React, { useMemo, useState } from "react";
+import { ShieldCheck } from "@phosphor-icons/react";
+import { EmptyState, List, ListItem } from "../ds";
+import { VaxieSearchInput } from "../components/vaxie";
+import { VACCINE_REFERENCES } from "../data/susSchedule";
 
 export const VaccineGuideScreen: React.FC<{
   onSelectVaccine: (name: string) => void;
 }> = ({ onSelectVaccine }) => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -23,31 +23,38 @@ export const VaccineGuideScreen: React.FC<{
   return (
     <div className="vx-page">
       <p className="vx-text">
-        Entenda o que cada vacina do SUS (PNI) e da OMS previne, quais doenças evita e seus cuidados.
+        Entenda o que cada vacina do SUS (PNI) e da OMS previne, quais doenças
+        evita e seus cuidados.
       </p>
 
-      <VaxieSearchInput value={query} onChange={setQuery} placeholder="Buscar vacina ou doença" />
+      <VaxieSearchInput
+        value={query}
+        onChange={setQuery}
+        placeholder="Buscar vacina ou doença"
+      />
 
       {filtered.length === 0 ? (
-        <EmptyState compact icon="magnifying-glass" title="Nenhuma vacina encontrada">
+        <EmptyState
+          compact
+          icon="magnifying-glass"
+          title="Nenhuma vacina encontrada"
+        >
           Tente outro nome de vacina ou de doença.
         </EmptyState>
       ) : (
-        <div className="vx-guide-list">
-          <List inset label="Vacinas">
-            {filtered.map((item) => (
-              <ListItem
-                key={item.id}
-                icon={<ShieldCheck size={20} />}
-                tone="ok"
-                title={item.name}
-                description={item.summary}
-                chevron
-                onClick={() => onSelectVaccine(item.name)}
-              />
-            ))}
-          </List>
-        </div>
+        <List inset label="Vacinas">
+          {filtered.map((item) => (
+            <ListItem
+              key={item.id}
+              icon={<ShieldCheck size={20} />}
+              tone="ok"
+              title={item.name}
+              description={item.summary}
+              chevron
+              onClick={() => onSelectVaccine(item.name)}
+            />
+          ))}
+        </List>
       )}
     </div>
   );

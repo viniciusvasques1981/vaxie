@@ -104,13 +104,13 @@ export const PassportCard: React.FC<PassportCardProps> = ({
       {/* Prioridade: Código de barras do Cartão Nacional de Saúde (CNS / SUS) */}
       <div className="vx-inner">
         <div className="vx-row">
-          <span className="vx-label is-grow" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span className="vx-label has-icon is-grow">
             <ShieldPlus size={16} weight="fill" />
             <span>CNS · Cartão SUS</span>
           </span>
           <span className="vx-caption">Disque 136</span>
         </div>
-        <span className="vx-heading" style={{ letterSpacing: '0.04em' }}>
+        <span className="vx-heading is-tracked">
           {cnsDisplay}
         </span>
         {cnsNumber ? (

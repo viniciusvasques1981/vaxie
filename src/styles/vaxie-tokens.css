@@ -216,6 +216,11 @@
   gap: var(--size-grid-gutter-mobile);
 }
 
+.vx-row.is-wrap {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .vx-row > .is-grow {
   flex: 1;
   min-width: 0;
@@ -494,10 +499,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vx-sheet,
-  .vx-scrim,
-  .pm-toast {
-    animation: none !important;
+  body .vx-sheet,
+  body .vx-sheet.is-closing,
+  body .vx-scrim,
+  body .vx-scrim.is-closing,
+  body .pm-toast,
+  body .pm-toast.is-leaving {
+    animation: none;
   }
 }
 
@@ -579,7 +587,7 @@
    ------------------------------------------------------------------ */
 :root,
 [data-theme="light"] {
-  --vx-elev-1: 0 1px 2px rgba(20, 38, 38, 0.06), 0 6px 16px -6px rgba(20, 38, 38, 0.12);
+  --vx-elev-1: 0 1px 2px rgba(20, 38, 38, 0.05), 0 3px 8px -4px rgba(20, 38, 38, 0.1);
   --vx-elev-2: 0 -6px 20px -8px rgba(20, 38, 38, 0.16);
   --vx-elev-header: 0 6px 16px -10px rgba(20, 38, 38, 0.2);
   --vx-elev-3: 0 -12px 40px -8px rgba(20, 38, 38, 0.28);
@@ -591,12 +599,22 @@
   --vx-cta: var(--vaxie-amber-400);
   --vx-cta-hover: var(--vaxie-amber-500);
   --vx-on-cta: var(--vaxie-amber-900);
+  --vx-stage-child-bg: var(--status-watch-bg);
+  --vx-stage-child-fg: var(--vaxie-amber-900);
+  --vx-stage-adolescent-bg: var(--status-neutral-bg);
+  --vx-stage-adolescent-fg: var(--status-neutral-fg);
+  --vx-stage-adult-bg: var(--status-ok-bg);
+  --vx-stage-adult-fg: var(--vaxie-teal-700);
+  --vx-stage-pregnant-bg: var(--status-alert-bg);
+  --vx-stage-pregnant-fg: var(--vaxie-coral-600);
+  --vx-stage-elderly-bg: var(--vaxie-teal-700);
+  --vx-stage-elderly-fg: #ffffff;
   --vx-cta-gradient: linear-gradient(203deg, #ffc477 -7%, var(--vaxie-amber-400) 109%);
-  --vx-elev-1: 0 1px 2px rgba(20, 60, 60, 0.08), 0 8px 18px -6px rgba(20, 60, 60, 0.2);
+  --vx-elev-1: 0 1px 2px rgba(20, 60, 60, 0.06), 0 3px 8px -4px rgba(20, 60, 60, 0.14);
 }
 
 [data-theme="dark"] {
-  --vx-elev-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+  --vx-elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 3px 8px -4px rgba(0, 0, 0, 0.4);
   --vx-elev-2: 0 -6px 20px -8px rgba(0, 0, 0, 0.6);
   --vx-elev-header: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
   --vx-elev-3: 0 -12px 40px -8px rgba(0, 0, 0, 0.7);
@@ -620,7 +638,7 @@
 .vx-container:not(.is-tint),
 .vx-shell .pm-list.is-inset .pm-list-items,
 .vx-shell .pm-card {
-  box-shadow: none;
+  box-shadow: var(--vx-elev-1);
 }
 
 .vx-container.is-brand {
@@ -670,6 +688,13 @@
 
 [data-theme="dark"] {
   --vx-glass-bg: rgba(20, 38, 38, 0.66);
+  --vx-stage-child-fg: var(--status-watch-fg);
+  --vx-stage-adolescent-fg: var(--ink);
+  --vx-stage-adult-bg: var(--status-ok-bg);
+  --vx-stage-adult-fg: var(--status-ok-fg);
+  --vx-stage-pregnant-fg: var(--status-alert-fg);
+  --vx-stage-elderly-bg: var(--vaxie-teal-300);
+  --vx-stage-elderly-fg: #0b1919;
   --vx-glass-bg-tint: rgba(20, 38, 38, 0.7);
   --vx-glass-border: rgba(255, 255, 255, 0.12);
 }
@@ -877,23 +902,6 @@
   max-width: 100%;
 }
 
-/* Espaçamento entre itens no Guia de Vacinas */
-.vx-guide-list .pm-list-items {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: transparent !important;
-  border: none !important;
-  overflow: visible !important;
-}
-
-.vx-guide-list .pm-listitem {
-  background: var(--surface);
-  border: var(--border-1) solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-}
-
 /* Toasts centralizados vindos do topo da tela */
 @keyframes vx-toast-down {
   from {
@@ -917,25 +925,99 @@
   }
 }
 
-.pm-toast-region {
-  top: calc(12px + var(--vaxie-safe-top)) !important;
-  bottom: auto !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  width: min(calc(100vw - 32px), calc(var(--vaxie-phone-max) - 32px)) !important;
-  justify-content: flex-start !important;
-  align-items: center !important;
+/* "body" sobe a especificidade acima da região de toasts do DS, que pode ficar fora do .vx-shell */
+body .pm-toast-region {
+  top: calc(var(--space-3) + var(--vaxie-safe-top));
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(calc(100vw - 2 * var(--size-page-margin-mobile)), calc(var(--vaxie-phone-max) - 2 * var(--size-page-margin-mobile)));
+  justify-content: flex-start;
+  align-items: center;
 }
 
-.pm-toast {
+body .pm-toast {
   width: 100%;
-  max-width: 100% !important;
-  transform-origin: top center !important;
-  animation: vx-toast-down 280ms cubic-bezier(0.34, 1.28, 0.64, 1) both !important;
+  max-width: 100%;
+  transform-origin: top center;
+  animation: vx-toast-down 280ms cubic-bezier(0.34, 1.28, 0.64, 1) both;
 }
 
-.pm-toast.is-leaving {
-  animation: vx-toast-up 200ms ease-in both !important;
+body .pm-toast.is-leaving {
+  animation: vx-toast-up 200ms ease-in both;
 }
 
+
+/* ------------------------------------------------------------------
+   Selo da fase da vida (cor + texto, nunca só cor)
+   ------------------------------------------------------------------ */
+.vx-stage {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-chip);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font: var(--text-chip);
+  font-weight: 600;
+  background: var(--stage-bg);
+  color: var(--stage-fg);
+  border: var(--border-1) solid color-mix(in srgb, var(--stage-fg) 22%, transparent);
+}
+
+.vx-stage.is-child { --stage-bg: var(--vx-stage-child-bg); --stage-fg: var(--vx-stage-child-fg); }
+.vx-stage.is-adolescent { --stage-bg: var(--vx-stage-adolescent-bg); --stage-fg: var(--vx-stage-adolescent-fg); }
+.vx-stage.is-adult { --stage-bg: var(--vx-stage-adult-bg); --stage-fg: var(--vx-stage-adult-fg); }
+.vx-stage.is-pregnant { --stage-bg: var(--vx-stage-pregnant-bg); --stage-fg: var(--vx-stage-pregnant-fg); }
+.vx-stage.is-elderly { --stage-bg: var(--vx-stage-elderly-bg); --stage-fg: var(--vx-stage-elderly-fg); }
+
+/* Ajudantes de texto */
+.vx-label.has-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.vx-heading.is-tracked {
+  letter-spacing: 0.04em;
+}
+
+/* ------------------------------------------------------------------
+   Cartão "Você está aqui" (idade atual na linha do tempo)
+   ------------------------------------------------------------------ */
+.vx-age {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: var(--border-1) solid var(--line);
+  border-left: var(--space-1) solid var(--vx-cta);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--vx-elev-1);
+}
+
+.vx-age-pin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-touch-min);
+  height: var(--size-touch-min);
+  border-radius: 50%;
+  background: var(--vx-cta);
+  color: var(--vx-on-cta);
+}
+
+.vx-age-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vx-age-value {
+  margin: 0;
+  font: var(--text-title-page);
+  color: var(--vx-title-color);
+  white-space: nowrap;
+}

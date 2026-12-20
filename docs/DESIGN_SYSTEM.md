@@ -72,3 +72,10 @@ Fonte: protótipo no Figma (arquivo "Project for a Vaccination Tracking App"). O
 2. **Âmbar como destaque.** Reverte a decisão anterior de cor de ação única em teal, a pedido, para ficar próximo do protótipo.
 3. **Profundidade e vidro por token.** Sombras suaves em escala única, gradiente de marca e vidro em camadas que flutuam sobre conteúdo ou imagem.
 4. **Desktop e tablet:** mantida a coluna de 440px. Adotar a grade de 8/12 colunas do PMForge está em aberto.
+
+## Fases da vida, elevação e cartão de idade
+
+- Fases da vida usam `.vx-stage.is-<fase>` e os tokens `--vx-stage-<fase>-bg/fg`, derivados dos tokens de status do DS e da paleta (teal, âmbar, coral). Sem hex em componentes.
+- Elevação: `--vx-elev-1` reduzida (sombra curta, 3px de offset, opacidade ≤ 0,14) e aplicada a cartões e listas. Decisão do projeto: manter sombra discreta, não cartões sem sombra.
+- Cartão "Você está aqui": `.vx-age` (pino âmbar, idade em `--text-title-page`, botão de ícone para ir à idade).
+- Proibido `!important` e `style={{}}` fora de valores dinâmicos (`objectPosition` em `VaxieScene`). Toasts usam `body .pm-toast*` para vencer a especificidade do DS.
