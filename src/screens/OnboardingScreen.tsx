@@ -36,16 +36,27 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
     <div
       style={{
         minHeight: '100dvh',
-        position: 'relative',
+        background: '#163D3C',
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        background: '#1E6F6E',
-        color: '#FFFFFF',
-        overflow: 'hidden',
+        justifyContent: 'center',
         fontFamily: 'var(--font-sans)',
       }}
     >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 480,
+          minHeight: '100dvh',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          background: '#1E6F6E',
+          color: '#FFFFFF',
+          overflow: 'hidden',
+          boxShadow: '0 0 60px rgba(0, 0, 0, 0.35)',
+        }}
+      >
       <img
         src="/img/onboarding-passport.png"
         alt="Vaxie Onboarding"
@@ -159,6 +170,7 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
         >
           {t('continueOffline')}
         </button>
+      </div>
       </div>
     </div>
   );
