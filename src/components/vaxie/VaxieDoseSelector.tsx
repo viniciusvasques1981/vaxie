@@ -20,8 +20,8 @@ export const VaxieDoseSelector: React.FC<VaxieDoseSelectorProps> = ({
       {label ? (
         <div
           style={{
-            fontSize: 13,
-            fontWeight: 500,
+            fontSize: 12,
+            fontWeight: 600,
             color: 'var(--vaxie-teal-700)',
             marginBottom: 8,
           }}
@@ -33,9 +33,9 @@ export const VaxieDoseSelector: React.FC<VaxieDoseSelectorProps> = ({
         role="radiogroup"
         aria-label={label}
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: 10,
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 8,
         }}
       >
         {DOSE_OPTIONS.map((opt) => {
@@ -48,16 +48,19 @@ export const VaxieDoseSelector: React.FC<VaxieDoseSelectorProps> = ({
               aria-checked={selected}
               onClick={() => onChange(opt)}
               style={{
-                minHeight: 'var(--vaxie-touch-min)',
+                height: 34,
+                padding: '0 14px',
                 borderRadius: 999,
-                border: selected ? '2px solid var(--vaxie-teal-500)' : '1px solid var(--field-border)',
-                background: selected ? 'var(--vaxie-teal-500)' : '#FFFFFF',
-                color: selected ? '#FFFFFF' : '#334141',
+                border: selected
+                  ? '1.5px solid var(--vaxie-teal-500)'
+                  : '1px solid #D4E7E6',
+                background: selected ? 'var(--vaxie-teal-50)' : '#F5FAFA',
+                color: selected ? 'var(--vaxie-teal-700)' : '#4A5F5F',
                 fontFamily: 'var(--font-sans)',
-                fontSize: 13,
-                fontWeight: 600,
+                fontSize: 12,
+                fontWeight: selected ? 600 : 500,
                 cursor: 'pointer',
-                transition: 'all 120ms ease',
+                transition: 'all 140ms ease',
               }}
             >
               {opt}
