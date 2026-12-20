@@ -381,6 +381,19 @@
 }
 
 /* Interação tátil e movimento em botões e cards */
+.pm-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  line-height: 1.1 !important;
+}
+
+.pm-btn svg,
+button svg {
+  flex-shrink: 0;
+}
+
 .vaxie-btn-motion {
   position: relative;
   overflow: hidden;
