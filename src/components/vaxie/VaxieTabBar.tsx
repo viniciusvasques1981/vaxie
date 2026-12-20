@@ -46,6 +46,7 @@ export const VaxieTabBar: React.FC<VaxieTabBarProps> = ({ activeTab, onChange })
           <button
             key={tab.id}
             type="button"
+            aria-current={active ? 'page' : undefined}
             className="vaxie-btn-motion"
             onClick={() => onChange(tab.id)}
             style={{

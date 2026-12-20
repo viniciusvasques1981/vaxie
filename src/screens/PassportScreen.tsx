@@ -116,11 +116,16 @@ export const PassportScreen: React.FC<{
                     r.vaccineName.toLowerCase().includes(item.name.split(' ')[0].toLowerCase()),
                 );
                 return (
-                  <div
+                  <button
                     key={item.id}
-                    className="vaxie-glass-teal-card"
+                    type="button"
+                    className="vaxie-glass-teal-card vaxie-row-motion"
                     onClick={() => onSelectVaccine(item.name)}
                     style={{
+                      width: '100%',
+                      textAlign: 'left',
+                      color: '#FFFFFF',
+                      fontFamily: 'var(--font-sans)',
                       borderRadius: 16,
                       padding: '12px 14px',
                       display: 'flex',
@@ -139,7 +144,7 @@ export const PassportScreen: React.FC<{
                     ) : (
                       <WarningDiamond size={22} weight="fill" color="#FBB04C" />
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>

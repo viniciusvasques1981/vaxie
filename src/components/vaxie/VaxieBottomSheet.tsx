@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X } from '@phosphor-icons/react';
 
 export interface VaxieBottomSheetProps {
@@ -24,13 +24,22 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
   footer,
   children,
 }) => {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previousFocusRef.current?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -68,6 +77,7 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
             ) : null}
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             aria-label="Fechar"
             onClick={onClose}

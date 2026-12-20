@@ -60,7 +60,8 @@ export const VaxieDoseSelector: React.FC<VaxieDoseSelectorProps> = ({
                 fontSize: 12,
                 fontWeight: selected ? 600 : 500,
                 cursor: 'pointer',
-                transition: 'all 140ms ease',
+                transition:
+                  'background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms var(--vaxie-ease-spring)',
               }}
             >
               {opt}

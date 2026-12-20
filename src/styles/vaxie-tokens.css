@@ -394,18 +394,24 @@ button svg {
   flex-shrink: 0;
 }
 
+html {
+  scroll-padding-block-start: calc(var(--vaxie-header-height) + var(--vaxie-safe-top) + 12px);
+}
+
 .vaxie-btn-motion {
   position: relative;
   overflow: hidden;
   transition:
-    transform 200ms var(--vaxie-ease-spring),
-    box-shadow 220ms var(--vaxie-ease-out),
+    transform 180ms var(--vaxie-ease-spring),
+    box-shadow 200ms var(--vaxie-ease-out),
     filter 180ms ease;
 }
 
-.vaxie-btn-motion:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.03);
+@media (hover: hover) {
+  .vaxie-btn-motion:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+  }
 }
 
 .vaxie-btn-motion:active {
@@ -418,8 +424,10 @@ button svg {
   box-shadow: 0 8px 20px rgba(59, 159, 157, 0.28);
 }
 
-.vaxie-btn-teal-glow:hover {
-  box-shadow: 0 12px 26px rgba(59, 159, 157, 0.38);
+@media (hover: hover) {
+  .vaxie-btn-teal-glow:hover {
+    box-shadow: 0 12px 26px rgba(59, 159, 157, 0.38);
+  }
 }
 
 .vaxie-btn-amber-glow {
@@ -428,8 +436,10 @@ button svg {
   box-shadow: 0 8px 20px rgba(244, 158, 44, 0.32);
 }
 
-.vaxie-btn-amber-glow:hover {
-  box-shadow: 0 12px 26px rgba(244, 158, 44, 0.44);
+@media (hover: hover) {
+  .vaxie-btn-amber-glow:hover {
+    box-shadow: 0 12px 26px rgba(244, 158, 44, 0.44);
+  }
 }
 
 .vaxie-btn-coral-glow {
@@ -438,20 +448,28 @@ button svg {
   box-shadow: 0 8px 20px rgba(183, 78, 78, 0.26);
 }
 
-.vaxie-btn-coral-glow:hover {
-  box-shadow: 0 12px 26px rgba(183, 78, 78, 0.36);
+@media (hover: hover) {
+  .vaxie-btn-coral-glow:hover {
+    box-shadow: 0 12px 26px rgba(183, 78, 78, 0.36);
+  }
 }
 
 .vaxie-row-motion {
   transition:
-    transform 200ms var(--vaxie-ease-spring),
+    transform 180ms var(--vaxie-ease-spring),
     box-shadow 200ms var(--vaxie-ease-out),
     background-color 180ms ease;
 }
 
-.vaxie-row-motion:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(20, 62, 61, 0.12) !important;
+@media (hover: hover) {
+  .vaxie-row-motion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(20, 62, 61, 0.12) !important;
+  }
+
+  .vaxie-row-motion:hover .vaxie-chevron {
+    transform: translateX(3px);
+  }
 }
 
 .vaxie-row-motion:active {
@@ -460,10 +478,6 @@ button svg {
 
 .vaxie-row-motion .vaxie-chevron {
   transition: transform 200ms var(--vaxie-ease-spring);
-}
-
-.vaxie-row-motion:hover .vaxie-chevron {
-  transform: translateX(3px);
 }
 
 @keyframes vaxieSheetUp {
@@ -478,7 +492,20 @@ button svg {
 }
 
 .vaxie-bottom-sheet {
-  animation: vaxieSheetUp 280ms var(--vaxie-ease-out);
+  animation: vaxieSheetUp 240ms var(--vaxie-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vaxie-btn-motion,
+  .vaxie-row-motion,
+  .vaxie-row-motion .vaxie-chevron {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .vaxie-bottom-sheet {
+    animation: none !important;
+  }
 }
 
 

@@ -612,8 +612,8 @@ export default function App() {
                     aria-label={`Editar ${p.name}`}
                     onClick={() => openProfileForm(p)}
                     style={{
-                      width: 40,
-                      height: 40,
+                      width: 'var(--vaxie-touch-min)',
+                      height: 'var(--vaxie-touch-min)',
                       borderRadius: '50%',
                       border: '1px solid var(--line)',
                       background: '#FFFFFF',
@@ -633,8 +633,8 @@ export default function App() {
                       aria-label={`Excluir ${p.name}`}
                       onClick={() => setProfileToDelete(p)}
                       style={{
-                        width: 40,
-                        height: 40,
+                        width: 'var(--vaxie-touch-min)',
+                        height: 'var(--vaxie-touch-min)',
                         borderRadius: '50%',
                         border: '1px solid #F3D1D1',
                         background: '#FFF5F5',

@@ -45,14 +45,21 @@ export const ReminderScreen: React.FC<{
       {/* ZONA DE LEITURA (TOPO/CENTRO) */}
       <div style={{ padding: '14px var(--vaxie-gutter) 16px', display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
         <div className="vaxie-glass-card" style={{ borderRadius: 22, padding: '14px 16px' }}>
-          <div
+          <button
+            type="button"
+            aria-expanded={calendarOpen}
             onClick={() => setCalendarOpen((v) => !v)}
             style={{
+              width: '100%',
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              fontFamily: 'var(--font-sans)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               cursor: 'pointer',
-              minHeight: 36,
+              minHeight: 44,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -75,7 +82,7 @@ export const ReminderScreen: React.FC<{
               </span>
             </div>
             {calendarOpen ? <CaretUp size={18} /> : <CaretDown size={18} />}
-          </div>
+          </button>
 
           {calendarOpen ? (
             <div style={{ marginTop: 12 }}>
