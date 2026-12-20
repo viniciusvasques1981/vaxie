@@ -2,7 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const isGhPages = process.env.GITHUB_PAGES === 'true';
+const base = isGhPages ? '/vaxie/' : '/';
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -16,10 +20,10 @@ export default defineConfig({
         background_color: '#E3F3F2',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        start_url: base,
         icons: [
           {
-            src: '/img/onboarding-passport.png',
+            src: 'img/onboarding-passport.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable',

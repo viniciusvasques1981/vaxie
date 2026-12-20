@@ -57,7 +57,7 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
         }}
       >
         <img
-          src="/img/onboarding-passport.png"
+          src={`${import.meta.env.BASE_URL}img/onboarding-passport.png`}
           alt="Vaxie Onboarding"
           style={{
             position: 'absolute',
