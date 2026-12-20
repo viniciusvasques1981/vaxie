@@ -11,7 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['img/*.png'],
+      includeAssets: ['img/*'],
       manifest: {
         name: 'Vaxie — Carteira de Vacinação Digital',
         short_name: 'Vaxie',
@@ -31,7 +31,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,jpg,jpeg,svg}'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/restcountries\.com\/v3\.1\/.*/i,

@@ -51,7 +51,7 @@ export const TravelScreen: React.FC<{
         }}
       >
         <img
-          src={`${import.meta.env.BASE_URL}img/travel-world-map.png`}
+          src={`${import.meta.env.BASE_URL}img/travel-world-map.jpg`}
           alt="World Map"
           style={{
             position: 'absolute',
