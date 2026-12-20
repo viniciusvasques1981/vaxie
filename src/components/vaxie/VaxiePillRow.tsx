@@ -1,11 +1,21 @@
 import React from 'react';
-import { CaretRight, GlobeHemisphereWest, Info, MagnifyingGlass, Syringe } from '@phosphor-icons/react';
+import {
+  CaretRight,
+  CheckCircle,
+  GlobeHemisphereWest,
+  Info,
+  MagnifyingGlass,
+  Syringe,
+  UserCircle,
+} from '@phosphor-icons/react';
 
 export interface VaxiePillRowProps {
   label: string;
-  iconName?: 'syringe' | 'globe' | 'search' | 'info';
+  subtitle?: string;
+  iconName?: 'syringe' | 'globe' | 'search' | 'info' | 'user';
   iconColor?: string;
   showChevron?: boolean;
+  selected?: boolean;
   badgeCount?: number;
   disabled?: boolean;
   onClick?: () => void;
@@ -13,15 +23,19 @@ export interface VaxiePillRowProps {
 
 export const VaxiePillRow: React.FC<VaxiePillRowProps> = ({
   label,
+  subtitle,
   iconName = 'syringe',
   iconColor = 'var(--vaxie-teal-500)',
   showChevron = true,
+  selected = false,
   badgeCount,
   disabled = false,
   onClick,
 }) => {
   const renderIcon = () => {
     switch (iconName) {
+      case 'user':
+        return <UserCircle size={20} weight={selected ? 'fill' : 'regular'} />;
       case 'globe':
         return <GlobeHemisphereWest size={18} weight="regular" />;
       case 'search':
@@ -42,19 +56,26 @@ export const VaxiePillRow: React.FC<VaxiePillRowProps> = ({
       onClick={disabled ? undefined : onClick}
       style={{
         width: '100%',
-        minHeight: 'var(--vaxie-touch-min)',
+        minHeight: subtitle ? 56 : 'var(--vaxie-touch-min)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: 10,
-        background: disabled ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.92)',
+        gap: 12,
+        background: disabled
+          ? 'rgba(255, 255, 255, 0.55)'
+          : selected
+            ? '#EFF9F8'
+            : 'rgba(255, 255, 255, 0.94)',
         backdropFilter: 'blur(10px)',
-        border: '1px solid rgba(255, 255, 255, 0.7)',
-        borderRadius: 999,
-        padding: '10px 16px',
+        border: selected
+          ? '1.5px solid var(--vaxie-teal-500)'
+          : '1px solid rgba(255, 255, 255, 0.78)',
+        borderRadius: subtitle ? 18 : 999,
+        padding: subtitle ? '10px 16px' : '10px 16px',
         fontFamily: 'var(--font-sans)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.55 : 1,
+        textAlign: 'left',
         boxShadow: disabled ? 'none' : '0 4px 14px rgba(20, 62, 61, 0.08)',
       }}
     >
@@ -62,18 +83,23 @@ export const VaxiePillRow: React.FC<VaxiePillRowProps> = ({
         <span style={{ color: disabled ? '#8DA3A3' : iconColor, display: 'inline-flex', flexShrink: 0 }}>
           {renderIcon()}
         </span>
-        <span
-          style={{
-            fontSize: 14,
-            fontWeight: 600,
-            color: disabled ? '#6E8282' : '#334141',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {label}
-        </span>
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              fontSize: 14,
+              fontWeight: 600,
+              color: disabled ? '#6E8282' : '#243434',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {label}
+          </div>
+          {subtitle ? (
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 1 }}>{subtitle}</div>
+          ) : null}
+        </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
@@ -97,7 +123,9 @@ export const VaxiePillRow: React.FC<VaxiePillRowProps> = ({
           </span>
         ) : null}
 
-        {showChevron && !disabled ? (
+        {selected ? (
+          <CheckCircle size={20} weight="fill" color="var(--vaxie-teal-500)" />
+        ) : showChevron && !disabled ? (
           <span
             className="vaxie-chevron"
             style={{

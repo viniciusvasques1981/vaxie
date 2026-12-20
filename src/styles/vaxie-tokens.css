@@ -248,14 +248,14 @@
 .vaxie-bottom-sheet {
   width: 100%;
   max-width: var(--vaxie-phone-max);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
   color: var(--ink);
   border-top-left-radius: var(--vaxie-sheet-radius);
   border-top-right-radius: var(--vaxie-sheet-radius);
   border-top: 1px solid rgba(255, 255, 255, 0.9);
-  padding: 10px var(--vaxie-gutter) calc(18px + var(--vaxie-safe-bottom));
+  padding: 12px 20px calc(22px + var(--vaxie-safe-bottom));
   box-shadow: 0 -16px 48px rgba(15, 58, 57, 0.24);
   font-family: var(--font-sans);
   max-height: 88dvh;
@@ -266,25 +266,25 @@
 .vaxie-sheet-scroll {
   overflow-y: auto;
   flex: 1;
-  padding-bottom: 12px;
+  padding-bottom: 18px;
 }
 
 /* Ações do Bottom Sheet sempre ancoradas em baixo (Thumb Zone) */
 .vaxie-sheet-footer {
-  padding-top: 12px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 /* Barra fixa de interação na zona do polegar (acima da TabBar) */
 .vaxie-thumb-dock {
   position: sticky;
-  bottom: calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom) + 4px);
+  bottom: calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom) + 6px);
   z-index: 25;
-  padding: var(--vaxie-gutter);
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(16, 62, 61, 0.28) 100%);
+  padding: 14px var(--vaxie-gutter) 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(16, 62, 61, 0.30) 100%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   display: flex;

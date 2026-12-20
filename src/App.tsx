@@ -260,11 +260,16 @@ export default function App() {
           </div>
         }
       >
-        <div className="vaxie-mobile-scope" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <VaxiePhotoCaptureButton
-            label={ocrBusy ? t('ocrReading') : t('photoCard')}
-            onFileSelected={handleOcrPhoto}
-          />
+        <div className="vaxie-mobile-scope" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div>
+            <VaxiePhotoCaptureButton
+              label={ocrBusy ? t('ocrReading') : t('photoCard')}
+              onFileSelected={handleOcrPhoto}
+            />
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6, paddingLeft: 6 }}>
+              Opcional: preenche nome, lote e data automaticamente pela foto.
+            </div>
+          </div>
           <TextField label={t('diseaseProtection')} value={disease} onChange={setDisease} placeholder="Febre Amarela" />
           <TextField label={t('vaccineName')} value={vaccineName} onChange={setVaccineName} placeholder="Yellow Fever (Attenuated)" />
           <TextField label={t('batchNumber')} value={batchNumber} onChange={setBatchNumber} placeholder="BM-2026-09B" />
@@ -274,13 +279,13 @@ export default function App() {
         </div>
       </VaxieBottomSheet>
 
-      {/* Bottom Sheet: Find a Health Center (resultados no topo, busca em baixo perto do polegar) */}
+      {/* Bottom Sheet: Find a Health Center (resultados no topo, busca completa em baixo) */}
       <VaxieBottomSheet
         open={healthCenterOpen}
         onClose={() => setHealthCenterOpen(false)}
         title={t('findHealthCenter')}
         footer={
-          <div className="vaxie-mobile-scope" style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+          <div className="vaxie-mobile-scope" style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
             <div style={{ flex: 1 }}>
               <TextField
                 label={t('searchByLocation')}
@@ -289,42 +294,31 @@ export default function App() {
                 placeholder="Belo Horizonte, MG"
               />
             </div>
-            <button
-              type="button"
-              aria-label="Buscar por localização"
+            <Button
               className="vaxie-btn-motion vaxie-btn-teal-glow"
               onClick={() => handleOpenHealthCenters(cityQuery)}
-              style={{
-                height: 48,
-                width: 48,
-                borderRadius: '50%',
-                border: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
+              style={{ minHeight: 48, padding: '0 18px', flexShrink: 0 }}
             >
-              <Compass size={22} />
-            </button>
+              <Compass size={18} />
+              <span>Buscar</span>
+            </Button>
           </div>
         }
       >
         {loadingCenters ? (
-          <div style={{ padding: 24, textAlign: 'center', color: 'var(--muted)', fontSize: 14 }}>
+          <div style={{ padding: 28, textAlign: 'center', color: 'var(--muted)', fontSize: 14 }}>
             Buscando unidades de saúde próximas...
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {centers.map((c) => (
               <HealthCenterCard
                 key={c.id}
                 name={c.name}
                 address={c.address}
                 distanceLabel={`${c.distanceKm} km away`}
-                onPhoneClick={() => c.phone && window.open(`tel:${c.phone}`)}
-                onEmailClick={() => c.email && window.open(`mailto:${c.email}`)}
+                onPhoneClick={c.phone ? () => window.open(`tel:${c.phone}`) : undefined}
+                onEmailClick={c.email ? () => window.open(`mailto:${c.email}`) : undefined}
               />
             ))}
           </div>
@@ -365,19 +359,19 @@ export default function App() {
         }
       >
         {matchedRef ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="vaxie-bg-teal-mesh" style={{ borderRadius: 18, padding: 16 }}>
               <div style={{ fontSize: 18, fontWeight: 700 }}>{matchedRef.name}</div>
-              <div style={{ fontSize: 12, opacity: 0.9 }}>{matchedRef.manufacturer}</div>
+              <div style={{ fontSize: 12, opacity: 0.9, marginTop: 2 }}>{matchedRef.manufacturer}</div>
             </div>
-            <div style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--ink)' }}>
+            <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--ink)' }}>
               {matchedRef.summary}
             </div>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--vaxie-teal-700)', marginBottom: 6 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--vaxie-teal-700)', marginBottom: 8 }}>
                 {t('protectsAgainst')}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {matchedRef.protectsAgainst.map((d) => (
                   <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
                     <Virus size={16} color="var(--vaxie-teal-500)" weight="duotone" />
@@ -390,122 +384,184 @@ export default function App() {
         ) : null}
       </VaxieBottomSheet>
 
-      {/* Bottom Sheet: Perfis, Idioma e LGPD */}
+      {/* Bottom Sheet: Perfis, Idioma e LGPD (reorganizado com respiro e ações em texto) */}
       <VaxieBottomSheet
         open={profileSheetOpen}
         onClose={() => setProfileSheetOpen(false)}
         title={t('selectProfile')}
+        subtitle="Troque de carteira, adicione dependentes ou gerencie sua privacidade."
         footer={
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input
-                type="text"
-                value={newProfileName}
-                onChange={(e) => setNewProfileName(e.target.value)}
-                placeholder={t('addProfile')}
-                style={{
-                  flex: 1,
-                  height: 46,
-                  borderRadius: 999,
-                  border: '1px solid var(--field-border)',
-                  padding: '0 14px',
-                  fontFamily: 'var(--font-sans)',
-                }}
-              />
-              <Button
-                className="vaxie-btn-motion vaxie-btn-teal-glow"
-                style={{ minHeight: 46, minWidth: 46 }}
-                onClick={() => {
-                  if (!newProfileName.trim()) return;
-                  addProfile({
-                    name: newProfileName.trim(),
-                    birthDate: '2024-01-15',
-                    country: 'Brazil',
-                    documentId: 'SUS-LOCAL',
-                    role: 'dependent',
-                    lifeStage: 'child',
-                  });
-                  setNewProfileName('');
-                  toasts.push({ title: 'Perfil criado!', tone: 'success' });
-                }}
-              >
-                +
-              </Button>
-            </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Button
+              variant="secondary"
+              style={{ width: '100%', minHeight: 46, justifyContent: 'center' }}
+              onClick={() => {
+                exportLgpdJson({ profiles, records });
+                toasts.push({ title: 'Dados exportados (JSON)', tone: 'success' });
+              }}
+            >
+              <ShieldCheck size={18} />
+              <span>{t('exportJson')}</span>
+            </Button>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>{t('language')}</span>
-              <div style={{ display: 'flex', gap: 6 }}>
-                {(['pt', 'en', 'es'] as const).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLocale(l)}
-                    style={{
-                      minHeight: 36,
-                      border: '1px solid var(--line)',
-                      background: locale === l ? 'var(--vaxie-teal-500)' : '#FFFFFF',
-                      color: locale === l ? '#FFFFFF' : 'var(--ink)',
-                      borderRadius: 999,
-                      padding: '4px 12px',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      textTransform: 'uppercase',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Button
-                variant="secondary"
-                style={{ flex: 1, minHeight: 44 }}
-                onClick={() => {
-                  exportLgpdJson({ profiles, records });
-                  toasts.push({ title: 'Dados exportados (JSON)', tone: 'success' });
-                }}
-              >
-                <ShieldCheck size={16} />
-                <span>{t('exportJson')}</span>
-              </Button>
-              <Button
-                className="vaxie-btn-motion vaxie-btn-coral-glow"
-                style={{ minHeight: 44 }}
+            <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', paddingTop: 4 }}>
+              <button
+                type="button"
                 onClick={() => setClearSheetOpen(true)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--vaxie-coral-500)',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  padding: '8px 12px',
+                  minHeight: 40,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  cursor: 'pointer',
+                }}
               >
-                <Trash size={16} />
-              </Button>
-              <Button
-                variant="secondary"
-                style={{ minHeight: 44 }}
+                <Trash size={15} />
+                <span>{t('clearData')}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={async () => {
                   await signOutGoogle();
                   logout();
                   setProfileSheetOpen(false);
                 }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--muted)',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  padding: '8px 12px',
+                  minHeight: 40,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  cursor: 'pointer',
+                }}
               >
-                <SignOut size={16} />
-              </Button>
+                <SignOut size={15} />
+                <span>Sair da conta</span>
+              </button>
             </div>
           </div>
         }
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {profiles.map((p) => (
-            <VaxiePillRow
-              key={p.id}
-              label={`${p.name} (${p.role})${p.id === activeProfile.id ? ' ✓' : ''}`}
-              onClick={() => {
-                setActiveProfileId(p.id);
-                setProfileSheetOpen(false);
-                toasts.push({ title: `Perfil ativo: ${p.name}`, tone: 'info' });
-              }}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          {/* Lista de Perfis */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {profiles.map((p) => {
+              const roleLabel =
+                p.role === 'titular'
+                  ? 'Titular'
+                  : p.role === 'dependent'
+                    ? 'Dependente'
+                    : 'Paciente';
+              return (
+                <VaxiePillRow
+                  key={p.id}
+                  label={p.name}
+                  subtitle={roleLabel}
+                  iconName="user"
+                  selected={p.id === activeProfile.id}
+                  onClick={() => {
+                    setActiveProfileId(p.id);
+                    setProfileSheetOpen(false);
+                    toasts.push({ title: `Perfil ativo: ${p.name}`, tone: 'info' });
+                  }}
+                />
+              );
+            })}
+          </div>
+
+          {/* Adicionar novo perfil */}
+          <div className="vaxie-mobile-scope" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <TextField
+              label={t('addProfile')}
+              value={newProfileName}
+              onChange={setNewProfileName}
+              placeholder="Ex.: Maria Silva (Mãe)"
             />
-          ))}
+            <Button
+              variant="secondary"
+              style={{ width: '100%', minHeight: 44, justifyContent: 'center' }}
+              onClick={() => {
+                if (!newProfileName.trim()) {
+                  toasts.push({ title: 'Digite o nome do perfil', tone: 'alert' });
+                  return;
+                }
+                addProfile({
+                  name: newProfileName.trim(),
+                  birthDate: '2024-01-15',
+                  country: 'Brazil',
+                  documentId: 'SUS-LOCAL',
+                  role: 'dependent',
+                  lifeStage: 'child',
+                });
+                setNewProfileName('');
+                toasts.push({ title: 'Perfil criado!', tone: 'success' });
+              }}
+            >
+              Adicionar perfil
+            </Button>
+          </div>
+
+          {/* Controle segmentado de Idioma em texto */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--vaxie-teal-700)' }}>
+              {t('language')}
+            </div>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: 6,
+                background: 'var(--surface-2)',
+                padding: 4,
+                borderRadius: 999,
+              }}
+            >
+              {(
+                [
+                  { id: 'pt', label: 'Português' },
+                  { id: 'en', label: 'English' },
+                  { id: 'es', label: 'Español' },
+                ] as const
+              ).map((item) => {
+                const active = locale === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setLocale(item.id)}
+                    style={{
+                      minHeight: 36,
+                      border: 'none',
+                      background: active ? '#FFFFFF' : 'transparent',
+                      color: active ? 'var(--vaxie-teal-700)' : 'var(--muted)',
+                      borderRadius: 999,
+                      fontFamily: 'var(--font-sans)',
+                      fontSize: 12,
+                      fontWeight: active ? 700 : 500,
+                      boxShadow: active ? '0 2px 8px rgba(20,62,61,0.08)' : 'none',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </VaxieBottomSheet>
 

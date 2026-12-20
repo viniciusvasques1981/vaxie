@@ -178,25 +178,29 @@ export const TravelScreen: React.FC<{
         <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
           <button
             type="button"
-            aria-label="Voltar"
             className="vaxie-btn-motion"
             onClick={() => setStep('countries')}
             style={{
-              width: 48,
-              height: 48,
-              borderRadius: '50%',
-              border: '1px solid rgba(255,255,255,0.4)',
+              minHeight: 46,
+              padding: '0 16px',
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.45)',
               background: 'rgba(255,255,255,0.18)',
               backdropFilter: 'blur(10px)',
               color: '#FFFFFF',
+              fontFamily: 'var(--font-sans)',
+              fontSize: 13,
+              fontWeight: 600,
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: 6,
               cursor: 'pointer',
               flexShrink: 0,
             }}
           >
-            <ArrowLeft size={20} weight="bold" />
+            <ArrowLeft size={16} weight="bold" />
+            <span>Voltar</span>
           </button>
 
           <button
@@ -284,25 +288,29 @@ export const TravelScreen: React.FC<{
       <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
         <button
           type="button"
-          aria-label="Voltar"
           className="vaxie-btn-motion"
           onClick={() => setStep(step === 'countries' ? 'regions' : 'hero')}
           style={{
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
-            border: '1px solid rgba(255,255,255,0.4)',
+            minHeight: 46,
+            padding: '0 14px',
+            borderRadius: 999,
+            border: '1px solid rgba(255,255,255,0.45)',
             background: 'rgba(255,255,255,0.18)',
             backdropFilter: 'blur(10px)',
             color: '#FFFFFF',
+            fontFamily: 'var(--font-sans)',
+            fontSize: 13,
+            fontWeight: 600,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
+            gap: 6,
             cursor: 'pointer',
             flexShrink: 0,
           }}
         >
-          <ArrowLeft size={20} weight="bold" />
+          <ArrowLeft size={16} weight="bold" />
+          <span>Voltar</span>
         </button>
 
         <div style={{ position: 'relative', flex: 1 }}>

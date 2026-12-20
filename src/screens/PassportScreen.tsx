@@ -121,49 +121,55 @@ export const PassportScreen: React.FC<{
         ) : null}
       </div>
 
-      {/* ZONA DO POLEGAR (BASE): Ações principais perto dos dedos */}
+      {/* ZONA DO POLEGAR (BASE): Botões completos com texto e respiro */}
       <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
         <button
           type="button"
-          className="vaxie-btn-motion vaxie-btn-amber-glow"
+          className="vaxie-btn-motion"
           onClick={handleExportPdf}
           style={{
             flex: 1,
             minHeight: 46,
             borderRadius: 999,
-            border: 'none',
+            border: '1px solid rgba(255,255,255,0.45)',
+            background: 'rgba(255,255,255,0.18)',
+            backdropFilter: 'blur(10px)',
+            color: '#FFFFFF',
             fontFamily: 'var(--font-sans)',
             fontSize: 13,
             fontWeight: 600,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 8,
+            gap: 6,
             cursor: 'pointer',
           }}
         >
-          <FilePdf size={18} weight="bold" />
-          <span>{t('exportPdf')}</span>
+          <FilePdf size={17} weight="bold" />
+          <span>Exportar PDF</span>
         </button>
 
         <button
           type="button"
-          aria-label={t('registerVaccineTitle')}
-          className="vaxie-btn-motion vaxie-btn-teal-glow"
+          className="vaxie-btn-motion vaxie-btn-amber-glow"
           onClick={onAddVaccine}
           style={{
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
-            border: '2px solid rgba(255,255,255,0.7)',
+            flex: 1.2,
+            minHeight: 46,
+            borderRadius: 999,
+            border: 'none',
+            fontFamily: 'var(--font-sans)',
+            fontSize: 13,
+            fontWeight: 700,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
+            gap: 6,
             cursor: 'pointer',
-            flexShrink: 0,
           }}
         >
-          <Plus size={22} weight="bold" />
+          <Plus size={17} weight="bold" />
+          <span>{t('registerVaccineTitle')}</span>
         </button>
       </div>
     </div>

@@ -159,7 +159,7 @@ export const ReminderScreen: React.FC<{
         ) : null}
       </div>
 
-      {/* ZONA DO POLEGAR (BASE): Salvar no Calendário + Registrar */}
+      {/* ZONA DO POLEGAR (BASE): Botões completos com texto e respiro */}
       <div className="vaxie-thumb-dock vaxie-thumb-dock-mint" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
         <button
           type="button"
@@ -172,40 +172,43 @@ export const ReminderScreen: React.FC<{
             background: '#FFFFFF',
             color: 'var(--vaxie-teal-700)',
             borderRadius: 999,
-            padding: '0 14px',
+            padding: '0 12px',
             fontSize: 13,
             fontWeight: 600,
             fontFamily: 'var(--font-sans)',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 8,
+            gap: 6,
             cursor: 'pointer',
             boxShadow: '0 4px 12px rgba(20,62,61,0.08)',
           }}
         >
           <DownloadSimple size={16} weight="bold" />
-          <span>{t('addToCalendar')}</span>
+          <span>Salvar .ics</span>
         </button>
 
         <button
           type="button"
-          aria-label={t('registerVaccineTitle')}
           className="vaxie-btn-motion vaxie-btn-teal-glow"
           onClick={onAddVaccine}
           style={{
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
-            border: '2px solid rgba(255,255,255,0.7)',
+            flex: 1.2,
+            minHeight: 46,
+            borderRadius: 999,
+            border: 'none',
+            fontFamily: 'var(--font-sans)',
+            fontSize: 13,
+            fontWeight: 700,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
+            gap: 6,
             cursor: 'pointer',
-            flexShrink: 0,
           }}
         >
-          <Plus size={22} weight="bold" />
+          <Plus size={17} weight="bold" />
+          <span>{t('registerVaccineTitle')}</span>
         </button>
       </div>
     </div>
