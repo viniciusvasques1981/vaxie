@@ -153,24 +153,24 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({
       <div
         style={{
           position: 'relative',
-          paddingLeft: 24,
+          paddingLeft: 26,
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
           marginTop: 4,
         }}
       >
-        {/* Linha vertical contínua */}
+        {/* Linha vertical contínua (centro em x = 10px) */}
         <div
           aria-hidden="true"
           style={{
             position: 'absolute',
-            left: 8,
-            top: 12,
-            bottom: 12,
+            left: 9,
+            top: 18,
+            bottom: 18,
             width: 2,
             background:
-              'linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(251,176,76,0.7) 50%, rgba(255,255,255,0.3) 100%)',
+              'linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(251,176,76,0.75) 50%, rgba(255,255,255,0.3) 100%)',
             borderRadius: 999,
           }}
         />
@@ -185,24 +185,22 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({
               ref={m.id === activeMilestoneId ? youAreHereRef : undefined}
               style={{ position: 'relative' }}
             >
-              {/* Marcador circular na linha do tempo */}
+              {/* Marcador circular flat sem borda, centralizado no eixo x = 10px */}
               <div
                 aria-hidden="true"
                 style={{
                   position: 'absolute',
                   left: current ? -23 : -21,
-                  top: 14,
-                  width: current ? 16 : 12,
-                  height: current ? 16 : 12,
+                  top: 17,
+                  width: current ? 14 : 10,
+                  height: current ? 14 : 10,
                   borderRadius: '50%',
+                  border: 'none',
                   background: current
                     ? '#FBB04C'
                     : isPast
                       ? '#DFF4F3'
-                      : 'rgba(255,255,255,0.45)',
-                  border: current
-                    ? '3px solid #FFFFFF'
-                    : '2px solid rgba(28, 128, 134, 0.85)',
+                      : 'rgba(255, 255, 255, 0.55)',
                   boxShadow: current ? '0 0 0 5px rgba(251, 176, 76, 0.28)' : 'none',
                 }}
               />
