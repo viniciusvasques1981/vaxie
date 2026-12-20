@@ -18,3 +18,5 @@ export { VaxieDoseSelector } from './VaxieDoseSelector';
 export type { VaxieDoseSelectorProps, DoseOption } from './VaxieDoseSelector';
 export { VaxiePhotoCaptureButton } from './VaxiePhotoCaptureButton';
 export type { VaxiePhotoCaptureButtonProps } from './VaxiePhotoCaptureButton';
+export { PniTimeline } from './PniTimeline';
+export type { PniTimelineProps } from './PniTimeline';
