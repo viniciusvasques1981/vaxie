@@ -195,8 +195,8 @@
  * ERGONOMIA MOBILE (Medidas, Touch Targets & Safe Areas)
  * ========================================================= */
 :root {
-  --vaxie-phone-max: 412px;         /* Largura de referência para telas de 6" (iPhone 390px / Android 360-412px) */
-  --vaxie-gutter: 16px;             /* Margem lateral confortável em 360px */
+  --vaxie-phone-max: 440px;         /* Largura de referência no desktop (cobre Pro Max / S26 Ultra) */
+  --vaxie-gutter: 16px;             /* Margem lateral confortável em 360px+ */
   --vaxie-touch-min: 44px;          /* Alvo mínimo de toque (WCAG / Apple HIG) */
   --vaxie-input-height: 48px;       /* Altura confortável para inputs mobile em pílula */
   --vaxie-header-height: 52px;      /* Header compacto para leitura (sem safe-area) */
@@ -204,6 +204,12 @@
   --vaxie-sheet-radius: 28px;       /* Raio superior de Bottom Sheets */
   --vaxie-safe-top: env(safe-area-inset-top, 0px);
   --vaxie-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 540px) {
+  :root {
+    --vaxie-phone-max: 100%;        /* Edge-to-edge em qualquer smartphone (6" a 6.9" Pro Max / Ultra) */
+  }
 }
 
 /* Inputs personalizados para o estilo pílula mobile do Vaxie */

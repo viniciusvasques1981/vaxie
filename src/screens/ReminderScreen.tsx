@@ -156,7 +156,7 @@ export const ReminderScreen: React.FC<{
       </div>
 
       {/* ZONA DO POLEGAR (BASE): Salvar no Calendário + Registrar */}
-      <div className="vaxie-thumb-dock vaxie-thumb-dock-mint" style={{ marginBottom: 62 }}>
+      <div className="vaxie-thumb-dock vaxie-thumb-dock-mint" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
         <button
           type="button"
           className="vaxie-btn-motion"

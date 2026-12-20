@@ -171,7 +171,7 @@ export const TravelScreen: React.FC<{
         </div>
 
         {/* ZONA DO POLEGAR (BASE): Voltar + Buscar Posto */}
-        <div className="vaxie-thumb-dock" style={{ marginBottom: 62 }}>
+        <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
           <button
             type="button"
             aria-label="Voltar"
@@ -266,7 +266,7 @@ export const TravelScreen: React.FC<{
       </div>
 
       {/* ZONA DO POLEGAR (BASE): Voltar + Busca de País perto dos dedos */}
-      <div className="vaxie-thumb-dock" style={{ marginBottom: 62 }}>
+      <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
         <button
           type="button"
           aria-label="Voltar"

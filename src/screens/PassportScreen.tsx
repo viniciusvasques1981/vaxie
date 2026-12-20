@@ -116,7 +116,7 @@ export const PassportScreen: React.FC<{
       </div>
 
       {/* ZONA DO POLEGAR (BASE): Ações principais perto dos dedos */}
-      <div className="vaxie-thumb-dock" style={{ marginBottom: 62 }}>
+      <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
         <button
           type="button"
           className="vaxie-btn-motion vaxie-btn-amber-glow"
