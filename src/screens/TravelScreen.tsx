@@ -9,7 +9,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import { Avatar, Button, EmptyState, List, ListItem, SectionHeader } from '../ds';
-import { VaxieSearchInput } from '../components/vaxie';
+import { VaxieScene, VaxieSearchInput } from '../components/vaxie';
 import { fetchAllCountries } from '../services/travelService';
 import { useVaxie } from '../state/vaxieStore';
 import type { CountryTravelRule, VaccineRecord } from '../types/vaxie';
@@ -175,17 +175,15 @@ export const TravelScreen: React.FC<{
 
   if (step === 'hero') {
     return (
-      <div className="vx-page">
-        <img
-          className="vx-hero-img"
-          src={`${import.meta.env.BASE_URL}img/travel-world-map.jpg`}
-          alt="Mapa-múndi"
-        />
-        <header className="vx-stack">
+      <div className="vx-page is-scene">
+        <VaxieScene
+          image={`${import.meta.env.BASE_URL}img/scene-travel-map.jpg`}
+          alt="Mapa-múndi com um avião em rota"
+          focus="50% 60%"
+          variant="tab"
+        >
           <h2 className="vx-page-title">{t('makeSafeTrip')}</h2>
           <p className="vx-text">{t('makeSafeTripSub')}</p>
-        </header>
-        <div className="vx-actions">
           <Button
             variant="primary"
             className="is-block"
@@ -195,7 +193,7 @@ export const TravelScreen: React.FC<{
           >
             {t('letsGo')}
           </Button>
-        </div>
+        </VaxieScene>
       </div>
     );
   }

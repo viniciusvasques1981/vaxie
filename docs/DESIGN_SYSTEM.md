@@ -1,6 +1,6 @@
 # Vaxie Design System
 
-O Vaxie usa o **PMForge DS** (`src/ds/`) como única fonte de componentes, medidas e comportamento. `src/styles/vaxie-tokens.css` só aplica a paleta da marca sobre os tokens do DS e define as classes de layout `.vx-*`. Estilo **flat**: separação por borda (`--line`), sem sombra, degradê, vidro ou parallax.
+O Vaxie usa o **PMForge DS** (`src/ds/`) como única fonte de componentes, medidas e comportamento. `src/styles/vaxie-tokens.css` só aplica a paleta da marca sobre os tokens do DS e define as classes de layout `.vx-*`. Estilo **flat com profundidade contida e vidro pontual**: borda (`--line`), uma escala única de elevação e um único recurso de vidro (`--vx-glass-*`) em cabeçalho, navegação, sheets e cartões sobre imagem. Parallax leve só nas cenas. Sem malha de fundo nem brilho colorido.
 
 ## 1. Regra de ouro
 
@@ -17,7 +17,8 @@ Cada função tem **um** componente. Não se cria variante local.
 | Campo de formulário | `TextField`, `DatePicker` | |
 | Modal | `VaxieBottomSheet` | Rodapé com botões de largura igual. |
 | Cabeçalho / navegação | `AppHeader`, `BottomNav contained` | Voltar fica no `AppHeader`. |
-| Ação principal da tela | `Fab contained` | Um por tela (abas Vacinas e Alertas). |
+| Ação principal da tela | `Fab contained` | Um por tela (abas Vacinas e Alertas). Círculo de 48px, só ícone. |
+| Imagem de tela inteira | `VaxieScene` | `variant` `full`, `tab` ou `peek`. Imagem fixa atrás de tudo, cartão de vidro na base, parallax de até 24px na rolagem e 6px no toque (desligado com "reduzir movimento"). Usos: onboarding (`scene-vaccination.jpg`), abertura do guia de viagem (`scene-travel-map.jpg`) e primeiro cadastro (`scene-reception.jpg`). |
 | Status | `Tag`, `ProgressBar`, `EmptyState`, `Loading`, `Toast` | |
 
 ## 2. Medidas (tokens do DS, sem valores soltos)
@@ -27,22 +28,47 @@ Cada função tem **um** componente. Não se cria variante local.
 - **Raios:** `--radius-sm/md/lg/xl` (8, 12, 16, 20) e `--radius-pill`.
 - **Alturas:** AppHeader 56 (barra), BottomNav 72, alvo de toque mínimo 44, item de lista 56 (72 com descrição), chip 28.
 - **Tipografia (Outfit):** `--text-title-page`, `--text-title-section`, `--text-card-title`, `--text-body-s`, `--text-label`, `--text-caption`.
-- **Proibido em `src/` (fora de `ds/` e `vaxie-tokens.css`):** hex, `rgba`, `px` inline, `boxShadow`, gradientes, `backdrop-filter`, `<button>` cru. Exceção documentada: cores do QR Code (`PassportCard`) e o `<button>` radio do `VaxieChoice`.
+- **Proibido em `src/` (fora de `ds/` e `vaxie-tokens.css`):** hex, `rgba`, `px` inline, `boxShadow`, gradientes, `backdrop-filter`, `<button>` cru. Sombra e gradiente só pelos tokens abaixo. Exceção documentada: cores do QR Code (`PassportCard`) e o `<button>` radio do `VaxieChoice`.
 
-## 3. Cor
+## 3. Elevação e cor
 
-- **Uma cor de ação:** teal-700 `#287B7A` (texto branco com 5,0:1, AA). Âmbar fica restrito a aviso ("vence em breve") e coral a erro e ação destrutiva.
-- Temas claro e escuro vêm dos tokens do DS (`--ink`, `--muted`, `--line`, `--surface`, `--chip`), sobrescritos na paleta Vaxie.
+- **Elevação (3 níveis + cabeçalho), só por token:** `--vx-elev-1` cartões, listas e botão principal; `--vx-elev-2` barra de navegação; `--vx-elev-header` cabeçalho; `--vx-elev-3` sheets. Nenhum componente define sombra própria.
+- **Gradiente, só por token (referência: protótipo no Figma, arquivo "Project for a Vaccination Tracking App"):** `--vx-brand-gradient` (cartão da carteira e FAB), `--vx-page-gradient` (fundo teal claro) e `--vx-header-gradient` (banda do cabeçalho). Títulos de seção usam `--vx-title-color` (teal-800 no claro). Texto escuro sobre fundo claro, para manter contraste AA.
+
+- **Vidro (glass), só por token:** `--vx-glass-bg`, `--vx-glass-bg-tint`, `--vx-glass-border`, `--vx-glass-filter`. Aplicado em `AppHeader`, `BottomNav`, `VaxieBottomSheet`, cartão e marca da `VaxieScene`. Cartões de lista seguem opacos, para legibilidade.
+
+### Cor
+
+Fonte: protótipo no Figma (arquivo "Project for a Vaccination Tracking App"). O arquivo não tem variáveis nem estilos de cor, então os valores foram lidos dos preenchimentos. `[Figma]` é o valor do arquivo; `[derivado]` é um passo da mesma matiz ajustado para contraste AA.
+
+| Token | Valor | Origem | Uso |
+|---|---|---|---|
+| `--vaxie-teal-50` | `#e6f4f4` | Figma | fundo, cabeçalho |
+| `--vaxie-teal-300` | `#65c3c9` | Figma | ponta clara do degradê, tema escuro |
+| `--vaxie-teal-500` | `#3d9ba1` | Figma | marca, ícones, barras, degradê |
+| `--vaxie-teal-600` | `#2f7f85` | derivado | seleção, texto teal, estados ativos (branco 4,67:1) |
+| `--vaxie-teal-700` | `#26696e` | derivado | cartão da carteira, títulos |
+| `--vaxie-amber-400` | `#ffb152` | Figma | **CTA e destaque** |
+| `--vaxie-amber-900` | `#4a2e00` | derivado | texto sobre âmbar (6,9:1) |
+| `--vaxie-coral-500` | `#c96565` | Figma | alerta, vencida |
+| `--ink` | `#585858` | Figma | texto |
+| `--surface-2`, `--chip` | `#f5f5f5` | Figma | neutros |
+| `--faded` | `#c4c4c4` | Figma | só decorativo e inativo (contraste baixo) |
+
+- **Âmbar é a cor de destaque:** botão primário, botão "+", dia de hoje no calendário e barra da aba ativa. Teal fica para marca, seleção e estados ativos. Coral para erro e ação destrutiva.
+- **Texto sobre âmbar é sempre escuro** (`--vaxie-amber-900`). O protótipo usa branco, que daria 1,8:1.
+- **Pendências de contraste conhecidas:** `#3d9ba1` com branco dá 3,28:1 (só ícones e elementos grandes); âmbar sobre branco dá 1,8:1 (o botão se separa do fundo pela sombra, não pela cor); `--faded` não serve para texto.
+- Temas claro e escuro vêm dos tokens do DS, sobrescritos na paleta Vaxie.
 
 ## 4. Estrutura de telas
 
 - **5 abas:** Vacinas, Alertas, Guia, Postos, Viagem.
 - Layout por classes: `.vx-page` (`.has-fab`), `.vx-section`, `.vx-stack`, `.vx-row`, `.vx-actions`, `.vx-sheet*`.
-- O conteúdo usa coluna única de até 440px (`--vaxie-phone-max`); acima disso, a coluna é centralizada.
+- App 100% mobile: coluna única de até 440px (`--vaxie-phone-max`). A barra inferior cabe em 320px (cinco itens de 72px, sem overflow).
 
 ## 5. Decisões a validar
 
 1. **Busca no topo, sem "thumb-dock"** (decisão que reverte a premissa anterior de zona do polegar). Motivo: um só lugar para a busca em todas as telas.
-2. **Uma única cor de ação.** Os CTAs âmbar e coral com brilho foram removidos.
-3. **Interface flat.** Sem vidro, malha de fundo, brilho nem sombra.
+2. **Âmbar como destaque.** Reverte a decisão anterior de cor de ação única em teal, a pedido, para ficar próximo do protótipo.
+3. **Profundidade e vidro por token.** Sombras suaves em escala única, gradiente de marca e vidro em camadas que flutuam sobre conteúdo ou imagem.
 4. **Desktop e tablet:** mantida a coluna de 440px. Adotar a grade de 8/12 colunas do PMForge está em aberto.

@@ -12,49 +12,53 @@
   --font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Outfit", "Helvetica Neue", Arial, sans-serif;
 
-  /* Paleta da marca */
-  --vaxie-teal-50: #e3f3f2;
-  --vaxie-teal-100: #cde8e6;
-  --vaxie-teal-500: #47b5b3;
-  --vaxie-teal-600: #359695;
-  --vaxie-teal-700: #287b7a;
-  --vaxie-teal-800: #1d5e5d;
-  --vaxie-amber-400: #fbb04c;
-  --vaxie-amber-600: #c87412;
-  --vaxie-coral-500: #c25b5b;
-  --vaxie-coral-600: #a64343;
+  /* Paleta da marca. Origem: Figma "Project for a Vaccination Tracking App" (preenchimentos, sem variáveis).
+     [Figma] = valor do arquivo. [derivado] = passo da mesma matiz, ajustado para contraste AA (>= 4,5:1 com branco). */
+  --vaxie-teal-50: #e6f4f4; /* [Figma] fundo, cabeçalho */
+  --vaxie-teal-100: #cbe8ea; /* [derivado] mistura de 50 e 300 */
+  --vaxie-teal-300: #65c3c9; /* [Figma] ponta clara do degradê */
+  --vaxie-teal-500: #3d9ba1; /* [Figma] teal da marca: ícones, barras, degradê */
+  --vaxie-teal-600: #2f7f85; /* [derivado] ação e texto teal (branco 4,67:1) */
+  --vaxie-teal-700: #26696e; /* [derivado] cartão da carteira */
+  --vaxie-teal-800: #1d5256; /* [derivado] */
+  --vaxie-amber-400: #ffb152; /* [Figma] aviso e CTA da home */
+  --vaxie-amber-500: #f2a03a; /* [derivado] hover do CTA */
+  --vaxie-amber-600: #c87412; /* [derivado] texto de aviso */
+  --vaxie-amber-900: #4a2e00; /* [derivado] texto sobre âmbar (6,9:1) */
+  --vaxie-coral-500: #c96565; /* [Figma] alerta, vencida */
+  --vaxie-coral-600: #a64343; /* [derivado] texto e botão de perigo */
 
   /* Papéis semânticos que o DS consome */
-  --bg: #e3f3f2;
-  --bg-top: #eff9f8;
+  --bg: #e6f4f4; /* [Figma] */
+  --bg-top: #f1f9f9;
   --surface: #ffffff;
-  --surface-2: #f0f7f7;
-  --ink: #243434;
-  --muted: #566c6c;
-  --faded: #8da3a3;
-  --line: #cce3e2;
-  --chip: rgba(36, 52, 52, 0.07);
-  --toggle-track-off: #d6e7e6;
+  --surface-2: #f5f5f5; /* [Figma] */
+  --ink: #585858; /* [Figma] texto */
+  --muted: #6b6b6b; /* [derivado] 5,3:1 sobre branco */
+  --faded: #c4c4c4; /* [Figma] só decorativo e inativo */
+  --line: #d3e6e7;
+  --chip: #f5f5f5; /* [Figma] */
+  --toggle-track-off: #e5e5e5; /* [Figma] */
 
   /* Uma única cor de ação: teal-700 (branco sobre ela = 5,0:1, AA) */
-  --primary: var(--vaxie-teal-700);
+  --primary: var(--vaxie-teal-600);
   --on-primary: #ffffff;
-  --accent: var(--vaxie-teal-700);
+  --accent: var(--vaxie-teal-600);
   --on-accent: #ffffff;
-  --accent-text: var(--vaxie-teal-700);
-  --cyan: var(--vaxie-teal-700);
+  --accent-text: var(--vaxie-teal-600);
+  --cyan: var(--vaxie-teal-600);
   --on-cyan: #ffffff;
-  --control-on: var(--vaxie-teal-700);
+  --control-on: var(--vaxie-teal-600);
   --control-border: #6a8a89;
-  --tab-indicator: var(--vaxie-teal-700);
-  --focus: var(--vaxie-teal-600);
+  --tab-indicator: var(--vaxie-teal-600);
+  --focus: var(--vaxie-teal-500);
 
   --danger: var(--vaxie-coral-600);
   --on-danger: #ffffff;
 
   --field-bg: #ffffff;
   --field-border: #b9d3d2;
-  --field-ring: rgba(71, 181, 179, 0.28);
+  --field-ring: rgba(61, 155, 161, 0.28);
   --field-ring-error: rgba(194, 91, 91, 0.2);
   --field-ring-warning: rgba(251, 176, 76, 0.26);
 
@@ -62,7 +66,7 @@
   --glass-line: var(--line);
   --glass-muted: #4e6666;
 
-  --status-ok-bg: #dff4f3;
+  --status-ok-bg: #e6f4f4;
   --status-ok-fg: #1f7371;
   --status-watch-bg: #fff1d9;
   --status-watch-fg: #8a5008;
@@ -70,8 +74,8 @@
   --status-alert-fg: #a64343;
   --status-info-bg: #e3f1f8;
   --status-info-fg: #266482;
-  --status-neutral-bg: #eef4f4;
-  --status-neutral-fg: #566c6c;
+  --status-neutral-bg: #f5f5f5;
+  --status-neutral-fg: #585858;
 }
 
 [data-theme="dark"] {
@@ -85,14 +89,14 @@
   --line: #254040;
   --chip: rgba(236, 246, 245, 0.08);
   --toggle-track-off: #274141;
-  --primary: #47b5b3;
+  --primary: #65c3c9;
   --on-primary: #0b1919;
-  --accent: #47b5b3;
+  --accent: #65c3c9;
   --on-accent: #0b1919;
   --accent-text: #6fd6d4;
   --cyan: #5ac8c6;
   --on-cyan: #0b1919;
-  --control-on: #47b5b3;
+  --control-on: #65c3c9;
   --danger: #d87272;
   --field-bg: #1b3030;
   --field-border: #2b4a4a;
@@ -235,7 +239,7 @@
 }
 
 .vx-container.is-brand {
-  background: var(--vaxie-teal-700);
+  background: var(--vaxie-teal-600);
   border-color: transparent;
   color: #ffffff;
 }
@@ -443,21 +447,13 @@
 }
 
 /* Telas de entrada: imagem em contêiner, sem sobreposição de texto */
-.vx-hero-img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-xl);
-  display: block;
-}
-
 .vx-brand {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   font: var(--text-card-title);
   letter-spacing: 0.08em;
-  color: var(--vaxie-teal-700);
+  color: var(--vaxie-teal-600);
 }
 
 .vx-barcode {
@@ -501,8 +497,8 @@
 
 /* Painel claro dentro do contêiner de marca (cartão SUS) */
 .vx-inner {
-  --ink: #243434;
-  --muted: #566c6c;
+  --ink: #585858;
+  --muted: #6b6b6b;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -540,3 +536,304 @@
 /* Seleção de linha cobre também as ações à direita (ListItem com action) */
 .vx-shell .pm-li-wrap:has(.pm-li.is-selected) { background: var(--chip); }
 .vx-shell .pm-li.is-selected { background: transparent; }
+
+/* ------------------------------------------------------------------
+   Profundidade (meio-termo entre flat e vidro)
+   Escala única de elevação. Nenhum componente define sombra própria.
+   elev-1: cartões, listas e botão principal.
+   elev-2: navegação e cabeçalho (sombra para cima/baixo, leve).
+   elev-3: sheets e camadas flutuantes.
+   ------------------------------------------------------------------ */
+:root,
+[data-theme="light"] {
+  --vx-elev-1: 0 1px 2px rgba(20, 38, 38, 0.06), 0 6px 16px -6px rgba(20, 38, 38, 0.12);
+  --vx-elev-2: 0 -6px 20px -8px rgba(20, 38, 38, 0.16);
+  --vx-elev-header: 0 6px 16px -10px rgba(20, 38, 38, 0.2);
+  --vx-elev-3: 0 -12px 40px -8px rgba(20, 38, 38, 0.28);
+  --vx-brand-gradient: linear-gradient(203deg, var(--vaxie-teal-500) -7%, var(--vaxie-teal-600) 109%); /* mesmo ângulo do Figma */
+  --vx-brand-gradient-strong: linear-gradient(203deg, var(--vaxie-teal-600) -7%, var(--vaxie-teal-700) 109%);
+  --vx-page-gradient: linear-gradient(180deg, #a9dce0 0%, #cfe9ec 240px, var(--vaxie-teal-50) 560px);
+  --vx-header-gradient: linear-gradient(180deg, #a6d4d2 0%, #bfe1df 100%);
+  --vx-title-color: var(--vaxie-teal-700);
+  --vx-cta: var(--vaxie-amber-400);
+  --vx-cta-hover: var(--vaxie-amber-500);
+  --vx-on-cta: var(--vaxie-amber-900);
+  --vx-cta-gradient: linear-gradient(203deg, #ffc477 -7%, var(--vaxie-amber-400) 109%);
+  --vx-elev-1: 0 1px 2px rgba(20, 60, 60, 0.08), 0 8px 18px -6px rgba(20, 60, 60, 0.2);
+}
+
+[data-theme="dark"] {
+  --vx-elev-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+  --vx-elev-2: 0 -6px 20px -8px rgba(0, 0, 0, 0.6);
+  --vx-elev-header: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+  --vx-elev-3: 0 -12px 40px -8px rgba(0, 0, 0, 0.7);
+  --vx-page-gradient: linear-gradient(180deg, var(--bg) 0%, var(--surface-2) 100%);
+  --vx-header-gradient: var(--bg);
+  --vx-title-color: var(--ink);
+}
+
+.vx-app {
+  background: var(--vx-page-gradient);
+}
+
+.vx-app .pm-appheader {
+  box-shadow: var(--vx-elev-header);
+}
+
+.vx-dock .pm-bottomnav {
+  box-shadow: var(--vx-elev-2);
+}
+
+.vx-container:not(.is-tint),
+.vx-shell .pm-list.is-inset .pm-list-items,
+.vx-shell .pm-card {
+  box-shadow: var(--vx-elev-1);
+}
+
+.vx-container.is-brand {
+  background: var(--vx-brand-gradient-strong);
+}
+
+.vx-shell .pm-btn-primary {
+  box-shadow: var(--vx-elev-1);
+}
+
+.vx-sheet {
+  box-shadow: var(--vx-elev-3);
+}
+
+/* Aproximação do protótipo: banda de cabeçalho em teal, títulos em teal, FAB com gradiente */
+.vx-app .pm-appheader {
+  background: var(--vx-header-gradient);
+  border-bottom-color: transparent;
+}
+
+.vx-title,
+.vx-page-title {
+  color: var(--vx-title-color);
+}
+
+.vx-app .pm-fab {
+  background: var(--vx-brand-gradient);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--vx-elev-1);
+}
+
+.vx-app .pm-sectionhead-title {
+  color: var(--vx-title-color);
+}
+
+
+/* ------------------------------------------------------------------
+   Vidro (glass): um só recurso, definido em token
+   ------------------------------------------------------------------ */
+:root,
+[data-theme="light"] {
+  --vx-glass-bg: rgba(255, 255, 255, 0.9); /* [Figma] #ffffffe6 */
+  --vx-glass-bg-tint: rgba(230, 244, 244, 0.9); /* [Figma] #e6f4f4e6 */
+  --vx-glass-border: rgba(255, 255, 255, 0.6);
+  --vx-glass-filter: blur(18px) saturate(1.5);
+}
+
+[data-theme="dark"] {
+  --vx-glass-bg: rgba(20, 38, 38, 0.66);
+  --vx-glass-bg-tint: rgba(20, 38, 38, 0.7);
+  --vx-glass-border: rgba(255, 255, 255, 0.12);
+}
+
+.vx-app .pm-appheader {
+  background: var(--vx-glass-bg-tint);
+  border-bottom: var(--border-1) solid var(--vx-glass-border);
+  -webkit-backdrop-filter: var(--vx-glass-filter);
+  backdrop-filter: var(--vx-glass-filter);
+}
+
+.vx-dock .pm-bottomnav {
+  background: var(--vx-glass-bg);
+  border-top: var(--border-1) solid var(--vx-glass-border);
+  -webkit-backdrop-filter: var(--vx-glass-filter);
+  backdrop-filter: var(--vx-glass-filter);
+}
+
+/* ------------------------------------------------------------------
+   Cena: imagem em tela inteira atrás de tudo, cartão de vidro na base
+   ------------------------------------------------------------------ */
+.vx-page.is-scene {
+  padding: 0;
+  gap: 0;
+}
+
+.vx-scene {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding: var(--size-page-margin-mobile);
+}
+
+/* Altura = tela inteira menos o cabeçalho (aba) */
+.vx-scene.is-full,
+.vx-scene.is-peek {
+  min-height: 100dvh;
+  padding-top: calc(var(--size-page-margin-block-mobile) + var(--vaxie-safe-top));
+  padding-bottom: calc(var(--size-page-margin-mobile) + var(--vaxie-safe-bottom));
+}
+
+.vx-scene.is-tab {
+  min-height: calc(100dvh - var(--size-appheader) - var(--space-6) - var(--vaxie-safe-top));
+  padding-bottom: calc(var(--size-bottomnav) + var(--vaxie-safe-bottom) + var(--size-page-margin-mobile));
+}
+
+.vx-scene.is-peek {
+  justify-content: flex-start;
+  padding-top: 26dvh;
+}
+
+.vx-scene-bg {
+  position: fixed;
+  inset: 0;
+  left: 50%;
+  width: 100%;
+  max-width: var(--vaxie-phone-max);
+  transform: translateX(-50%);
+  overflow: hidden;
+  z-index: 0;
+}
+
+.vx-scene-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: translate3d(var(--vx-px, 0), var(--vx-py, 0), 0) scale(1.08);
+  animation: vx-scene-settle 1.4s var(--motion-ease-standard, ease-out) both;
+  will-change: transform;
+}
+
+@keyframes vx-scene-settle {
+  from { transform: translate3d(var(--vx-px, 0), var(--vx-py, 0), 0) scale(1.14); }
+  to { transform: translate3d(var(--vx-px, 0), var(--vx-py, 0), 0) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-scene-img { animation: none; transform: scale(1.02); }
+}
+
+.vx-scene-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 38, 38, 0.3) 0%, rgba(20, 38, 38, 0) 26%, rgba(20, 38, 38, 0) 58%, rgba(20, 38, 38, 0.3) 100%);
+}
+
+.vx-scene-top {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--size-page-margin-block-mobile) + var(--vaxie-safe-top));
+  left: var(--size-page-margin-mobile);
+  right: var(--size-page-margin-mobile);
+}
+
+.vx-scene-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--vx-glass-bg);
+  border: var(--border-1) solid var(--vx-glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--vx-elev-1);
+  -webkit-backdrop-filter: var(--vx-glass-filter);
+  backdrop-filter: var(--vx-glass-filter);
+}
+
+.vx-brand-on-image {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--vx-glass-bg);
+  border: var(--border-1) solid var(--vx-glass-border);
+  border-radius: var(--radius-pill);
+  -webkit-backdrop-filter: var(--vx-glass-filter);
+  backdrop-filter: var(--vx-glass-filter);
+  color: var(--vaxie-teal-800);
+  font: var(--text-label);
+  letter-spacing: 0.08em;
+}
+
+/* Botão de registrar: círculo só com ícone, menor e mais baixo */
+.vx-app .pm-fab {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  right: var(--size-page-margin-mobile);
+  bottom: calc(var(--pm-bottom-space, 0px) + var(--space-3));
+}
+
+.vx-page.has-fab {
+  padding-bottom: calc(
+    var(--size-bottomnav) + var(--vaxie-safe-bottom) + var(--size-page-margin-block-mobile) + 48px
+  );
+}
+
+/* Sheet: vidro sobre o fundo esmaecido */
+.vx-sheet {
+  background: var(--vx-glass-bg);
+  border: var(--border-1) solid var(--vx-glass-border);
+  border-bottom: 0;
+  -webkit-backdrop-filter: var(--vx-glass-filter);
+  backdrop-filter: var(--vx-glass-filter);
+}
+
+/* ------------------------------------------------------------------
+   Âmbar: cor de destaque (CTA), como no protótipo.
+   Teal fica para marca, seleção e estados ativos.
+   ------------------------------------------------------------------ */
+.vx-shell .pm-btn-primary {
+  background: var(--vx-cta);
+  color: var(--vx-on-cta);
+  font-weight: 600;
+}
+
+.vx-shell .pm-btn-primary:hover {
+  opacity: 1;
+  background: var(--vx-cta-hover);
+}
+
+.vx-app .pm-fab {
+  background: var(--vx-cta-gradient);
+  color: var(--vx-on-cta);
+}
+
+/* Hoje no calendário: círculo âmbar, como no protótipo */
+.vx-shell .pm-cal-day.is-today {
+  background: var(--vx-cta);
+  color: var(--vx-on-cta);
+  box-shadow: none;
+}
+
+.vx-shell .pm-cal-day.is-selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Aba ativa: barra âmbar no topo do item */
+.vx-dock .pm-bottomnav-item[aria-current="page"] {
+  position: relative;
+}
+
+.vx-dock .pm-bottomnav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28%;
+  right: 28%;
+  height: 3px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--vx-cta);
+}

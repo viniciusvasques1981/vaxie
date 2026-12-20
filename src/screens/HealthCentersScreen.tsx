@@ -27,7 +27,7 @@ export const HealthCentersScreen: React.FC<{
   return (
     <div className="vx-page">
       <p className="vx-text">
-        Encontre Unidades Básicas de Saúde (UBS) e postos de vacinação próximos para atualizar a carteirinha gratuitamente.
+        Encontre UBS e postos de vacinação próximos para atualizar a carteirinha gratuitamente.
       </p>
 
       <VaxieSearchInput
