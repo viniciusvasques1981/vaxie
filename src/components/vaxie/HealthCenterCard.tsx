@@ -5,6 +5,7 @@ export interface HealthCenterCardProps {
   name: string;
   address: string;
   distanceLabel: string;
+  onMapClick?: () => void;
   onEmailClick?: () => void;
   onPhoneClick?: () => void;
 }
@@ -13,6 +14,7 @@ export const HealthCenterCard: React.FC<HealthCenterCardProps> = ({
   name,
   address,
   distanceLabel,
+  onMapClick,
   onEmailClick,
   onPhoneClick,
 }) => {
@@ -41,20 +43,35 @@ export const HealthCenterCard: React.FC<HealthCenterCardProps> = ({
         <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--vaxie-teal-500)' }}>{name}</span>
       </div>
 
-      <div
+      <button
+        type="button"
+        onClick={onMapClick}
         style={{
+          width: '100%',
+          background: 'none',
+          border: 'none',
+          borderBottom: '1px solid #EEF4F4',
           display: 'flex',
           alignItems: 'center',
           gap: 10,
           padding: '10px 0',
-          borderBottom: '1px solid #EEF4F4',
           color: '#5A6A6A',
           fontSize: 13,
+          fontFamily: 'var(--font-sans)',
+          textAlign: 'left',
+          cursor: onMapClick ? 'pointer' : 'default',
         }}
       >
-        <MapPin size={18} weight="regular" style={{ flexShrink: 0 }} />
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{address}</span>
-      </div>
+        <MapPin size={18} weight="regular" style={{ flexShrink: 0, color: 'var(--vaxie-teal-500)' }} />
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+          {address}
+        </span>
+        {onMapClick ? (
+          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--vaxie-teal-600)', flexShrink: 0 }}>
+            Mapa
+          </span>
+        ) : null}
+      </button>
 
       <div
         style={{

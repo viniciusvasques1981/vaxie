@@ -235,10 +235,10 @@ export const TravelScreen: React.FC<{
     : countries.filter((c) => c.region === selectedRegion);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+    <div className="vaxie-bg-mint-mesh" style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
       {/* ZONA DE LEITURA (TOPO/CENTRO): Título + Lista */}
-      <div style={{ padding: '14px var(--vaxie-gutter) 16px', display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
-        <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, color: '#FFFFFF' }}>
+      <div style={{ padding: '16px var(--vaxie-gutter) 16px', display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
+        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--vaxie-teal-700)' }}>
           {search.trim() || step === 'countries' ? selectedRegion : t('selectRegion')}
         </h2>
 
@@ -258,7 +258,7 @@ export const TravelScreen: React.FC<{
               ))}
             </div>
           ) : (
-            <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.85)', padding: '12px 4px' }}>
+            <div style={{ fontSize: 14, color: 'var(--muted)', padding: '12px 4px' }}>
               Nenhum país encontrado para essa busca.
             </div>
           )
@@ -285,7 +285,7 @@ export const TravelScreen: React.FC<{
       </div>
 
       {/* ZONA DO POLEGAR (BASE): Voltar + Busca de País perto dos dedos */}
-      <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
+      <div className="vaxie-thumb-dock vaxie-thumb-dock-mint" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
         <button
           type="button"
           className="vaxie-btn-motion"
@@ -294,10 +294,9 @@ export const TravelScreen: React.FC<{
             minHeight: 46,
             padding: '0 14px',
             borderRadius: 999,
-            border: '1px solid rgba(255,255,255,0.45)',
-            background: 'rgba(255,255,255,0.18)',
-            backdropFilter: 'blur(10px)',
-            color: '#FFFFFF',
+            border: '1px solid var(--line)',
+            background: '#FFFFFF',
+            color: 'var(--vaxie-teal-700)',
             fontFamily: 'var(--font-sans)',
             fontSize: 13,
             fontWeight: 600,
@@ -307,6 +306,7 @@ export const TravelScreen: React.FC<{
             gap: 6,
             cursor: 'pointer',
             flexShrink: 0,
+            boxShadow: '0 4px 12px rgba(20,62,61,0.08)',
           }}
         >
           <ArrowLeft size={16} weight="bold" />

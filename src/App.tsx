@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Compass, ShieldCheck, SignOut, Trash, Virus } from '@phosphor-icons/react';
+import { ClipboardText, Compass, Heartbeat, MapPin, ShieldCheck, SignOut, Trash, Virus } from '@phosphor-icons/react';
 import {
   Button,
   DatePicker,
@@ -69,6 +69,7 @@ export default function App() {
   const [cityQuery, setCityQuery] = useState('');
   const [centers, setCenters] = useState<HealthCenterResult[]>([]);
   const [loadingCenters, setLoadingCenters] = useState(false);
+  const [selectedCenterForMap, setSelectedCenterForMap] = useState<HealthCenterResult | null>(null);
 
   // Add Profile inline form
   const [newProfileName, setNewProfileName] = useState('');
@@ -328,6 +329,7 @@ export default function App() {
                 name={c.name}
                 address={c.address}
                 distanceLabel={`${c.distanceKm} km away`}
+                onMapClick={() => setSelectedCenterForMap(c)}
                 onPhoneClick={c.phone ? () => window.open(`tel:${c.phone}`) : undefined}
                 onEmailClick={c.email ? () => window.open(`mailto:${c.email}`) : undefined}
               />
@@ -550,30 +552,117 @@ export default function App() {
               ).map((item) => {
                 const active = locale === item.id;
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setLocale(item.id)}
-                    style={{
-                      minHeight: 36,
-                      border: 'none',
-                      background: active ? '#FFFFFF' : 'transparent',
-                      color: active ? 'var(--vaxie-teal-700)' : 'var(--muted)',
-                      borderRadius: 999,
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: 12,
-                      fontWeight: active ? 700 : 500,
-                      boxShadow: active ? '0 2px 8px rgba(20,62,61,0.08)' : 'none',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setLocale(item.id)}
+                  style={{
+                    minHeight: 36,
+                    border: 'none',
+                    background: active ? '#FFFFFF' : 'transparent',
+                    color: active ? 'var(--vaxie-teal-700)' : 'var(--muted)',
+                    borderRadius: 999,
+                    fontFamily: 'var(--font-sans)',
+                    fontSize: 12,
+                    fontWeight: active ? 700 : 500,
+                    boxShadow: active ? '0 2px 8px rgba(20,62,61,0.08)' : 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
             </div>
           </div>
+
+          {/* Itens do Drawer original: Health App & Terms of Use */}
+          <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <button
+              type="button"
+              onClick={() => toasts.push({ title: 'Apple Health / Health Connect: sincronização disponível na Fase 2', tone: 'info' })}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: '10px 4px',
+                minHeight: 44,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                fontFamily: 'var(--font-sans)',
+                fontSize: 14,
+                fontWeight: 500,
+                color: 'var(--ink)',
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <Heartbeat size={20} color="var(--vaxie-teal-600)" />
+              <span>Conectar ao App de Saúde</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toasts.push({ title: 'Termos de Uso & LGPD: dados criptografados localmente', tone: 'info' })}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: '10px 4px',
+                minHeight: 44,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                fontFamily: 'var(--font-sans)',
+                fontSize: 14,
+                fontWeight: 500,
+                color: 'var(--ink)',
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <ClipboardText size={20} color="var(--vaxie-teal-600)" />
+              <span>Termos de Uso &amp; Privacidade</span>
+            </button>
+          </div>
         </div>
+      </VaxieBottomSheet>
+
+      {/* Bottom Sheet: Mapa & Traçar Rota (Mapa.png) */}
+      <VaxieBottomSheet
+        open={Boolean(selectedCenterForMap)}
+        onClose={() => setSelectedCenterForMap(null)}
+        title={selectedCenterForMap?.name ?? ''}
+        subtitle={selectedCenterForMap?.address}
+        footer={
+          selectedCenterForMap ? (
+            <Button
+              className="vaxie-btn-motion vaxie-btn-teal-glow"
+              style={{ width: '100%', minHeight: 48, justifyContent: 'center' }}
+              onClick={() => {
+                window.open(
+                  `https://www.google.com/maps/dir/?api=1&destination=${selectedCenterForMap.lat},${selectedCenterForMap.lng}`,
+                  '_blank',
+                );
+              }}
+            >
+              <MapPin size={18} weight="bold" />
+              <span>Traçar rota</span>
+            </Button>
+          ) : undefined
+        }
+      >
+        {selectedCenterForMap ? (
+          <div style={{ borderRadius: 20, overflow: 'hidden', border: '1px solid var(--line)', height: 240 }}>
+            <iframe
+              title={`Mapa de ${selectedCenterForMap.name}`}
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              loading="lazy"
+              src={`https://www.openstreetmap.org/export/embed.html?bbox=${selectedCenterForMap.lng - 0.01},${selectedCenterForMap.lat - 0.01},${selectedCenterForMap.lng + 0.01},${selectedCenterForMap.lat + 0.01}&layer=mapnik&marker=${selectedCenterForMap.lat},${selectedCenterForMap.lng}`}
+            />
+          </div>
+        ) : null}
       </VaxieBottomSheet>
 
       {/* Bottom Sheet de confirmação (substitui AlertDialog centrado) */}
