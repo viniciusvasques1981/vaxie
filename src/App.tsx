@@ -690,6 +690,8 @@ export default function App() {
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={active}
+                    className="vaxie-chip-hit"
                     onClick={() => setLocale(item.id)}
                     style={{
                       minHeight: 36,
@@ -804,6 +806,8 @@ export default function App() {
                 <button
                   key={r.id}
                   type="button"
+                  aria-pressed={pfRole === r.id}
+                  className="vaxie-chip-hit"
                   onClick={() => setPfRole(r.id)}
                   style={{
                     height: 34,
@@ -841,6 +845,8 @@ export default function App() {
                 <button
                   key={ls.id}
                   type="button"
+                  aria-pressed={pfLifeStage === ls.id}
+                  className="vaxie-chip-hit"
                   onClick={() => setPfLifeStage(ls.id)}
                   style={{
                     height: 34,
@@ -873,6 +879,8 @@ export default function App() {
                 <button
                   key={bt}
                   type="button"
+                  aria-pressed={pfBloodType === bt}
+                  className="vaxie-chip-hit"
                   onClick={() => setPfBloodType(pfBloodType === bt ? '' : bt)}
                   style={{
                     height: 32,

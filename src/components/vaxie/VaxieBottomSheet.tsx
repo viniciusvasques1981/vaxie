@@ -24,6 +24,7 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
   footer,
   children,
 }) => {
+  const sheetRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -33,8 +34,40 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
     closeBtnRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && sheetRef.current) {
+        const selector =
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        const focusables = Array.from(
+          sheetRef.current.querySelectorAll<HTMLElement>(selector)
+        ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (e.shiftKey) {
+          if (active === first || !active || !sheetRef.current.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !active || !sheetRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
@@ -54,7 +87,7 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="vaxie-bottom-sheet">
+      <div ref={sheetRef} className="vaxie-bottom-sheet">
         <div className="vaxie-sheet-handle" />
 
         {/* Zona de Leitura (Topo) */}

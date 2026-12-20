@@ -508,4 +508,13 @@ html {
   }
 }
 
+.vaxie-chip-hit {
+  position: relative;
+}
+
+.vaxie-chip-hit::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+}
 

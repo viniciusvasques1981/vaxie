@@ -46,6 +46,7 @@ export const VaxieDoseSelector: React.FC<VaxieDoseSelectorProps> = ({
               type="button"
               role="radio"
               aria-checked={selected}
+              className="vaxie-chip-hit"
               onClick={() => onChange(opt)}
               style={{
                 height: 34,
