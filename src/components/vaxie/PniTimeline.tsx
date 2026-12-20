@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { CheckCircle, MapPin, WarningDiamond } from '@phosphor-icons/react';
+import { Button, List, ListItem, Tag } from '../../ds';
 import {
   PNI_TIMELINE_2026,
   calcAgeMonths,
@@ -7,6 +8,7 @@ import {
   type PniTimelineMilestone,
 } from '../../data/pniTimeline';
 import type { LifeStage, VaccineRecord } from '../../types/vaxie';
+import { VaxieChoice } from './VaxieChoice';
 
 export interface PniTimelineProps {
   birthDate: string;
@@ -18,7 +20,7 @@ export interface PniTimelineProps {
 type StageFilter = 'all' | LifeStage;
 
 const STAGE_FILTERS: { id: StageFilter; label: string }[] = [
-  { id: 'all', label: 'Linha completa' },
+  { id: 'all', label: 'Todas' },
   { id: 'child', label: 'Criança' },
   { id: 'adolescent', label: 'Adolescente' },
   { id: 'adult', label: 'Adulto' },
@@ -26,301 +28,95 @@ const STAGE_FILTERS: { id: StageFilter; label: string }[] = [
   { id: 'elderly', label: 'Idoso' },
 ];
 
-export const PniTimeline: React.FC<PniTimelineProps> = ({
-  birthDate,
-  lifeStage,
-  records,
-  onSelectVaccine,
-}) => {
+export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, records, onSelectVaccine }) => {
   const [filter, setFilter] = useState<StageFilter>('all');
-  const youAreHereRef = useRef<HTMLDivElement>(null);
+  const nowRef = useRef<HTMLDivElement>(null);
 
   const age = useMemo(() => calcAgeMonths(birthDate), [birthDate]);
-  const activeMilestoneId = useMemo(
-    () => findActiveMilestoneId(age.totalMonths),
-    [age.totalMonths],
+  const activeMilestoneId = useMemo(() => findActiveMilestoneId(age.totalMonths), [age.totalMonths]);
+
+  const milestones = useMemo(
+    () => (filter === 'all' ? PNI_TIMELINE_2026 : PNI_TIMELINE_2026.filter((m) => m.stage === filter)),
+    [filter],
   );
 
-  const visibleMilestones = useMemo(() => {
-    if (filter === 'all') return PNI_TIMELINE_2026;
-    return PNI_TIMELINE_2026.filter((m) => m.stage === filter);
-  }, [filter]);
-
-  const hasTakenVaccine = (vName: string, pniCode?: string) => {
+  const hasTaken = (vName: string, pniCode?: string) => {
     const firstToken = vName.split(' ')[0].toLowerCase();
-    return records.some(
-      (r) =>
-        (pniCode && r.pniCode === pniCode) ||
-        r.vaccineName.toLowerCase().includes(firstToken),
-    );
+    return records.some((r) => (pniCode && r.pniCode === pniCode) || r.vaccineName.toLowerCase().includes(firstToken));
+  };
+
+  const scrollToNow = () => {
+    const el = nowRef.current;
+    if (el) window.scrollBy({ top: el.getBoundingClientRect().top - 96, behavior: 'smooth' });
   };
 
   const jumpToCurrentAge = () => {
     if (filter !== 'all') {
       setFilter('all');
-      window.setTimeout(() => {
-        const el = youAreHereRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        window.scrollBy({ top: rect.top - 96, behavior: 'smooth' });
-      }, 60);
+      window.setTimeout(scrollToNow, 60);
       return;
     }
-    const el = youAreHereRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    window.scrollBy({ top: rect.top - 96, behavior: 'smooth' });
+    scrollToNow();
   };
 
-  const isCurrentMilestone = (m: PniTimelineMilestone) =>
+  const isCurrent = (m: PniTimelineMilestone) =>
     m.id === activeMilestoneId || (lifeStage === 'pregnant' && m.stage === 'pregnant');
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* Resumo de idade + atalho Você está aqui */}
-      <div
-        className="vaxie-glass-teal-card"
-        style={{
-          borderRadius: 16,
-          padding: '10px 14px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#FFFFFF' }}>
-          <MapPin size={18} weight="fill" color="#FBB04C" />
-          <div style={{ fontSize: 13 }}>
-            <strong>Você está aqui:</strong> {age.label}
-          </div>
+    <div className="vx-stack">
+      <div className="vx-container is-tint">
+        <div className="vx-row">
+          <MapPin size={20} weight="fill" color="var(--vaxie-amber-600)" />
+          <span className="vx-label is-grow">Você está aqui: {age.label}</span>
+          <Button variant="secondary" onClick={jumpToCurrentAge}>
+            Ir para minha fase
+          </Button>
         </div>
-        <button
-          type="button"
-          className="vaxie-chip-hit"
-          onClick={jumpToCurrentAge}
-          style={{
-            height: 30,
-            padding: '0 12px',
-            borderRadius: 999,
-            border: '1px solid rgba(251, 176, 76, 0.55)',
-            background: 'rgba(251, 176, 76, 0.18)',
-            color: '#FFE6BF',
-            fontFamily: 'var(--font-sans)',
-            fontSize: 11,
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          Ir para minha fase
-        </button>
       </div>
 
-      {/* Filtros por ciclo de vida */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {STAGE_FILTERS.map((sf) => {
-          const active = filter === sf.id;
-          return (
-            <button
-              key={sf.id}
-              type="button"
-              aria-pressed={active}
-              className="vaxie-chip-hit"
-              onClick={() => setFilter(sf.id)}
-              style={{
-                height: 32,
-                padding: '0 12px',
-                borderRadius: 999,
-                border: active
-                  ? '1.5px solid #FFFFFF'
-                  : '1px solid rgba(255, 255, 255, 0.28)',
-                background: active ? '#FFFFFF' : 'rgba(255, 255, 255, 0.10)',
-                color: active ? 'var(--vaxie-teal-700)' : '#FFFFFF',
-                fontFamily: 'var(--font-sans)',
-                fontSize: 12,
-                fontWeight: active ? 700 : 500,
-                cursor: 'pointer',
-              }}
-            >
-              {sf.label}
-            </button>
-          );
-        })}
-      </div>
+      <VaxieChoice<StageFilter> ariaLabel="Filtrar por fase" options={STAGE_FILTERS} value={filter} onChange={setFilter} />
 
-      {/* Eixo vertical da Linha do Tempo PNI 2026 */}
-      <div
-        style={{
-          position: 'relative',
-          paddingLeft: 26,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-          marginTop: 4,
-        }}
-      >
-        {/* Linha vertical contínua (centro em x = 10px) */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            left: 9,
-            top: 18,
-            bottom: 18,
-            width: 2,
-            background:
-              'linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(251,176,76,0.75) 50%, rgba(255,255,255,0.3) 100%)',
-            borderRadius: 999,
-          }}
-        />
-
-        {visibleMilestones.map((m) => {
-          const current = isCurrentMilestone(m);
-          const isPast = m.maxMonths >= 0 && m.maxMonths < age.totalMonths;
-
+      <div className="vx-timeline">
+        {milestones.map((m) => {
+          const current = isCurrent(m);
+          const past = m.maxMonths >= 0 && m.maxMonths < age.totalMonths;
           return (
             <div
               key={m.id}
-              ref={m.id === activeMilestoneId ? youAreHereRef : undefined}
-              style={{ position: 'relative' }}
+              ref={m.id === activeMilestoneId ? nowRef : undefined}
+              className={`vx-timeline-item${current ? ' is-now' : ''}`}
             >
-              {/* Marcador circular flat sem borda, centralizado no eixo x = 10px */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  left: current ? -23 : -21,
-                  top: 17,
-                  width: current ? 14 : 10,
-                  height: current ? 14 : 10,
-                  borderRadius: '50%',
-                  border: 'none',
-                  background: current
-                    ? '#FBB04C'
-                    : isPast
-                      ? '#DFF4F3'
-                      : 'rgba(255, 255, 255, 0.55)',
-                  boxShadow: current ? '0 0 0 5px rgba(251, 176, 76, 0.28)' : 'none',
-                }}
-              />
-
-              {/* Card do marco etário */}
-              <div
-                className="vaxie-glass-teal-card"
-                style={{
-                  borderRadius: 18,
-                  padding: '12px 14px',
-                  border: current
-                    ? '1.5px solid rgba(251, 176, 76, 0.85)'
-                    : '1px solid rgba(255, 255, 255, 0.20)',
-                  background: current
-                    ? 'linear-gradient(145deg, rgba(251, 176, 76, 0.22) 0%, rgba(20, 74, 73, 0.55) 100%)'
-                    : undefined,
-                }}
-              >
-                {/* Badge "Você está aqui" */}
-                {current ? (
-                  <div
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      padding: '3px 10px',
-                      borderRadius: 999,
-                      background: '#FBB04C',
-                      color: '#1E2D2D',
-                      fontSize: 11,
-                      fontWeight: 800,
-                      marginBottom: 8,
-                    }}
-                  >
-                    <MapPin size={12} weight="fill" />
-                    <span>
-                      {m.stage === 'pregnant' && m.id !== activeMilestoneId
-                        ? 'Fase atual · Gestante'
-                        : `Você está aqui · ${age.label}`}
-                    </span>
-                  </div>
-                ) : null}
-
-                {/* Cabeçalho do marco */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'baseline',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                    marginBottom: 8,
-                  }}
-                >
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF' }}>
-                    {m.ageLabel}
-                  </div>
-                  <span
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: 'rgba(255, 255, 255, 0.82)',
-                      background: 'rgba(255, 255, 255, 0.12)',
-                      padding: '2px 8px',
-                      borderRadius: 999,
-                    }}
-                  >
-                    {m.stageLabel}
-                  </span>
+              <span className={`vx-timeline-dot${current ? ' is-now' : past ? ' is-done' : ''}`} aria-hidden="true" />
+              <div className="vx-container">
+                <div className="vx-row">
+                  <h3 className="vx-heading is-grow">{m.ageLabel}</h3>
+                  {current ? <Tag tone="ambition">Você está aqui</Tag> : <Tag tone="neutral">{m.stageLabel}</Tag>}
                 </div>
-
-                {/* Lista de vacinas do marco */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <List inset label={`Vacinas aos ${m.ageLabel}`}>
                   {m.vaccines.map((v, idx) => {
-                    const taken = hasTakenVaccine(v.name, v.pniCode);
+                    const taken = hasTaken(v.name, v.pniCode);
                     return (
-                      <button
+                      <ListItem
                         key={`${m.id}-${v.name}-${idx}`}
-                        type="button"
+                        title={`${v.name} · ${v.dose}`}
+                        description={`${v.disease}${v.note ? ` (${v.note})` : ''}`}
+                        trailing={
+                          taken ? (
+                            <CheckCircle size={22} weight="fill" color="var(--status-ok-fg)" aria-label="Em dia" />
+                          ) : (
+                            <WarningDiamond
+                              size={22}
+                              weight="fill"
+                              color={current ? 'var(--status-watch-fg)' : 'var(--faded)'}
+                              aria-label="Pendente"
+                            />
+                          )
+                        }
                         onClick={() => onSelectVaccine(v.name)}
-                        style={{
-                          width: '100%',
-                          textAlign: 'left',
-                          border: 'none',
-                          borderRadius: 12,
-                          padding: '8px 10px',
-                          background: 'rgba(255, 255, 255, 0.10)',
-                          color: '#FFFFFF',
-                          fontFamily: 'var(--font-sans)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 8,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 13, fontWeight: 600 }}>
-                            {v.name}{' '}
-                            <span style={{ fontWeight: 500, opacity: 0.85 }}>
-                              · {v.dose}
-                            </span>
-                          </div>
-                          <div style={{ fontSize: 11, opacity: 0.78 }}>
-                            {v.disease}
-                            {v.note ? ` (${v.note})` : ''}
-                          </div>
-                        </div>
-                        {taken ? (
-                          <CheckCircle size={18} weight="fill" color="#DFF4F3" />
-                        ) : (
-                          <WarningDiamond
-                            size={18}
-                            weight="fill"
-                            color={current ? '#FBB04C' : 'rgba(255,255,255,0.45)'}
-                          />
-                        )}
-                      </button>
+                      />
                     );
                   })}
-                </div>
+                </List>
               </div>
             </div>
           );

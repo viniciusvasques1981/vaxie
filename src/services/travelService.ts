@@ -18,23 +18,23 @@ const OMS_CDC_RULES: Record<
 > = {
   BR: {
     quarantineNote: 'Sem quarentena obrigatória; CIVP de Febre Amarela recomendado para áreas de risco.',
-    mandatory: ['COVID-19 (recomendação sanitária)', 'Chicken Pox / Varicela'],
-    recommended: ['Yellow Fever', 'Tdap', 'Influenza', 'Hepatite A'],
+    mandatory: ['COVID-19 (recomendação sanitária)', 'Varicela'],
+    recommended: ['Febre amarela', 'Tdap', 'Influenza', 'Hepatite A'],
   },
   CO: {
     quarantineNote: 'CIVP de Febre Amarela exigido para viajantes vindos de áreas endêmicas ou parques nacionais.',
-    mandatory: ['Yellow Fever (Attenuated)'],
+    mandatory: ['Febre amarela (atenuada)'],
     recommended: ['Hepatite A', 'Tdap', 'Febre Tifoide', 'Influenza'],
   },
   BO: {
     quarantineNote: 'CIVP de Febre Amarela obrigatório para áreas tropicais e entrada por fronteira aérea/terrestre.',
-    mandatory: ['Yellow Fever (Attenuated)'],
+    mandatory: ['Febre amarela (atenuada)'],
     recommended: ['Hepatite A', 'Hepatite B', 'Tdap', 'Febre Tifoide'],
   },
   AR: {
     quarantineNote: 'Sem quarentena obrigatória; vacinação de rotina atualizada recomendada.',
     mandatory: [],
-    recommended: ['Yellow Fever (Misiones/Corrientes)', 'Tríplice Viral (SCR)', 'Hepatite A', 'Influenza'],
+    recommended: ['Febre amarela (Misiones/Corrientes)', 'Tríplice Viral (SCR)', 'Hepatite A', 'Influenza'],
   },
   CL: {
     quarantineNote: 'Sem quarentena obrigatória na imigração.',
@@ -58,20 +58,22 @@ const OMS_CDC_RULES: Record<
   },
   TH: {
     quarantineNote: 'CIVP de Febre Amarela obrigatório para viajantes vindos de países com risco (inclui Brasil).',
-    mandatory: ['Yellow Fever (Attenuated)'],
+    mandatory: ['Febre amarela (atenuada)'],
     recommended: ['Hepatite A', 'Febre Tifoide', 'Encefalite Japonesa', 'Tdap'],
   },
   ZA: {
     quarantineNote: 'CIVP de Febre Amarela obrigatório para viajantes procedentes de áreas com risco (inclui Brasil).',
-    mandatory: ['Yellow Fever (Attenuated)'],
+    mandatory: ['Febre amarela (atenuada)'],
     recommended: ['Hepatite A', 'Febre Tifoide', 'Tdap', 'Influenza'],
   },
   AU: {
     quarantineNote: 'CIVP de Febre Amarela exigido se esteve em país com risco nos últimos 6 dias.',
-    mandatory: ['Yellow Fever (se procedente de área endêmica)'],
+    mandatory: ['Febre amarela (se procedente de área endêmica)'],
     recommended: ['Tríplice Viral (SCR)', 'Tdap', 'Hepatite A', 'Influenza'],
   },
 };
+
+const PT_COUNTRY_NAMES = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
 
 const FALLBACK_COUNTRIES: CountryTravelRule[] = [
   'BR:Brazil:South America',
@@ -98,7 +100,16 @@ const FALLBACK_COUNTRIES: CountryTravelRule[] = [
   return buildRule(iso2, name, region);
 });
 
-function buildRule(iso2: string, name: string, region: string, flagUrl?: string): CountryTravelRule {
+function countryNamePt(iso2: string, fallback: string): string {
+  try {
+    return PT_COUNTRY_NAMES.of(iso2) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function buildRule(iso2: string, englishName: string, region: string, flagUrl?: string): CountryTravelRule {
+  const name = countryNamePt(iso2, englishName);
   const custom = OMS_CDC_RULES[iso2];
   return {
     iso2,

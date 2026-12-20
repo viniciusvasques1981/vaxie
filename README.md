@@ -14,7 +14,7 @@
 - **Cadastro com OCR Gratuito:** Registro manual ou por foto da carteirinha física com leitura automática no navegador via **Tesseract.js** (nome da vacina, lote e data).
 - **Guia de Viagem Internacional:** Busca de países em tempo real via **REST Countries API** cruzada com regras da **OMS (CIVP/quarentena)** e **CDC**, comparando vacinas obrigatórias e recomendadas com o histórico do usuário.
 - **Localizador de Postos de Saúde:** Busca por GPS ou cidade usando **Google Maps Places API** (opcional) com fallback 100% gratuito via **OpenStreetMap Overpass API + Nominatim**.
-- **Multi-perfil, i18n e LGPD:** Troca e criação de múltiplos perfis (titular, dependentes/bebês, pacientes), idiomas **PT / EN / ES**, exportação completa em JSON e exclusão de dados locais.
+- **Multi-perfil, i18n e LGPD:** Troca e criação de múltiplos perfis (titular, dependentes/bebês, pacientes), interface em **português (pt-BR)**, exportação completa em JSON e exclusão de dados locais.
 
 ---
 
@@ -22,7 +22,7 @@
 
 - **Frontend:** React 18 + TypeScript + Vite 5
 - **PWA:** `vite-plugin-pwa` (Workbox, `manifest.webmanifest`, precache offline de fontes/assets e cache *StaleWhileRevalidate*)
-- **Design System:** Vaxie Design System (Tipografia **Outfit**, **Phosphor Icons**, Glassmorphism e UX para telas de 6" — ver [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md))
+- **Design System:** Vaxie Design System sobre o PMForge DS (Tipografia **Outfit**, **Phosphor Icons**, PMForge DS, estilo flat e 5 abas: Vacinas, Alertas, Guia, Postos e Viagem — ver [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md))
 - **OCR Client-Side:** `tesseract.js`
 - **Exportação:** `jspdf` + `qrcode` + gerador `.ics`
 - **Auth (Opcional):** `firebase` (Google Sign-In)
@@ -33,14 +33,14 @@
 
 ```text
 src/
-├── components/vaxie/   # Componentes de domínio e navegação (BottomSheet, PassportCard, etc.)
+├── components/vaxie/   # Componentes de domínio (BottomSheet, PassportCard, VaxieChoice, etc.)
 ├── data/               # Calendário Nacional do SUS (PNI) e guia de referência OMS/CDC
-├── ds/                 # Primitivos base de UI e fontes locais Outfit
-├── i18n/               # Traduções PT-BR, EN e ES
+├── ds/                 # PMForge DS pré-compilado (Button, IconButton, SearchField, List, Chip...) e fontes Outfit
+├── i18n/               # Textos da interface (somente pt-BR)
 ├── screens/            # OnboardingScreen, PassportScreen, ReminderScreen, TravelScreen
 ├── services/           # travelService, healthCenterService, ocrService, exportService, firebaseService
 ├── state/              # vaxieStore (Context + persistência offline multi-perfil)
-├── styles/             # vaxie-tokens.css (tokens de cor, medidas 6", glassmorphism e movimento)
+├── styles/             # vaxie-tokens.css (paleta da marca sobre os tokens do DS e classes de layout .vx-*)
 └── types/              # Modelos TypeScript (HL7 FHIR Immunization, Profile, SUS, Travel)
 ```
 

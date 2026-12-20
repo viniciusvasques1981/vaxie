@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import {
-  Barcode,
   Cake,
   GlobeHemisphereWest,
   IdentificationCard,
   ShieldPlus,
 } from '@phosphor-icons/react';
 import { Avatar } from '../../ds';
+import { VaxieChoice } from './VaxieChoice';
 
 export interface PassportCardProps {
   name: string;
@@ -68,6 +68,12 @@ export const PassportCard: React.FC<PassportCardProps> = ({
   const brCountry = useMemo(() => formatCountryBr(country), [country]);
   const cnsDisplay = cnsNumber?.trim() || 'Não informado';
   const barcodeBars = useMemo(() => buildBarcodeBars(cnsDisplay), [cnsDisplay]);
+  const initials = name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
 
   useEffect(() => {
     let active = true;
@@ -84,271 +90,89 @@ export const PassportCard: React.FC<PassportCardProps> = ({
   }, [qrPayload]);
 
   return (
-    <div
-      className="vaxie-glass-teal-card"
-      style={{
-        borderRadius: 20,
-        padding: 18,
-        color: '#FFFFFF',
-        fontFamily: 'var(--font-sans)',
-      }}
-    >
-      {view === 'vaxie' ? (
-        <>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10,
-              marginBottom: 14,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-              <Avatar
-                name={name}
-                initials={name
-                  .split(' ')
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .map((p) => p[0]?.toUpperCase() ?? '')
-                  .join('')}
-                src={avatarUrl}
-                size="lg"
-              />
-              <div style={{ minWidth: 0 }}>
-                <div
-                  style={{
-                    fontSize: 17,
-                    fontWeight: 700,
-                    letterSpacing: '-0.01em',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
+    <div className="vx-stack">
+      <article className="vx-container is-brand">
+        {view === 'vaxie' ? (
+          <>
+            <div className="vx-row">
+              <Avatar name={name} initials={initials} src={avatarUrl} size="lg" />
+              <div className="is-grow">
+                <h2 className="vx-heading">
                   {name}, {age}
-                </div>
-                <div style={{ fontSize: 11, opacity: 0.86, fontWeight: 500 }}>
-                  Carteira Digital · PNI / SUS
-                </div>
+                </h2>
+                <p className="vx-caption">Carteira digital · PNI / SUS</p>
               </div>
+              {bloodType ? <span className="vx-badge-on-brand">{bloodType}</span> : null}
             </div>
 
-            {bloodType ? (
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 800,
-                  padding: '4px 9px',
-                  borderRadius: 999,
-                  background: 'rgba(255, 255, 255, 0.20)',
-                  border: '1px solid rgba(255, 255, 255, 0.35)',
-                  flexShrink: 0,
-                }}
-              >
-                {bloodType}
-              </span>
-            ) : null}
-          </div>
+            <div className="vx-row">
+              <div className="vx-stack is-grow">
+                <span className="vx-fact">
+                  <Cake size={18} /> {brDate}
+                </span>
+                <span className="vx-fact">
+                  <GlobeHemisphereWest size={18} /> {brCountry}
+                </span>
+                <span className="vx-fact">
+                  <IdentificationCard size={18} /> CPF: {documentId}
+                </span>
+                {cnsNumber ? (
+                  <span className="vx-fact">
+                    <ShieldPlus size={18} /> CNS: {cnsNumber}
+                  </span>
+                ) : null}
+              </div>
+              <div className="vx-qr">
+                {qrDataUrl ? <img src={qrDataUrl} alt={`QR Code de ${name}`} width="100%" height="100%" /> : null}
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="vx-row">
+              <ShieldPlus size={24} />
+              <div className="is-grow">
+                <h2 className="vx-heading">Sistema Único de Saúde</h2>
+                <p className="vx-caption">Cartão Nacional de Saúde (CNS)</p>
+              </div>
+              <span className="vx-badge-on-brand">Disque 136</span>
+            </div>
 
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 12,
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5, minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                <Cake size={17} weight="regular" />
-                <span>{brDate}</span>
+            <div className="vx-inner">
+              <div className="vx-row">
+                <span className="vx-label is-grow">{name.toUpperCase()}</span>
+                <span className="vx-caption">Nasc.: {brDate}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                <GlobeHemisphereWest size={17} weight="regular" />
-                <span>{brCountry}</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                <IdentificationCard size={17} weight="regular" />
-                <span>CPF: {documentId}</span>
-              </div>
+              <span className="vx-heading">CNS: {cnsDisplay}</span>
               {cnsNumber ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                  <ShieldPlus size={17} weight="regular" />
-                  <span style={{ fontWeight: 600 }}>CNS: {cnsNumber}</span>
-                </div>
-              ) : null}
+                <svg
+                  className="vx-barcode"
+                  viewBox="0 0 110 26"
+                  preserveAspectRatio="none"
+                  aria-label={`Código de barras CNS ${cnsDisplay}`}
+                >
+                  {barcodeBars.map((b, idx) => (
+                    <rect key={idx} x={b.x} y={1} width={b.w} height={24} fill="currentColor" />
+                  ))}
+                </svg>
+              ) : (
+                <p className="vx-caption">Adicione o número do CNS no perfil para gerar o código de barras.</p>
+              )}
             </div>
+            <p className="vx-caption">Uso pessoal e intransferível · Válido em todo o território nacional</p>
+          </>
+        )}
+      </article>
 
-            <div
-              style={{
-                background: '#FFFFFF',
-                padding: 6,
-                borderRadius: 10,
-                width: 96,
-                height: 96,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              {qrDataUrl ? (
-                <img
-                  src={qrDataUrl}
-                  alt={`QR Code de ${name}`}
-                  style={{ width: '100%', height: '100%' }}
-                />
-              ) : null}
-            </div>
-          </div>
-        </>
-      ) : (
-        /* Verso: Cartão Nacional de Saúde (SUS / CNS) com código de barras */
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 8,
-              borderBottom: '1px solid rgba(255, 255, 255, 0.22)',
-              paddingBottom: 8,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ShieldPlus size={20} weight="fill" color="#FFE6BF" />
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: '0.02em' }}>
-                  Sistema Único de Saúde
-                </div>
-                <div style={{ fontSize: 10.5, opacity: 0.85 }}>
-                  Cartão Nacional de Saúde (CNS)
-                </div>
-              </div>
-            </div>
-            <span
-              style={{
-                fontSize: 10,
-                fontWeight: 700,
-                padding: '3px 8px',
-                borderRadius: 999,
-                background: 'rgba(255, 255, 255, 0.16)',
-              }}
-            >
-              Disque 136
-            </span>
-          </div>
-
-          <div
-            style={{
-              background: '#FFFFFF',
-              color: '#142626',
-              borderRadius: 12,
-              padding: '10px 12px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 6,
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                gap: 8,
-                fontSize: 12,
-              }}
-            >
-              <span style={{ fontWeight: 700, textTransform: 'uppercase' }}>{name}</span>
-              <span style={{ color: '#4A5F5F', fontWeight: 600 }}>Nasc.: {brDate}</span>
-            </div>
-
-            <div
-              style={{
-                fontSize: 15,
-                fontWeight: 800,
-                letterSpacing: '0.06em',
-                color: '#163D3C',
-              }}
-            >
-              CNS: {cnsDisplay}
-            </div>
-
-            {cnsNumber ? (
-              <svg
-                viewBox="0 0 110 26"
-                width="100%"
-                height="34"
-                preserveAspectRatio="none"
-                aria-label={`Código de barras CNS ${cnsDisplay}`}
-              >
-                {barcodeBars.map((b, idx) => (
-                  <rect key={idx} x={b.x} y={1} width={b.w} height={24} fill="#142626" />
-                ))}
-              </svg>
-            ) : (
-              <div style={{ fontSize: 11.5, color: '#5A7070', padding: '4px 0' }}>
-                Adicione seu número do CNS no perfil para gerar o código de barras.
-              </div>
-            )}
-          </div>
-
-          <div style={{ fontSize: 10.5, opacity: 0.86, textAlign: 'center' }}>
-            Cartão de uso pessoal e intransferível · Válido em todo o território nacional
-          </div>
-        </div>
-      )}
-
-      {/* Paginador discreto (Frente Vaxie ↔ Cartão SUS) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          marginTop: 14,
-        }}
-      >
-        {(
-          [
-            { id: 'vaxie', label: 'Carteira Vaxie' },
-            { id: 'sus', label: 'Cartão SUS (CNS)' },
-          ] as const
-        ).map((item) => {
-          const active = view === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              className="vaxie-chip-hit"
-              onClick={() => setView(item.id)}
-              style={{
-                height: 26,
-                padding: '0 10px',
-                borderRadius: 999,
-                border: active
-                  ? '1px solid rgba(255, 255, 255, 0.7)'
-                  : '1px solid rgba(255, 255, 255, 0.25)',
-                background: active ? 'rgba(255, 255, 255, 0.24)' : 'transparent',
-                color: '#FFFFFF',
-                fontFamily: 'var(--font-sans)',
-                fontSize: 10.5,
-                fontWeight: active ? 700 : 500,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                cursor: 'pointer',
-              }}
-            >
-              {item.id === 'sus' ? <Barcode size={13} weight="bold" /> : null}
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <VaxieChoice
+        ariaLabel="Frente da carteira"
+        value={view}
+        onChange={setView}
+        options={[
+          { id: 'vaxie', label: 'Carteira Vaxie' },
+          { id: 'sus', label: 'Cartão SUS (CNS)' },
+        ]}
+      />
     </div>
   );
 };

@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, GlobeHemisphereWest, Info, MagnifyingGlass } from '@phosphor-icons/react';
 import {
-  TravelRequirementRow,
-  VaxiePillRow,
-  VaxieSearchInput,
-  type TravelVaccineStatus,
-} from '../components/vaxie';
+  CheckCircle,
+  GlobeHemisphereWest,
+  Info,
+  MagnifyingGlass,
+  Syringe,
+  WarningDiamond,
+  XCircle,
+} from '@phosphor-icons/react';
+import { Avatar, Button, EmptyState, List, ListItem, SectionHeader } from '../ds';
+import { VaxieSearchInput } from '../components/vaxie';
 import { fetchAllCountries } from '../services/travelService';
-import { useParallax } from '../hooks/useParallax';
 import { useVaxie } from '../state/vaxieStore';
 import type { CountryTravelRule, VaccineRecord } from '../types/vaxie';
 
@@ -21,6 +24,17 @@ const REGIONS = [
   'Asia',
   'Oceania',
 ];
+
+const REGION_LABELS: Record<string, string> = {
+  'North America': 'América do Norte',
+  'Central America / Caribbean': 'América Central e Caribe',
+  'South America': 'América do Sul',
+  Europe: 'Europa',
+  'Middle East': 'Oriente Médio',
+  Africa: 'África',
+  Asia: 'Ásia',
+  Oceania: 'Oceania',
+};
 
 const VACCINE_SYNONYMS: [string, string[]][] = [
   ['yellow fever', ['febre amarela', 'yellow fever', 'amarilla']],
@@ -52,26 +66,46 @@ function findMatchingRecord(requiredName: string, records: VaccineRecord[]): Vac
   )[0];
 }
 
+export type TravelVaccineStatus = 'compliant' | 'renewal' | 'missing';
+
+type TravelStep = 'hero' | 'regions' | 'countries' | 'requirements';
+
+const BACK_STEP: Record<Exclude<TravelStep, 'hero'>, TravelStep> = {
+  regions: 'hero',
+  countries: 'regions',
+  requirements: 'countries',
+};
+
+const STATUS_VIEW: Record<
+  TravelVaccineStatus,
+  { tone: 'ok' | 'watch' | 'alert'; Icon: typeof CheckCircle; color: string; label: string }
+> = {
+  compliant: { tone: 'ok', Icon: CheckCircle, color: 'var(--status-ok-fg)', label: 'Em dia' },
+  renewal: { tone: 'watch', Icon: WarningDiamond, color: 'var(--status-watch-fg)', label: 'Renovar' },
+  missing: { tone: 'alert', Icon: XCircle, color: 'var(--status-alert-fg)', label: 'Não tomada' },
+};
+
 export const TravelScreen: React.FC<{
   onFindHealthCenter: () => void;
   onSelectVaccineInfo: (name: string) => void;
-}> = ({ onFindHealthCenter, onSelectVaccineInfo }) => {
+  /** Registra a ação de voltar no cabeçalho do app (null quando não há para onde voltar). */
+  onBackChange: (back: (() => void) | null) => void;
+}> = ({ onFindHealthCenter, onSelectVaccineInfo, onBackChange }) => {
   const { activeRecords, t } = useVaxie();
-  const [step, setStep] = useState<'hero' | 'regions' | 'countries' | 'requirements'>('hero');
+  const [step, setStep] = useState<TravelStep>('hero');
   const [countries, setCountries] = useState<CountryTravelRule[]>([]);
   const [search, setSearch] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<string>('South America');
   const [selectedCountry, setSelectedCountry] = useState<CountryTravelRule | null>(null);
-  const travelHeroImgRef = useParallax<HTMLImageElement>({
-    maxX: 10,
-    maxY: 14,
-    baseScale: 1.07,
-    trigger: step,
-  });
 
   useEffect(() => {
     fetchAllCountries().then(setCountries);
   }, []);
+
+  useEffect(() => {
+    onBackChange(step === 'hero' ? null : () => setStep(BACK_STEP[step]));
+    return () => onBackChange(null);
+  }, [step, onBackChange]);
 
   const getVaccineStatus = (
     name: string,
@@ -119,86 +153,48 @@ export const TravelScreen: React.FC<{
     return { status: 'compliant', note: 'OK · No prazo' };
   };
 
+  const renderRequirements = (names: string[]) => (
+    <List inset label="Vacinas exigidas">
+      {names.map((name) => {
+        const res = getVaccineStatus(name);
+        const view = STATUS_VIEW[res.status];
+        return (
+          <ListItem
+            key={name}
+            icon={<Syringe size={20} />}
+            tone={view.tone}
+            title={name}
+            description={res.note ?? view.label}
+            trailing={<view.Icon size={22} weight="fill" color={view.color} aria-label={view.label} />}
+            onClick={() => onSelectVaccineInfo(name)}
+          />
+        );
+      })}
+    </List>
+  );
+
   if (step === 'hero') {
     return (
-      <div
-        style={{
-          position: 'relative',
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '20px var(--vaxie-gutter) calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom) + 20px)',
-          color: '#FFFFFF',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="vx-page">
         <img
-          ref={travelHeroImgRef}
-          className="vaxie-hero-parallax"
+          className="vx-hero-img"
           src={`${import.meta.env.BASE_URL}img/travel-world-map.jpg`}
-          alt="World Map"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            opacity: 0.9,
-          }}
+          alt="Mapa-múndi"
         />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(28, 128, 134, 0.45) 0%, rgba(28, 128, 134, 0.1) 50%, rgba(19, 98, 102, 0.85) 100%)',
-          }}
-        />
-
-        {/* Leitura no topo */}
-        <div className="vaxie-hero-reveal" style={{ position: 'relative', zIndex: 2, marginTop: 8 }}>
-          <h2
-            style={{
-              margin: 0,
-              fontSize: 38,
-              lineHeight: 1.02,
-              fontWeight: 800,
-              maxWidth: 250,
-              textShadow: '0 4px 16px rgba(0,0,0,0.18)',
-            }}
-          >
-            {t('makeSafeTrip')}
-          </h2>
-        </div>
-
-        {/* Interação na base (Thumb Zone) */}
-        <div className="vaxie-hero-cta" style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
-          <p style={{ margin: 0, textAlign: 'center', fontSize: 14, fontWeight: 500, maxWidth: 270 }}>
-            {t('makeSafeTripSub')}
-          </p>
-          <button
-            type="button"
-            className="vaxie-btn-motion vaxie-btn-amber-glow"
+        <header className="vx-stack">
+          <h2 className="vx-page-title">{t('makeSafeTrip')}</h2>
+          <p className="vx-text">{t('makeSafeTripSub')}</p>
+        </header>
+        <div className="vx-actions">
+          <Button
+            variant="primary"
+            className="is-block"
+            icon={<GlobeHemisphereWest size={20} />}
+            iconPosition="start"
             onClick={() => setStep('regions')}
-            style={{
-              width: '100%',
-              minHeight: 48,
-              borderRadius: 999,
-              border: 'none',
-              fontFamily: 'var(--font-sans)',
-              fontSize: 15,
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 10,
-              cursor: 'pointer',
-            }}
           >
-            <GlobeHemisphereWest size={20} weight="fill" />
-            <span>{t('letsGo')}</span>
-          </button>
+            {t('letsGo')}
+          </Button>
         </div>
       </div>
     );
@@ -206,162 +202,92 @@ export const TravelScreen: React.FC<{
 
   if (step === 'requirements' && selectedCountry) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', color: '#FFFFFF' }}>
-        {/* ZONA DE LEITURA (TOPO/CENTRO) */}
-        <div style={{ padding: '14px var(--vaxie-gutter) 16px', display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
-          <div className="vaxie-glass-teal-card" style={{ borderRadius: 20, padding: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
-            {selectedCountry.flagUrl ? (
-              <img
-                src={selectedCountry.flagUrl}
-                alt={selectedCountry.name}
-                style={{ width: 50, height: 50, borderRadius: '50%', objectFit: 'cover', border: '2px solid #FFFFFF', flexShrink: 0 }}
-              />
-            ) : null}
-            <div>
-              <div style={{ fontSize: 20, fontWeight: 700 }}>{selectedCountry.name}</div>
-              <div style={{ fontSize: 12, opacity: 0.92, display: 'flex', alignItems: 'flex-start', gap: 6, marginTop: 4 }}>
-                <Info size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-                <span>{selectedCountry.quarantineNote}</span>
-              </div>
-            </div>
+      <div className="vx-page">
+        <div className="vx-container">
+          <div className="vx-row">
+            <Avatar name={selectedCountry.name} initials={selectedCountry.iso2} src={selectedCountry.flagUrl} size="lg" />
+            <h2 className="vx-title is-grow">{selectedCountry.name}</h2>
           </div>
-
-          {selectedCountry.mandatory.length > 0 ? (
-            <>
-              <h3 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700 }}>{t('mandatory')}</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {selectedCountry.mandatory.map((v) => {
-                  const res = getVaccineStatus(v);
-                  return (
-                    <TravelRequirementRow
-                      key={v}
-                      vaccineName={v}
-                      status={res.status}
-                      statusNote={res.note}
-                      onClick={() => onSelectVaccineInfo(v)}
-                    />
-                  );
-                })}
-              </div>
-            </>
-          ) : null}
-
-          {selectedCountry.recommended.length > 0 ? (
-            <>
-              <h3 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700 }}>{t('recommended')}</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {selectedCountry.recommended.map((v) => {
-                  const res = getVaccineStatus(v);
-                  return (
-                    <TravelRequirementRow
-                      key={v}
-                      vaccineName={v}
-                      status={res.status}
-                      statusNote={res.note}
-                      onClick={() => onSelectVaccineInfo(v)}
-                    />
-                  );
-                })}
-              </div>
-            </>
-          ) : null}
+          <p className="vx-caption">
+            <Info size={14} aria-hidden="true" /> {selectedCountry.quarantineNote}
+          </p>
         </div>
 
-        {/* ZONA DO POLEGAR (BASE): Voltar circular + Buscar Posto */}
-        <div className="vaxie-thumb-dock" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
-          <button
-            type="button"
-            aria-label="Voltar"
-            className="vaxie-btn-motion"
-            onClick={() => setStep('countries')}
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: '50%',
-              border: '1px solid #D4E7E6',
-              background: 'rgba(255, 255, 255, 0.96)',
-              color: 'var(--vaxie-teal-700)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              flexShrink: 0,
-              boxShadow: '0 4px 12px rgba(20, 62, 61, 0.10)',
-            }}
-          >
-            <ArrowLeft size={20} weight="bold" />
-          </button>
+        {selectedCountry.mandatory.length > 0 ? (
+          <section className="vx-section">
+            <SectionHeader title={t('mandatory')} />
+            {renderRequirements(selectedCountry.mandatory)}
+          </section>
+        ) : null}
 
-          <button
-            type="button"
-            className="vaxie-btn-motion vaxie-btn-amber-glow"
+        {selectedCountry.recommended.length > 0 ? (
+          <section className="vx-section">
+            <SectionHeader title={t('recommended')} />
+            {renderRequirements(selectedCountry.recommended)}
+          </section>
+        ) : null}
+
+        <div className="vx-actions">
+          <Button
+            variant="primary"
+            className="is-block"
+            icon={<MagnifyingGlass size={18} />}
+            iconPosition="start"
             onClick={onFindHealthCenter}
-            style={{
-              flex: 1,
-              minHeight: 48,
-              borderRadius: 999,
-              border: 'none',
-              fontFamily: 'var(--font-sans)',
-              fontSize: 14,
-              fontWeight: 600,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              cursor: 'pointer',
-            }}
           >
-            <MagnifyingGlass size={18} weight="bold" />
-            <span>{t('findHealthCenter')}</span>
-          </button>
+            {t('findHealthCenter')}
+          </Button>
         </div>
       </div>
     );
   }
 
-  const filteredCountries = search.trim()
-    ? countries.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))
+  const searching = search.trim().length > 0;
+  const showCountries = searching || step === 'countries';
+  const filteredCountries = searching
+    ? countries.filter((c) => c.name.toLowerCase().includes(search.trim().toLowerCase()))
     : countries.filter((c) => c.region === selectedRegion);
 
   return (
-    <div className="vaxie-bg-mint-mesh" style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-      {/* ZONA DE LEITURA (TOPO/CENTRO): Título + Lista */}
-      <div style={{ padding: '16px var(--vaxie-gutter) 16px', display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--vaxie-teal-700)' }}>
-          {search.trim() || step === 'countries' ? selectedRegion : t('selectRegion')}
-        </h2>
+    <div className="vx-page">
+      <VaxieSearchInput value={search} onChange={setSearch} placeholder={t('enterCountry')} />
 
-        {search.trim() || step === 'countries' ? (
+      <section className="vx-section">
+        <SectionHeader title={showCountries ? (searching ? 'Resultados' : REGION_LABELS[selectedRegion] ?? selectedRegion) : t('selectRegion')} />
+
+        {showCountries ? (
           filteredCountries.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <List inset label="Países">
               {filteredCountries.slice(0, 30).map((c) => (
-                <VaxiePillRow
+                <ListItem
                   key={c.iso2}
-                  label={c.name}
-                  iconName="globe"
+                  icon={<GlobeHemisphereWest size={20} />}
+                  title={c.name}
+                  chevron
                   onClick={() => {
                     setSelectedCountry(c);
                     setStep('requirements');
                   }}
                 />
               ))}
-            </div>
+            </List>
           ) : (
-            <div style={{ fontSize: 14, color: 'var(--muted)', padding: '12px 4px' }}>
-              Nenhum país encontrado para essa busca.
-            </div>
+            <EmptyState compact icon="magnifying-glass" title="Nenhum país encontrado">
+              Tente outro nome.
+            </EmptyState>
           )
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <List inset label="Regiões">
             {REGIONS.map((reg) => {
               const count = countries.filter((c) => c.region === reg).length;
               return (
-                <VaxiePillRow
+                <ListItem
                   key={reg}
-                  label={reg}
-                  iconName="globe"
-                  badgeCount={count}
+                  icon={<GlobeHemisphereWest size={20} />}
+                  title={REGION_LABELS[reg] ?? reg}
+                  meta={`${count} ${count === 1 ? 'país' : 'países'}`}
                   disabled={count === 0}
+                  chevron
                   onClick={() => {
                     setSelectedRegion(reg);
                     setStep('countries');
@@ -369,41 +295,9 @@ export const TravelScreen: React.FC<{
                 />
               );
             })}
-          </div>
+          </List>
         )}
-      </div>
-
-      {/* ZONA DO POLEGAR (BASE): Voltar circular + Busca minimalista */}
-      <div className="vaxie-thumb-dock vaxie-thumb-dock-mint" style={{ marginBottom: 'calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom))' }}>
-        <button
-          type="button"
-          aria-label="Voltar"
-          className="vaxie-btn-motion"
-          onClick={() => setStep(step === 'countries' ? 'regions' : 'hero')}
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
-            border: '1px solid #D4E7E6',
-            background: '#FFFFFF',
-            color: 'var(--vaxie-teal-700)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            flexShrink: 0,
-            boxShadow: '0 4px 12px rgba(20, 62, 61, 0.08)',
-          }}
-        >
-          <ArrowLeft size={20} weight="bold" />
-        </button>
-
-        <VaxieSearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder={t('enterCountry')}
-        />
-      </div>
+      </section>
     </div>
   );
 };
