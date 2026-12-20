@@ -133,26 +133,30 @@ export const ReminderScreen: React.FC<{
           ) : null}
         </div>
 
-        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--vaxie-teal-700)' }}>
-          {t('nextDoses')}
-        </h2>
+        {activeRecords.length > 0 ? (
+          <>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--vaxie-teal-700)' }}>
+              {t('nextDoses')}
+            </h2>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {activeRecords.map((rec) => {
-            const { urgency, progress, statusText } = computeUrgency(rec.expirationDate);
-            return (
-              <VaccineReminderCard
-                key={rec.id}
-                vaccineName={rec.vaccineName}
-                urgency={urgency}
-                progress={progress}
-                statusText={statusText}
-                onFindHealthCenter={onFindHealthCenter}
-                onInfoClick={() => onSelectVaccineInfo(rec.vaccineName)}
-              />
-            );
-          })}
-        </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {activeRecords.map((rec) => {
+                const { urgency, progress, statusText } = computeUrgency(rec.expirationDate);
+                return (
+                  <VaccineReminderCard
+                    key={rec.id}
+                    vaccineName={rec.vaccineName}
+                    urgency={urgency}
+                    progress={progress}
+                    statusText={statusText}
+                    onFindHealthCenter={onFindHealthCenter}
+                    onInfoClick={() => onSelectVaccineInfo(rec.vaccineName)}
+                  />
+                );
+              })}
+            </div>
+          </>
+        ) : null}
       </div>
 
       {/* ZONA DO POLEGAR (BASE): Salvar no Calendário + Registrar */}

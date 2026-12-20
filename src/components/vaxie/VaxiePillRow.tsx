@@ -6,6 +6,8 @@ export interface VaxiePillRowProps {
   iconName?: 'syringe' | 'globe' | 'search' | 'info';
   iconColor?: string;
   showChevron?: boolean;
+  badgeCount?: number;
+  disabled?: boolean;
   onClick?: () => void;
 }
 
@@ -14,6 +16,8 @@ export const VaxiePillRow: React.FC<VaxiePillRowProps> = ({
   iconName = 'syringe',
   iconColor = 'var(--vaxie-teal-500)',
   showChevron = true,
+  badgeCount,
+  disabled = false,
   onClick,
 }) => {
   const renderIcon = () => {
@@ -33,46 +37,84 @@ export const VaxiePillRow: React.FC<VaxiePillRowProps> = ({
   return (
     <button
       type="button"
-      className="vaxie-row-motion"
-      onClick={onClick}
+      disabled={disabled}
+      className={disabled ? undefined : 'vaxie-row-motion'}
+      onClick={disabled ? undefined : onClick}
       style={{
         width: '100%',
         minHeight: 'var(--vaxie-touch-min)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        background: 'rgba(255, 255, 255, 0.92)',
+        gap: 10,
+        background: disabled ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.92)',
         backdropFilter: 'blur(10px)',
         border: '1px solid rgba(255, 255, 255, 0.7)',
         borderRadius: 999,
         padding: '10px 16px',
         fontFamily: 'var(--font-sans)',
-        cursor: 'pointer',
-        boxShadow: '0 4px 14px rgba(20, 62, 61, 0.08)',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.55 : 1,
+        boxShadow: disabled ? 'none' : '0 4px 14px rgba(20, 62, 61, 0.08)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span style={{ color: iconColor, display: 'inline-flex' }}>{renderIcon()}</span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#334141' }}>{label}</span>
-      </div>
-
-      {showChevron ? (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <span style={{ color: disabled ? '#8DA3A3' : iconColor, display: 'inline-flex', flexShrink: 0 }}>
+          {renderIcon()}
+        </span>
         <span
-          className="vaxie-chevron"
           style={{
-            width: 24,
-            height: 24,
-            borderRadius: '50%',
-            background: '#F2F5F5',
-            color: '#4A5555',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            fontSize: 14,
+            fontWeight: 600,
+            color: disabled ? '#6E8282' : '#334141',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
           }}
         >
-          <CaretRight size={14} weight="bold" />
+          {label}
         </span>
-      ) : null}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        {typeof badgeCount === 'number' ? (
+          <span
+            style={{
+              minWidth: 26,
+              height: 22,
+              padding: '0 8px',
+              borderRadius: 999,
+              background: badgeCount > 0 ? 'var(--vaxie-teal-50)' : '#E8EEEE',
+              color: badgeCount > 0 ? 'var(--vaxie-teal-700)' : '#7D8E8E',
+              fontSize: 12,
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {badgeCount}
+          </span>
+        ) : null}
+
+        {showChevron && !disabled ? (
+          <span
+            className="vaxie-chevron"
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: '50%',
+              background: '#F2F5F5',
+              color: '#4A5555',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <CaretRight size={14} weight="bold" />
+          </span>
+        ) : null}
+      </div>
     </button>
   );
 };

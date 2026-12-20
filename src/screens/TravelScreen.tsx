@@ -157,17 +157,21 @@ export const TravelScreen: React.FC<{
             </>
           ) : null}
 
-          <h3 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700 }}>{t('recommended')}</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {selectedCountry.recommended.map((v) => (
-              <TravelRequirementRow
-                key={v}
-                vaccineName={v}
-                status={hasVaccine(v) ? 'compliant' : 'missing'}
-                onClick={() => onSelectVaccineInfo(v)}
-              />
-            ))}
-          </div>
+          {selectedCountry.recommended.length > 0 ? (
+            <>
+              <h3 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700 }}>{t('recommended')}</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {selectedCountry.recommended.map((v) => (
+                  <TravelRequirementRow
+                    key={v}
+                    vaccineName={v}
+                    status={hasVaccine(v) ? 'compliant' : 'missing'}
+                    onClick={() => onSelectVaccineInfo(v)}
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
         </div>
 
         {/* ZONA DO POLEGAR (BASE): Voltar + Buscar Posto */}
@@ -235,32 +239,43 @@ export const TravelScreen: React.FC<{
         </h2>
 
         {search.trim() || step === 'countries' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {filteredCountries.slice(0, 30).map((c) => (
-              <VaxiePillRow
-                key={c.iso2}
-                label={c.name}
-                iconName="globe"
-                onClick={() => {
-                  setSelectedCountry(c);
-                  setStep('requirements');
-                }}
-              />
-            ))}
-          </div>
+          filteredCountries.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {filteredCountries.slice(0, 30).map((c) => (
+                <VaxiePillRow
+                  key={c.iso2}
+                  label={c.name}
+                  iconName="globe"
+                  onClick={() => {
+                    setSelectedCountry(c);
+                    setStep('requirements');
+                  }}
+                />
+              ))}
+            </div>
+          ) : (
+            <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.85)', padding: '12px 4px' }}>
+              Nenhum país encontrado para essa busca.
+            </div>
+          )
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {REGIONS.map((reg) => (
-              <VaxiePillRow
-                key={reg}
-                label={reg}
-                iconName="globe"
-                onClick={() => {
-                  setSelectedRegion(reg);
-                  setStep('countries');
-                }}
-              />
-            ))}
+            {REGIONS.map((reg) => {
+              const count = countries.filter((c) => c.region === reg).length;
+              return (
+                <VaxiePillRow
+                  key={reg}
+                  label={reg}
+                  iconName="globe"
+                  badgeCount={count}
+                  disabled={count === 0}
+                  onClick={() => {
+                    setSelectedRegion(reg);
+                    setStep('countries');
+                  }}
+                />
+              );
+            })}
           </div>
         )}
       </div>

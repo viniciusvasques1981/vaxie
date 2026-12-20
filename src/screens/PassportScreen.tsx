@@ -49,70 +49,76 @@ export const PassportScreen: React.FC<{
           })}
         />
 
-        <h2 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700, color: '#FFFFFF' }}>
-          {t('latestVaccines')}
-        </h2>
+        {visibleRecords.length > 0 ? (
+          <>
+            <h2 style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700, color: '#FFFFFF' }}>
+              {t('latestVaccines')}
+            </h2>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {visibleRecords.map((rec) => (
-            <VaxiePillRow
-              key={rec.id}
-              label={`${rec.vaccineName} (${rec.dose})`}
-              onClick={() => onSelectVaccine(rec.vaccineName)}
-            />
-          ))}
-          {activeRecords.length > 4 && !showAll ? (
-            <VaxiePillRow
-              label={t('seeMore')}
-              iconName="search"
-              iconColor="#4A5555"
-              showChevron={false}
-              onClick={() => setShowAll(true)}
-            />
-          ) : null}
-        </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {visibleRecords.map((rec) => (
+                <VaxiePillRow
+                  key={rec.id}
+                  label={`${rec.vaccineName} (${rec.dose})`}
+                  onClick={() => onSelectVaccine(rec.vaccineName)}
+                />
+              ))}
+              {activeRecords.length > 4 && !showAll ? (
+                <VaxiePillRow
+                  label={t('seeMore')}
+                  iconName="search"
+                  iconColor="#4A5555"
+                  showChevron={false}
+                  onClick={() => setShowAll(true)}
+                />
+              ) : null}
+            </div>
+          </>
+        ) : null}
 
         {/* Calendário Nacional Gratuito SUS (PNI) */}
-        <div style={{ marginTop: 4 }}>
-          <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 700, color: '#FFFFFF' }}>
-            {t('susCalendar')}
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {susItems.map((item) => {
-              const hasTaken = activeRecords.some(
-                (r) =>
-                  r.pniCode === item.pniCode ||
-                  r.vaccineName.toLowerCase().includes(item.name.split(' ')[0].toLowerCase()),
-              );
-              return (
-                <div
-                  key={item.id}
-                  className="vaxie-glass-teal-card"
-                  onClick={() => onSelectVaccine(item.name)}
-                  style={{
-                    borderRadius: 16,
-                    padding: '12px 14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 10,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 600 }}>{item.name}</div>
-                    <div style={{ fontSize: 12, opacity: 0.88 }}>{item.dosesDescription}</div>
+        {susItems.length > 0 ? (
+          <div style={{ marginTop: 4 }}>
+            <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 700, color: '#FFFFFF' }}>
+              {t('susCalendar')}
+            </h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {susItems.map((item) => {
+                const hasTaken = activeRecords.some(
+                  (r) =>
+                    r.pniCode === item.pniCode ||
+                    r.vaccineName.toLowerCase().includes(item.name.split(' ')[0].toLowerCase()),
+                );
+                return (
+                  <div
+                    key={item.id}
+                    className="vaxie-glass-teal-card"
+                    onClick={() => onSelectVaccine(item.name)}
+                    style={{
+                      borderRadius: 16,
+                      padding: '12px 14px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 600 }}>{item.name}</div>
+                      <div style={{ fontSize: 12, opacity: 0.88 }}>{item.dosesDescription}</div>
+                    </div>
+                    {hasTaken ? (
+                      <CheckCircle size={22} weight="fill" color="#DFF4F3" />
+                    ) : (
+                      <WarningDiamond size={22} weight="fill" color="#FBB04C" />
+                    )}
                   </div>
-                  {hasTaken ? (
-                    <CheckCircle size={22} weight="fill" color="#DFF4F3" />
-                  ) : (
-                    <WarningDiamond size={22} weight="fill" color="#FBB04C" />
-                  )}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
 
       {/* ZONA DO POLEGAR (BASE): Ações principais perto dos dedos */}

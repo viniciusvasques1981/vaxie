@@ -70,42 +70,46 @@ export const HealthCenterCard: React.FC<HealthCenterCardProps> = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button
-            type="button"
-            aria-label={`Enviar e-mail para ${name}`}
-            onClick={onEmailClick}
-            style={{
-              width: 'var(--vaxie-touch-min)',
-              height: 'var(--vaxie-touch-min)',
-              background: 'none',
-              border: 'none',
-              color: 'var(--vaxie-teal-500)',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <EnvelopeSimple size={20} weight="regular" />
-          </button>
-          <button
-            type="button"
-            aria-label={`Ligar para ${name}`}
-            onClick={onPhoneClick}
-            style={{
-              width: 'var(--vaxie-touch-min)',
-              height: 'var(--vaxie-touch-min)',
-              background: 'none',
-              border: 'none',
-              color: 'var(--vaxie-teal-500)',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Phone size={20} weight="regular" />
-          </button>
+          {onEmailClick ? (
+            <button
+              type="button"
+              aria-label={`Enviar e-mail para ${name}`}
+              onClick={onEmailClick}
+              style={{
+                width: 'var(--vaxie-touch-min)',
+                height: 'var(--vaxie-touch-min)',
+                background: 'none',
+                border: 'none',
+                color: 'var(--vaxie-teal-500)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <EnvelopeSimple size={20} weight="regular" />
+            </button>
+          ) : null}
+          {onPhoneClick ? (
+            <button
+              type="button"
+              aria-label={`Ligar para ${name}`}
+              onClick={onPhoneClick}
+              style={{
+                width: 'var(--vaxie-touch-min)',
+                height: 'var(--vaxie-touch-min)',
+                background: 'none',
+                border: 'none',
+                color: 'var(--vaxie-teal-500)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Phone size={20} weight="regular" />
+            </button>
+          ) : null}
         </div>
       </div>
     </div>
