@@ -1,93 +1,48 @@
 # Vaxie Design System
 
-Sistema de design mobile-first projetado especificamente para **smartphones de 6"** (iPhones e Androids de entrada e intermediários, `360 px` a `412 px`), priorizando legibilidade no topo, conforto tátil na zona do polegar e superfícies modernas com degradês suaves e desfoque (*glassmorphism*).
+O Vaxie usa o **PMForge DS** (`src/ds/`) como única fonte de componentes, medidas e comportamento. `src/styles/vaxie-tokens.css` só aplica a paleta da marca sobre os tokens do DS e define as classes de layout `.vx-*`. Estilo **flat**: separação por borda (`--line`), sem sombra, degradê, vidro ou parallax.
 
----
+## 1. Regra de ouro
 
-## 1. Premissas de UX Mobile (6" One-Handed)
+Cada função tem **um** componente. Não se cria variante local.
 
-1. **Informação em cima, interação em baixo:**
-   - **Zona de Leitura (Topo/Centro):** títulos, `PassportCard`, listas de vacinas, calendário, exigências de viagem e resultados de postos de saúde.
-   - **Zona do Polegar (Base):** barras de ação fixas (`.vaxie-thumb-dock`), campos de busca de país/localização, botões de ação (`Exportar PDF`, `Salvar .ics`, `+`, `Vamos lá!`) e `VaxieTabBar`.
-2. **100% dos Modais e Drawers vêm de baixo:**
-   - Todos os diálogos, formulários e confirmações usam `VaxieBottomSheet` (`.vaxie-bottom-sheet`), abrindo a partir da borda inferior da tela com cantos superiores arredondados (`28 px`), *drag handle* e rodapé fixo de ações (`.vaxie-sheet-footer`).
-3. **Ergonomia & Acessibilidade (HIG / WCAG 2.1 AA):**
-   - Área mínima de toque de **`44 × 44 px`** em todos os elementos interativos.
-   - Zero overflow horizontal a partir de `360 px` de largura.
+| Função | Padrão único | Observação |
+|---|---|---|
+| Botão com texto | `Button` do DS | `primary` (1 por tela/sheet), `secondary`, `outline`, `ghost`, `danger`. Altura mínima 44px, definida em `.vx-shell .pm-btn`. |
+| Botão só com ícone | `IconButton` do DS | Sempre com `label` (acessibilidade) e `variant="ghost"`. |
+| Busca | `VaxieSearchInput` (envolve `SearchField` do DS) | Sempre no topo da página, no fluxo. Enter dispara a busca. |
+| Seleção (filtro, perfil, dose, tipo sanguíneo) | `VaxieChoice` (`Chip` do DS em radio de 44px) | Substitui todas as "pílulas" antigas. |
+| Lista e linha | `List` + `ListItem` | Inclui exigências de viagem, perfis, configurações, vacinas. |
+| Cartão / bloco | `.vx-container` (`.is-brand`, `.is-tint`) ou `Card` | Borda 1px, raio `--radius-lg`. |
+| Campo de formulário | `TextField`, `DatePicker` | |
+| Modal | `VaxieBottomSheet` | Rodapé com botões de largura igual. |
+| Cabeçalho / navegação | `AppHeader`, `BottomNav contained` | Voltar fica no `AppHeader`. |
+| Ação principal da tela | `Fab contained` | Um por tela (abas Vacinas e Alertas). |
+| Status | `Tag`, `ProgressBar`, `EmptyState`, `Loading`, `Toast` | |
 
----
+## 2. Medidas (tokens do DS, sem valores soltos)
 
-## 2. Tipografia
+- **Espaçamento:** `--space-1..10` (4, 6, 8, 12, 16, 20, 24, 32, 40).
+- **Grade mobile:** margem lateral 16, gutter e espaço entre linhas 12, espaço entre seções 20.
+- **Raios:** `--radius-sm/md/lg/xl` (8, 12, 16, 20) e `--radius-pill`.
+- **Alturas:** AppHeader 56 (barra), BottomNav 72, alvo de toque mínimo 44, item de lista 56 (72 com descrição), chip 28.
+- **Tipografia (Outfit):** `--text-title-page`, `--text-title-section`, `--text-card-title`, `--text-body-s`, `--text-label`, `--text-caption`.
+- **Proibido em `src/` (fora de `ds/` e `vaxie-tokens.css`):** hex, `rgba`, `px` inline, `boxShadow`, gradientes, `backdrop-filter`, `<button>` cru. Exceção documentada: cores do QR Code (`PassportCard`) e o `<button>` radio do `VaxieChoice`.
 
-- **Família única:** **`Outfit`** (`Outfit-latin.woff2` e `Outfit-latin-ext.woff2` embutidas localmente em `src/ds/fonts/`).
-- **Variáveis:** `--font-sans` e `--font-serif` mapeadas para `"Outfit", "Helvetica Neue", Arial, sans-serif`.
+## 3. Cor
 
-| Estilo | Classe | Tamanho | Peso | Uso |
-| :--- | :--- | :--- | :--- | :--- |
-| Display | `.display` | `44 px` | `800` | Headlines hero (`MAKE A SAFE TRIP`) |
-| Title Page | `.title-page` | `28 px` | `700` | Títulos principais de tela |
-| Title Section | `.title-section` | `18 px` | `700` | Cabeçalhos de seção (`Next doses`) |
-| Card Title | `.card-title` | `16 px` | `600` | Títulos de cards e unidades de saúde |
-| Body | `.body` | `16 px` | `400` | Textos corridos e descrições |
-| Label | `.label` | `14 px` | `400–600` | Botões, campos e itens de lista |
-| Caption | `.caption` | `13 px` | `400` | Metadados, distâncias e prazos |
+- **Uma cor de ação:** teal-700 `#287B7A` (texto branco com 5,0:1, AA). Âmbar fica restrito a aviso ("vence em breve") e coral a erro e ação destrutiva.
+- Temas claro e escuro vêm dos tokens do DS (`--ink`, `--muted`, `--line`, `--surface`, `--chip`), sobrescritos na paleta Vaxie.
 
----
+## 4. Estrutura de telas
 
-## 3. Paleta de Cores & Fundos Atmosféricos
+- **5 abas:** Vacinas, Alertas, Guia, Postos, Viagem.
+- Layout por classes: `.vx-page` (`.has-fab`), `.vx-section`, `.vx-stack`, `.vx-row`, `.vx-actions`, `.vx-sheet*`.
+- O conteúdo usa coluna única de até 440px (`--vaxie-phone-max`); acima disso, a coluna é centralizada.
 
-### Tokens de Marca e Feedback
+## 5. Decisões a validar
 
-| Token | Hex | Papel |
-| :--- | :--- | :--- |
-| `--vaxie-teal-600` | `#359695` | Cor principal da marca |
-| `--vaxie-teal-500` | `#47B5B3` | Ação primária, controles ativos, status em dia |
-| `--vaxie-teal-700` | `#287B7A` | Textos e ícones acessíveis sobre fundo claro |
-| `--vaxie-teal-100` | `#CDE8E6` | Base do header nas telas claras |
-| `--bg` (`Mint 50`) | `#E3F3F2` | Fundo padrão das telas internas |
-| `--accent` (`Amber 400`) | `#FBB04C` | CTAs de destaque (`Entrar com Google`, `Vamos lá!`, `Exportar PDF`) |
-| `--danger` (`Coral 500`) | `#C25B5B` | Alertas críticos, vacinas vencidas ou pendentes |
-| `--ink` | `#243434` | Texto principal |
-| `--surface` | `#FFFFFF` | Cards, pílulas e inputs |
-
-### Fundos Mesh & Glassmorphism (`src/styles/vaxie-tokens.css`)
-
-- **`.vaxie-bg-mint-mesh`:** degradê Mint suave com brilhos radiais em teal e âmbar.
-- **`.vaxie-bg-teal-mesh`:** degradê diagonal em teal com pontos de luz para *Passport* e *Travel Guide*.
-- **`.vaxie-glass-card` / `.vaxie-glass-teal-card`:** superfícies translúcidas com `backdrop-filter: blur(16px–18px) saturate(140%)`.
-- **`.vaxie-header-glass-*` / `.vaxie-tabbar-glass`:** barras fixas translúcidas com desfoque.
-
----
-
-## 4. Medidas Mobile & Movimento
-
-| Token | Valor | Descrição |
-| :--- | :--- | :--- |
-| `--vaxie-phone-max` | `412 px` | Container de referência para telas de 6" |
-| `--vaxie-gutter` | `16 px` | Margem lateral padrão |
-| `--vaxie-touch-min` | `44 px` | Alvo mínimo de toque |
-| `--vaxie-input-height` | `48 px` | Altura dos inputs em formato pílula |
-| `--vaxie-header-height` | `52 px` | Altura do cabeçalho |
-| `--vaxie-tabbar-height` | `62 px` | Altura da barra de abas inferior |
-| `--vaxie-sheet-radius` | `28 px` | Raio superior dos Bottom Sheets |
-| `--vaxie-ease-spring` | `cubic-bezier(0.22, 1.25, 0.36, 1)` | Curva elástica para hover, press (`scale(0.96)`) e barras |
-
----
-
-## 5. Biblioteca de Ícones
-
-- **Pacote:** **`@phosphor-icons/react`** (pesos `regular`, `bold`, `fill` e `duotone`).
-- Principais ícones de domínio: `Syringe`, `Virus`, `GlobeHemisphereWest`, `Hospital`, `QrCode`, `IdentificationCard`, `Cake`, `CalendarBlank`, `Camera`, `WarningDiamond`, `CheckCircle`, `MapPin`, `Compass`, `EnvelopeSimple`, `Phone`.
-
----
-
-## 6. Inventário de Componentes (`src/components/vaxie/`)
-
-- **`VaxieHeader`:** cabeçalho translúcido com perfil (`UserCircle`), título e notificações (`Bell`) ou voltar/fechar.
-- **`VaxieTabBar`:** navegação inferior fixa em vidro com as 3 abas (`travel`, `passport`, `reminder`).
-- **`VaxieBottomSheet`:** modal/drawer padrão vindo da base da tela, com corpo rolável e rodapé fixo (`.vaxie-sheet-footer`).
-- **`PassportCard`:** cartão translúcido com avatar, dados do titular e **QR Code** dinâmico.
-- **`VaccineReminderCard`:** card de dose com barra de progresso animada por urgência (`expired`, `warning`, `ok`, `single`).
-- **`HealthCenterCard`:** unidade de saúde com endereço, distância (`km away`) e ações de telefone/e-mail com alvo de `44 px`.
-- **`TravelRequirementRow` & `VaxiePillRow`:** linhas em pílula com micro-interação de deslize da seta (`.vaxie-chevron`).
-- **`VaxieDoseSelector` & `VaxiePhotoCaptureButton`:** seletor de dose 2×2 em pílulas e captura de foto da carteirinha (`capture="environment"`).
+1. **Busca no topo, sem "thumb-dock"** (decisão que reverte a premissa anterior de zona do polegar). Motivo: um só lugar para a busca em todas as telas.
+2. **Uma única cor de ação.** Os CTAs âmbar e coral com brilho foram removidos.
+3. **Interface flat.** Sem vidro, malha de fundo, brilho nem sombra.
+4. **Desktop e tablet:** mantida a coluna de 440px. Adotar a grade de 8/12 colunas do PMForge está em aberto.

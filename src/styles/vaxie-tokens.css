@@ -1,573 +1,542 @@
-/* Vaxie Design System — Tokens & Personalização
- * Tipografia: 100% Outfit
- * Paleta: Teal (#359695 / #47B5B3), Mint (#E3F3F2), Amber (#FBB04C), Coral (#C25B5B)
+/* Vaxie — marca sobre o Design System do PMForge (src/ds).
+ *
+ * Regra única: medidas, espaços, raios e tipografia vêm dos tokens do DS
+ * (--space-*, --size-*, --radius-*, --text-*). Este arquivo só faz duas coisas:
+ *   1. troca as cores do DS pelas da marca Vaxie (teal, mint, coral);
+ *   2. define o esqueleto do PWA (.vx-*) usando apenas esses tokens.
+ * Sem sombra, vidro ou degradê: o DS separa por borda (--line).
  */
 
-:root, [data-theme="light"] {
-  /* Tipografia 100% Outfit */
+:root,
+[data-theme="light"] {
   --font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Outfit", "Helvetica Neue", Arial, sans-serif;
 
-  /* Paleta de marca Vaxie */
-  --vaxie-teal-50: #E3F3F2;
-  --vaxie-teal-100: #CDE8E6;
-  --vaxie-teal-200: #9FD6D4;
-  --vaxie-teal-400: #63C4C2;
-  --vaxie-teal-500: #47B5B3;
+  /* Paleta da marca */
+  --vaxie-teal-50: #e3f3f2;
+  --vaxie-teal-100: #cde8e6;
+  --vaxie-teal-500: #47b5b3;
   --vaxie-teal-600: #359695;
-  --vaxie-teal-700: #287B7A;
-  --vaxie-teal-800: #1D5E5D;
+  --vaxie-teal-700: #287b7a;
+  --vaxie-teal-800: #1d5e5d;
+  --vaxie-amber-400: #fbb04c;
+  --vaxie-amber-600: #c87412;
+  --vaxie-coral-500: #c25b5b;
+  --vaxie-coral-600: #a64343;
 
-  --vaxie-amber-400: #FBB04C;
-  --vaxie-amber-500: #EE9B2F;
-  --vaxie-amber-600: #C87412;
-
-  --vaxie-coral-500: #C25B5B;
-  --vaxie-coral-600: #A64343;
-  --vaxie-coral-bg: #FBEAEA;
-
-  /* Mapeamento semântico Vaxie */
-  --bg: #E3F3F2;
-  --bg-top: #EFF9F8;
-  --bg-glow: rgba(71, 181, 179, 0.16);
-  --bg-glow-ink: rgba(40, 123, 122, 0.08);
-  --bg-dot: rgba(40, 123, 122, 0.14);
-  --bg-dot-soft: rgba(40, 123, 122, 0.09);
-
-  --surface: #FFFFFF;
-  --surface-2: #F0F7F7;
+  /* Papéis semânticos que o DS consome */
+  --bg: #e3f3f2;
+  --bg-top: #eff9f8;
+  --surface: #ffffff;
+  --surface-2: #f0f7f7;
   --ink: #243434;
-  --muted: #5A7070;
-  --faded: #8DA3A3;
-  --line: #CCE3E2;
-  --control-border: #6A8A89;
-  --toggle-track-off: #D6E7E6;
-  --control-on: var(--vaxie-teal-500);
+  --muted: #566c6c;
+  --faded: #8da3a3;
+  --line: #cce3e2;
+  --chip: rgba(36, 52, 52, 0.07);
+  --toggle-track-off: #d6e7e6;
 
-  --accent: var(--vaxie-amber-400);
-  --accent-text: var(--vaxie-amber-600);
-  --on-accent: #FFFFFF;
+  /* Uma única cor de ação: teal-700 (branco sobre ela = 5,0:1, AA) */
+  --primary: var(--vaxie-teal-700);
+  --on-primary: #ffffff;
+  --accent: var(--vaxie-teal-700);
+  --on-accent: #ffffff;
+  --accent-text: var(--vaxie-teal-700);
+  --cyan: var(--vaxie-teal-700);
+  --on-cyan: #ffffff;
+  --control-on: var(--vaxie-teal-700);
+  --control-border: #6a8a89;
+  --tab-indicator: var(--vaxie-teal-700);
+  --focus: var(--vaxie-teal-600);
 
-  --cyan: var(--vaxie-teal-600);
-  --on-cyan: #FFFFFF;
-  --focus: var(--vaxie-teal-500);
+  --danger: var(--vaxie-coral-600);
+  --on-danger: #ffffff;
 
-  --primary: var(--vaxie-teal-500);
-  --on-primary: #FFFFFF;
+  --field-bg: #ffffff;
+  --field-border: #b9d3d2;
+  --field-ring: rgba(71, 181, 179, 0.28);
+  --field-ring-error: rgba(194, 91, 91, 0.2);
+  --field-ring-warning: rgba(251, 176, 76, 0.26);
 
-  --danger: var(--vaxie-coral-500);
-  --on-danger: #FFFFFF;
-  --tab-indicator: var(--vaxie-teal-600);
+  --glass-surface: #ffffff;
+  --glass-line: var(--line);
+  --glass-muted: #4e6666;
 
-  --field-bg: #FFFFFF;
-  --field-border: #D4E7E6;
-  --field-ring: rgba(71, 181, 179, 0.22);
-  --field-ring-error: rgba(194, 91, 91, 0.18);
-  --field-ring-warning: rgba(251, 176, 76, 0.22);
-
-  --glass-surface: rgba(255, 255, 255, 0.85);
-  --glass-line: rgba(40, 123, 122, 0.14);
-  --glass-muted: #4E6666;
-
-  --status-ok-bg: #DFF4F3;
-  --status-ok-fg: #1F7371;
-  --status-watch-bg: #FFF1D9;
-  --status-watch-fg: #9A5B0A;
-  --status-alert-bg: #FBEAEA;
-  --status-alert-fg: #A64343;
-  --status-info-bg: #E3F1F8;
+  --status-ok-bg: #dff4f3;
+  --status-ok-fg: #1f7371;
+  --status-watch-bg: #fff1d9;
+  --status-watch-fg: #8a5008;
+  --status-alert-bg: #fbeaea;
+  --status-alert-fg: #a64343;
+  --status-info-bg: #e3f1f8;
   --status-info-fg: #266482;
-  --status-neutral-bg: #EEF4F4;
-  --status-neutral-fg: #5A7070;
-
-  --shadow-popover: 0 10px 28px rgba(32, 85, 84, 0.12);
-  --shadow-modal: 0 24px 64px rgba(20, 62, 61, 0.22);
-
-  /* Raios arredondados suaves característicos das telas Vaxie */
-  --radius-field: 999px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
+  --status-neutral-bg: #eef4f4;
+  --status-neutral-fg: #566c6c;
 }
 
 [data-theme="dark"] {
-  --font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Outfit", "Helvetica Neue", Arial, sans-serif;
-
-  --bg: #0E1B1B;
+  --bg: #0e1b1b;
   --bg-top: #132525;
-  --bg-glow: rgba(71, 181, 179, 0.14);
-  --bg-glow-ink: rgba(227, 243, 242, 0.05);
   --surface: #152626;
-  --surface-2: #1D3333;
-  --ink: #ECF6F5;
-  --muted: #9DB8B7;
-  --faded: #5B7877;
+  --surface-2: #1d3333;
+  --ink: #ecf6f5;
+  --muted: #9db8b7;
+  --faded: #5b7877;
   --line: #254040;
-  --control-border: #6D9492;
+  --chip: rgba(236, 246, 245, 0.08);
   --toggle-track-off: #274141;
-  --control-on: #5AC8C6;
-
-  --accent: #FBB04C;
-  --accent-text: #FBB04C;
-  --on-accent: #1B140A;
-
-  --cyan: #5AC8C6;
-  --on-cyan: #0B1919;
-  --primary: #47B5B3;
-  --on-primary: #FFFFFF;
-
-  --danger: #D87272;
-  --on-danger: #FFFFFF;
-
-  --field-bg: #1B3030;
-  --field-border: #2B4A4A;
-  --glass-surface: rgba(21, 38, 38, 0.86);
-  --glass-line: rgba(90, 200, 198, 0.16);
-  --glass-muted: #A9C2C1;
-
+  --primary: #47b5b3;
+  --on-primary: #0b1919;
+  --accent: #47b5b3;
+  --on-accent: #0b1919;
+  --accent-text: #6fd6d4;
+  --cyan: #5ac8c6;
+  --on-cyan: #0b1919;
+  --control-on: #47b5b3;
+  --danger: #d87272;
+  --field-bg: #1b3030;
+  --field-border: #2b4a4a;
+  --glass-surface: #152626;
   --status-ok-bg: #163635;
-  --status-ok-fg: #6FD6D4;
-  --status-watch-bg: #3A2A12;
-  --status-watch-fg: #FBB04C;
-  --status-alert-bg: #3A1D1D;
-  --status-alert-fg: #F08A8A;
+  --status-ok-fg: #6fd6d4;
+  --status-watch-bg: #3a2a12;
+  --status-watch-fg: #fbb04c;
+  --status-alert-bg: #3a1d1d;
+  --status-alert-fg: #f08a8a;
 }
 
-/* Ajustes tipográficos Outfit para escalas de destaque Vaxie */
-.display {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.title-page {
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-.title-section {
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.card-title {
-  font-weight: 600;
-}
-
-.body {
-  font-weight: 400;
-}
-
-/* Superfícies temáticas das telas Vaxie */
-.vaxie-teal-surface {
-  background: linear-gradient(180deg, #4AB3B1 0%, #339594 100%);
-  color: #FFFFFF;
-}
-
-.vaxie-mint-surface {
-  background: var(--bg);
-  color: var(--ink);
-}
-
-.vaxie-cta-amber {
-  background: var(--vaxie-amber-400) !important;
-  color: #FFFFFF !important;
-  border-color: transparent !important;
-  font-weight: 600 !important;
-}
-
-.vaxie-cta-amber:hover {
-  background: var(--vaxie-amber-500) !important;
-}
-
-.vaxie-cta-coral {
-  background: var(--vaxie-coral-500) !important;
-  color: #FFFFFF !important;
-  border-color: transparent !important;
-  font-weight: 500 !important;
-}
-
-.vaxie-cta-coral:hover {
-  background: var(--vaxie-coral-600) !important;
-}
-
-/* =========================================================
- * ERGONOMIA MOBILE (Medidas, Touch Targets & Safe Areas)
- * ========================================================= */
 :root {
-  --vaxie-phone-max: 440px;         /* Largura de referência no desktop (cobre Pro Max / S26 Ultra) */
-  --vaxie-gutter: 16px;             /* Margem lateral confortável em 360px+ */
-  --vaxie-touch-min: 44px;          /* Alvo mínimo de toque (WCAG / Apple HIG) */
-  --vaxie-input-height: 48px;       /* Altura confortável para inputs mobile em pílula */
-  --vaxie-header-height: 52px;      /* Header compacto para leitura (sem safe-area) */
-  --vaxie-tabbar-height: 62px;      /* Bottom Tab Bar (sem safe-area) */
-  --vaxie-sheet-radius: 28px;       /* Raio superior de Bottom Sheets */
+  --vaxie-phone-max: 440px;
   --vaxie-safe-top: env(safe-area-inset-top, 0px);
   --vaxie-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* O Fab do DS se posiciona acima desta altura (BottomNav contida na .vx-dock) */
+  --pm-bottom-space: calc(var(--size-bottomnav) + var(--vaxie-safe-bottom));
 }
 
 @media (max-width: 540px) {
   :root {
-    --vaxie-phone-max: 100%;        /* Edge-to-edge em qualquer smartphone (6" a 6.9" Pro Max / Ultra) */
+    --vaxie-phone-max: 100%;
   }
 }
 
-/* Inputs personalizados para o estilo pílula mobile do Vaxie */
-.vaxie-mobile-scope input[type="text"],
-.vaxie-mobile-scope input[type="search"],
-.vaxie-mobile-scope input[type="date"],
-.vaxie-mobile-scope input[type="number"],
-.vaxie-mobile-scope select {
-  min-height: var(--vaxie-input-height);
-  border-radius: 999px !important;
-  padding-left: 16px !important;
-  padding-right: 16px !important;
-  font-family: var(--font-sans) !important;
-  font-size: 14px !important;
+/* ---------- Esqueleto do app ---------- */
+
+.vx-shell {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
-.vaxie-mobile-scope label {
-  font-family: var(--font-sans) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  color: var(--vaxie-teal-700) !important;
+.vx-app {
+  position: relative;
+  width: 100%;
+  max-width: var(--vaxie-phone-max);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
 }
 
-/* Bottom Sheet mobile nativo: TODO modal/drawer abre vindo de baixo */
-.vaxie-bottom-sheet-backdrop {
+@media (min-width: 541px) {
+  .vx-app {
+    border-inline: var(--border-1) solid var(--line);
+  }
+}
+
+/* Cabeçalho e navegação: mesma superfície, separadas por borda */
+.vx-app .pm-appheader {
+  background: var(--bg);
+  border-bottom: var(--border-1) solid var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.vx-dock {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--vaxie-phone-max);
+  z-index: var(--z-sticky);
+  pointer-events: none;
+}
+
+.vx-dock > * {
+  pointer-events: auto;
+}
+
+.vx-dock .pm-bottomnav {
+  background: var(--surface);
+  border-top: var(--border-1) solid var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding-bottom: var(--vaxie-safe-bottom);
+}
+
+/* Página: margens e ritmo do grid mobile do PMForge (4 colunas) */
+.vx-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-section-gap-mobile);
+  padding: var(--size-page-margin-block-mobile) var(--size-page-margin-mobile)
+    calc(var(--size-bottomnav) + var(--vaxie-safe-bottom) + var(--size-page-margin-block-mobile));
+}
+
+.vx-page.has-fab {
+  padding-bottom: calc(
+    var(--size-bottomnav) + var(--vaxie-safe-bottom) + var(--size-page-margin-block-mobile) + 56px +
+      var(--space-4)
+  );
+}
+
+.vx-page.is-standalone {
+  padding-top: calc(var(--size-page-margin-block-mobile) + var(--vaxie-safe-top));
+  padding-bottom: calc(var(--size-page-margin-block-mobile) + var(--vaxie-safe-bottom));
+}
+
+.vx-section,
+.vx-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-grid-row-gap-mobile);
+}
+
+.vx-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-grid-gutter-mobile);
+}
+
+.vx-row > .is-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.vx-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Contêiner: radius-xl, border-1, padding space-5, 12px entre itens */
+.vx-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: var(--border-1) solid var(--line);
+  border-radius: var(--radius-xl);
+}
+
+.vx-container.is-brand {
+  background: var(--vaxie-teal-700);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.vx-container.is-tint {
+  background: var(--surface-2);
+}
+
+/* Texto: só os papéis tipográficos do DS */
+.vx-title {
+  margin: 0;
+  font: var(--text-title-section);
+  color: var(--ink);
+}
+
+.vx-heading {
+  margin: 0;
+  font: var(--text-card-title);
+  color: var(--ink);
+}
+
+.vx-text {
+  margin: 0;
+  font: var(--text-body-s);
+  color: var(--muted);
+}
+
+.vx-caption {
+  font: var(--text-caption);
+  color: var(--muted);
+}
+
+.vx-label {
+  font: var(--text-caption-strong);
+  color: var(--ink);
+}
+
+.vx-container.is-brand .vx-heading,
+.vx-container.is-brand .vx-label {
+  color: #ffffff;
+}
+
+.vx-container.is-brand .vx-caption,
+.vx-container.is-brand .vx-text {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* Botões e campos: altura de toque única; largura total só quando pedida */
+.vx-shell .pm-btn {
+  min-height: var(--size-touch-min);
+  justify-content: center;
+}
+
+.vx-shell .is-block {
+  width: 100%;
+}
+
+/* Escolha (chips selecionáveis): alvo de toque de 44px sobre o chip de 28px */
+.vx-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.vx-choice-item {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  border-radius: var(--radius-pill);
+}
+
+.vx-choice-item::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--size-chip) - var(--size-touch-min)) / 2) 0;
+}
+
+.vx-choice-item:focus-visible {
+  outline: var(--border-2) solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Linha do tempo (PNI) */
+.vx-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-grid-row-gap-mobile);
+  padding-left: var(--space-6);
+}
+
+.vx-timeline::before {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-3);
+  bottom: var(--space-3);
+  width: var(--border-2);
+  background: var(--line);
+}
+
+.vx-timeline-item {
+  position: relative;
+}
+
+.vx-timeline-dot {
+  position: absolute;
+  left: calc(-1 * var(--space-6) + var(--space-2) - (var(--space-3) - var(--border-2)) / 2);
+  top: var(--space-5);
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-round);
+  background: var(--line);
+}
+
+.vx-timeline-dot.is-done {
+  background: var(--vaxie-teal-500);
+}
+
+.vx-timeline-dot.is-now {
+  background: var(--vaxie-amber-400);
+}
+
+.vx-timeline-item.is-now > .vx-container {
+  border-color: var(--vaxie-amber-400);
+}
+
+/* Bottom sheet (todo modal sobe da base) */
+.vx-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(14, 27, 27, 0.56);
-  backdrop-filter: blur(4px);
   z-index: var(--z-modal);
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  background: rgba(14, 27, 27, var(--opacity-scrim));
 }
 
-.vaxie-bottom-sheet {
+.vx-sheet {
   width: 100%;
   max-width: var(--vaxie-phone-max);
-  background: rgba(255, 255, 255, 0.97);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  color: var(--ink);
-  border-top-left-radius: var(--vaxie-sheet-radius);
-  border-top-right-radius: var(--vaxie-sheet-radius);
-  border-top: 1px solid rgba(255, 255, 255, 0.9);
-  padding: 12px 20px calc(22px + var(--vaxie-safe-bottom));
-  box-shadow: 0 -16px 48px rgba(15, 58, 57, 0.24);
-  font-family: var(--font-sans);
   max-height: 88dvh;
   display: flex;
   flex-direction: column;
+  padding: var(--space-3) var(--space-5) calc(var(--space-5) + var(--vaxie-safe-bottom));
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  animation: vx-sheet-in var(--motion-duration-slow, 240ms) var(--motion-ease-standard, ease-out);
 }
 
-.vaxie-sheet-scroll {
-  overflow-y: auto;
+.vx-sheet-handle {
+  flex: none;
+  width: var(--space-10);
+  height: var(--space-1);
+  margin: 0 auto var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+
+.vx-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.vx-sheet-body {
   flex: 1;
-  padding-bottom: 18px;
-}
-
-/* Ações do Bottom Sheet sempre ancoradas em baixo (Thumb Zone) */
-.vaxie-sheet-footer {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--size-grid-row-gap-mobile);
+  padding-bottom: var(--space-4);
 }
 
-/* Barra fixa de interação na zona do polegar (acima da TabBar) */
-.vaxie-thumb-dock {
-  position: sticky;
-  bottom: calc(var(--vaxie-tabbar-height) + var(--vaxie-safe-bottom));
-  z-index: 25;
-  padding: 12px var(--vaxie-gutter) var(--vaxie-gutter);
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(16, 62, 61, 0.28) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+.vx-sheet-foot {
+  flex: none;
   display: flex;
-  gap: 10px;
-  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-1) solid var(--line);
 }
 
-.vaxie-thumb-dock-mint {
-  background: linear-gradient(180deg, rgba(227, 243, 242, 0) 0%, rgba(227, 243, 242, 0.94) 32%);
+.vx-sheet-foot > * {
+  flex: 1;
 }
 
-.vaxie-sheet-handle {
-  width: 40px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--line);
-  margin: 0 auto 12px;
-  flex-shrink: 0;
+@keyframes vx-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-6));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* =========================================================
- * FUNDOS COM DEGRADÊS LEVES, VIDRO (BLUR) & MOVIMENTO
- * ========================================================= */
-:root {
-  --vaxie-ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
-  --vaxie-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --vaxie-glass-light: rgba(255, 255, 255, 0.72);
-  --vaxie-glass-light-border: rgba(255, 255, 255, 0.78);
-  --vaxie-glass-teal: rgba(255, 255, 255, 0.16);
-  --vaxie-glass-teal-border: rgba(255, 255, 255, 0.28);
-}
-
-/* Fundos atmosféricos suaves */
-.vaxie-bg-mint-mesh {
-  background:
-    radial-gradient(640px circle at 8% -4%, rgba(71, 181, 179, 0.18), transparent 60%),
-    radial-gradient(520px circle at 96% 14%, rgba(251, 176, 76, 0.10), transparent 55%),
-    radial-gradient(600px circle at 50% 100%, rgba(53, 150, 149, 0.12), transparent 65%),
-    linear-gradient(180deg, #EFF9F8 0%, #DFEFEF 100%);
-}
-
-.vaxie-bg-teal-mesh {
-  background:
-    radial-gradient(320px circle at 18% 8%, rgba(255, 255, 255, 0.18), transparent 65%),
-    radial-gradient(280px circle at 88% 72%, rgba(251, 176, 76, 0.14), transparent 65%),
-    linear-gradient(160deg, #54C4C1 0%, #359695 52%, #237271 100%);
-  color: #FFFFFF;
-}
-
-.vaxie-bg-amber-glow {
-  background:
-    radial-gradient(360px circle at 80% 15%, rgba(255, 255, 255, 0.28), transparent 60%),
-    linear-gradient(145deg, #FFC46B 0%, #FBB04C 55%, #EE9726 100%);
-  color: #FFFFFF;
-}
-
-/* Superfícies translúcidas com desfoque */
-.vaxie-glass-card {
-  background: var(--vaxie-glass-light);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid var(--vaxie-glass-light-border);
-  box-shadow: 0 10px 30px rgba(28, 84, 83, 0.08);
-}
-
-.vaxie-glass-teal-card {
-  background: var(--vaxie-glass-teal);
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid var(--vaxie-glass-teal-border);
-  box-shadow: 0 12px 32px rgba(15, 58, 57, 0.16);
-}
-
-.vaxie-header-glass-mint {
-  background: rgba(205, 232, 230, 0.72);
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-.vaxie-header-glass-teal {
-  background: rgba(29, 98, 97, 0.28);
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.vaxie-tabbar-glass {
-  background: rgba(247, 250, 250, 0.82);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border-top: 1px solid rgba(255, 255, 255, 0.85);
-}
-
-/* Interação tátil e movimento em botões e cards */
-.pm-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  line-height: 1.1 !important;
-}
-
-.pm-btn-label {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  line-height: 1.1 !important;
-}
-
-.pm-btn svg,
-button svg {
-  flex-shrink: 0;
+/* Telas de entrada: imagem em contêiner, sem sobreposição de texto */
+.vx-hero-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-xl);
   display: block;
 }
 
-html {
-  scroll-padding-block-start: calc(var(--vaxie-header-height) + var(--vaxie-safe-top) + 12px);
+.vx-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-card-title);
+  letter-spacing: 0.08em;
+  color: var(--vaxie-teal-700);
 }
 
-h1,
-h2,
-h3,
-h4 {
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-.vaxie-btn-motion {
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform 180ms var(--vaxie-ease-spring),
-    box-shadow 200ms var(--vaxie-ease-out),
-    filter 180ms ease;
-}
-
-@media (hover: hover) {
-  .vaxie-btn-motion:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.03);
-  }
-}
-
-.vaxie-btn-motion:active {
-  transform: scale(0.96) translateY(0);
-}
-
-.vaxie-btn-teal-glow {
-  background: linear-gradient(135deg, #56C5C2 0%, #3B9F9D 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(59, 159, 157, 0.28);
-}
-
-@media (hover: hover) {
-  .vaxie-btn-teal-glow:hover {
-    box-shadow: 0 12px 26px rgba(59, 159, 157, 0.38);
-  }
-}
-
-.vaxie-btn-amber-glow {
-  background: linear-gradient(135deg, #FFC163 0%, #F49E2C 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(244, 158, 44, 0.32);
-}
-
-@media (hover: hover) {
-  .vaxie-btn-amber-glow:hover {
-    box-shadow: 0 12px 26px rgba(244, 158, 44, 0.44);
-  }
-}
-
-.vaxie-btn-coral-glow {
-  background: linear-gradient(135deg, #D06C6C 0%, #B74E4E 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(183, 78, 78, 0.26);
-}
-
-@media (hover: hover) {
-  .vaxie-btn-coral-glow:hover {
-    box-shadow: 0 12px 26px rgba(183, 78, 78, 0.36);
-  }
-}
-
-.vaxie-row-motion {
-  transition:
-    transform 180ms var(--vaxie-ease-spring),
-    box-shadow 200ms var(--vaxie-ease-out),
-    background-color 180ms ease;
-}
-
-@media (hover: hover) {
-  .vaxie-row-motion:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(20, 62, 61, 0.12) !important;
-  }
-
-  .vaxie-row-motion:hover .vaxie-chevron {
-    transform: translateX(3px);
-  }
-}
-
-.vaxie-row-motion:active {
-  transform: scale(0.985);
-}
-
-.vaxie-row-motion .vaxie-chevron {
-  transition: transform 200ms var(--vaxie-ease-spring);
-}
-
-@keyframes vaxieSheetUp {
-  from {
-    opacity: 0;
-    transform: translateY(28px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.vaxie-bottom-sheet {
-  animation: vaxieSheetUp 240ms var(--vaxie-ease-out);
+.vx-barcode {
+  display: block;
+  width: 100%;
+  height: var(--size-touch-min);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vaxie-btn-motion,
-  .vaxie-row-motion,
-  .vaxie-row-motion .vaxie-chevron {
-    transition: none !important;
-    transform: none !important;
-  }
-
-  .vaxie-bottom-sheet {
-    animation: none !important;
-  }
-
-  .vaxie-hero-reveal,
-  .vaxie-hero-cta {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
+  .vx-sheet {
+    animation: none;
   }
 }
 
-.vaxie-chip-hit {
-  position: relative;
+/* Carteira (contêiner de marca) */
+.vx-fact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-caption);
 }
 
-.vaxie-chip-hit::after {
-  content: "";
-  position: absolute;
-  inset: -6px -2px;
+.vx-qr {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  padding: var(--space-2);
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: var(--radius-md);
 }
 
-/* Motion choreography: Hero entrance (GPU transform + opacity only) */
-@keyframes vaxieHeroFadeRise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+.vx-badge-on-brand {
+  flex: none;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-1) solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-pill);
+  font: var(--text-chip);
+  font-weight: 500;
 }
 
-.vaxie-hero-parallax {
-  will-change: transform;
-  transform-origin: center center;
+/* Painel claro dentro do contêiner de marca (cartão SUS) */
+.vx-inner {
+  --ink: #243434;
+  --muted: #566c6c;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: var(--radius-md);
 }
 
-.vaxie-hero-reveal {
-  animation: vaxieHeroFadeRise 480ms var(--vaxie-ease-out) both;
+.vx-inner .vx-barcode {
+  color: #142626;
 }
 
-.vaxie-hero-cta {
-  animation: vaxieHeroFadeRise 480ms var(--vaxie-ease-out) 120ms both;
+.vx-page-title {
+  margin: 0;
+  font: var(--text-title-page);
+  color: var(--ink);
 }
 
+/* Ações de fim de página: ancoradas na base, mesma pilha de botões em toda tela */
+.vx-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
 
+.vx-map {
+  width: 100%;
+  height: 240px;
+  border: var(--border-1) solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+/* Seleção de linha cobre também as ações à direita (ListItem com action) */
+.vx-shell .pm-li-wrap:has(.pm-li.is-selected) { background: var(--chip); }
+.vx-shell .pm-li.is-selected { background: transparent; }

@@ -2,15 +2,11 @@ import React, { useState } from 'react';
 import { GoogleLogo, ShieldCheck } from '@phosphor-icons/react';
 import { Button } from '../ds';
 import { isFirebaseConfigured, signInWithGoogle } from '../services/firebaseService';
-import { useParallax } from '../hooks/useParallax';
 import { useVaxie } from '../state/vaxieStore';
 
-export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> = ({
-  onSuccess,
-}) => {
+export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> = ({ onSuccess }) => {
   const { t, loginLocal } = useVaxie();
   const [loading, setLoading] = useState(false);
-  const heroImgRef = useParallax<HTMLImageElement>({ maxX: 10, maxY: 14, baseScale: 1.07 });
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -34,127 +30,39 @@ export const OnboardingScreen: React.FC<{ onSuccess?: (msg: string) => void }> =
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        background: '#163D3C',
-        display: 'flex',
-        justifyContent: 'center',
-        fontFamily: 'var(--font-sans)',
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 'var(--vaxie-phone-max)',
-          minHeight: '100dvh',
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          background: '#1E6F6E',
-          color: '#FFFFFF',
-          overflow: 'hidden',
-          boxShadow: '0 0 60px rgba(0, 0, 0, 0.35)',
-        }}
-      >
-        <img
-          ref={heroImgRef}
-          className="vaxie-hero-parallax"
-          src={`${import.meta.env.BASE_URL}img/onboarding-passport.jpg`}
-          alt="Vaxie Onboarding"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'center top',
-            opacity: 0.92,
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(20, 74, 73, 0.62) 0%, rgba(20, 74, 73, 0.10) 44%, rgba(16, 58, 57, 0.92) 100%)',
-          }}
-        />
+    <div className="vx-shell">
+      <div className="vx-app">
+        <main className="vx-page is-standalone">
+          <span className="vx-brand">
+            <ShieldCheck size={24} weight="fill" />
+            VAXIE
+          </span>
 
-        {/* ZONA DE LEITURA (TOPO): Marca + Headline */}
-        <div
-          className="vaxie-hero-reveal"
-          style={{ position: 'relative', zIndex: 2, padding: 'calc(18px + var(--vaxie-safe-top)) var(--vaxie-gutter) 12px' }}
-        >
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: 17, letterSpacing: '0.06em', marginBottom: 14 }}>
-            <ShieldCheck size={22} weight="fill" />
-            <span>VAXIE</span>
+          <img
+            className="vx-hero-img"
+            src={`${import.meta.env.BASE_URL}img/onboarding-passport.jpg`}
+            alt="Carteira de vacinação Vaxie"
+          />
+
+          <h1 className="vx-page-title">{t('appTagline')}</h1>
+
+          <div className="vx-actions">
+            <p className="vx-text">{t('accessPassport')}</p>
+            <Button
+              variant="primary"
+              className="is-block"
+              icon={<GoogleLogo size={20} weight="bold" />}
+              iconPosition="start"
+              loading={loading}
+              onClick={handleGoogleLogin}
+            >
+              {t('loginGoogle')}
+            </Button>
+            <Button variant="secondary" className="is-block" onClick={() => loginLocal()}>
+              {t('continueOffline')}
+            </Button>
           </div>
-
-          <h1
-            style={{
-              margin: 0,
-              fontSize: 22,
-              lineHeight: 1.22,
-              fontWeight: 500,
-              maxWidth: 280,
-              textShadow: '0 2px 12px rgba(0,0,0,0.28)',
-            }}
-          >
-            {t('appTagline')}
-          </h1>
-        </div>
-
-        {/* ZONA DO POLEGAR (BASE): CTAs */}
-        <div
-          className="vaxie-hero-cta"
-          style={{
-            position: 'relative',
-            zIndex: 2,
-            padding: '18px var(--vaxie-gutter) calc(22px + var(--vaxie-safe-bottom))',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-            alignItems: 'center',
-          }}
-        >
-
-          <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.95 }}>
-            {t('accessPassport')}
-          </div>
-
-          <Button
-            className="vaxie-btn-motion vaxie-btn-amber-glow"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-            style={{ width: '100%', minHeight: 48, justifyContent: 'center', fontSize: 15 }}
-          >
-            <GoogleLogo size={20} weight="bold" />
-            <span>{loading ? '...' : t('loginGoogle')}</span>
-          </Button>
-
-          <button
-            type="button"
-            onClick={() => loginLocal()}
-            style={{
-              background: 'rgba(255,255,255,0.14)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.32)',
-              color: '#FFFFFF',
-              borderRadius: 999,
-              padding: '10px 18px',
-              width: '100%',
-              minHeight: 46,
-              fontSize: 13,
-              fontWeight: 500,
-              fontFamily: 'var(--font-sans)',
-              cursor: 'pointer',
-            }}
-          >
-            {t('continueOffline')}
-          </button>
-        </div>
+        </main>
       </div>
     </div>
   );
