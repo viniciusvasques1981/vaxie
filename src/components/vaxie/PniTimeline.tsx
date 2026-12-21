@@ -17,10 +17,11 @@ export interface PniTimelineProps {
   onSelectVaccine: (vaccineName: string) => void;
 }
 
-type StageFilter = 'all' | LifeStage;
+type StageFilter = 'all' | 'current' | LifeStage;
 
 const STAGE_FILTERS: { id: StageFilter; label: string }[] = [
   { id: 'all', label: 'Todas' },
+  { id: 'current', label: 'Sua idade atual' },
   { id: 'child', label: 'Criança' },
   { id: 'adolescent', label: 'Adolescente' },
   { id: 'adult', label: 'Adulto' },
@@ -35,9 +36,11 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
   const age = useMemo(() => calcAgeMonths(birthDate), [birthDate]);
   const activeMilestoneId = useMemo(() => findActiveMilestoneId(age.totalMonths), [age.totalMonths]);
 
-  const milestones = useMemo(
-    () => (filter === 'all' ? PNI_TIMELINE_2026 : PNI_TIMELINE_2026.filter((m) => m.stage === filter)),
-    [filter],
+  const isCurrent = (m: PniTimelineMilestone) =>
+    m.id === activeMilestoneId || (lifeStage === 'pregnant' && m.stage === 'pregnant');
+
+  const milestones = PNI_TIMELINE_2026.filter((m) =>
+    filter === 'all' ? true : filter === 'current' ? isCurrent(m) : m.stage === filter,
   );
 
   const hasTaken = (vName: string, pniCode?: string) => {
@@ -58,9 +61,6 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
     }
     scrollToNow();
   };
-
-  const isCurrent = (m: PniTimelineMilestone) =>
-    m.id === activeMilestoneId || (lifeStage === 'pregnant' && m.stage === 'pregnant');
 
   return (
     <div className="vx-stack">
