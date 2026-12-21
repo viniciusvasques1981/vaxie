@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { GoogleLogo, ShieldCheck } from "@phosphor-icons/react";
+import { GoogleLogo } from "@phosphor-icons/react";
 import { Button } from "../ds";
 import { VaxieScene } from "../components/vaxie";
 import {
@@ -50,10 +50,7 @@ export const OnboardingScreen: React.FC<{
             alt="Mãe com o filho no colo sendo vacinado por uma enfermeira"
             focus="45% 50%"
             top={
-              <span className="vx-brand-on-image">
-                <ShieldCheck size={20} weight="fill" />
-                VAXIE
-              </span>
+              <span className="vx-wordmark">VAXIE</span>
             }
             variant="full"
           >

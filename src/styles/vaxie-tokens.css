@@ -11,6 +11,7 @@
 [data-theme="light"] {
   --font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --font-brand: "Zen Dots", "Outfit", sans-serif; /* [Figma] logotipo VAXIE: Zen Dots Regular 32 */
 
   /* Paleta da marca. Origem: Figma "Project for a Vaccination Tracking App" (preenchimentos, sem variáveis).
      [Figma] = valor do arquivo. [derivado] = passo da mesma matiz, ajustado para contraste AA (>= 4,5:1 com branco). */
@@ -294,6 +295,20 @@
   color: #ffffff;
 }
 
+/* Texto sobre a caixa translúcida da cena: tons mais escuros para manter contraste sobre a foto */
+.vx-scene-card .vx-page-title {
+  color: var(--vx-box-glass-title);
+}
+
+.vx-scene-card .vx-text {
+  color: var(--vx-box-glass-text);
+}
+
+/* Listas: mais espaço entre um bloco de informação e o seguinte */
+.vx-shell .pm-li {
+  padding-block: var(--space-4);
+}
+
 /* Botões e campos: altura de toque única; largura total só quando pedida */
 .vx-shell .pm-btn {
   min-height: var(--size-touch-min);
@@ -539,15 +554,6 @@
   font: var(--text-caption);
 }
 
-.vx-badge-on-brand {
-  flex: none;
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-1) solid rgba(255, 255, 255, 0.5);
-  border-radius: var(--radius-pill);
-  font: var(--text-chip);
-  font-weight: 500;
-}
-
 /* Painel claro dentro do contêiner de marca (cartão SUS) */
 .vx-inner {
   --ink: #585858;
@@ -705,10 +711,17 @@
   --vx-glass-bg-tint: rgba(230, 244, 244, 0.9); /* [Figma] #e6f4f4e6 */
   --vx-glass-border: rgba(255, 255, 255, 0.6);
   --vx-glass-filter: blur(18px) saturate(1.5);
+  --vx-box-glass-bg: rgba(255, 255, 255, 0.68);
+  --vx-box-glass-title: var(--vaxie-teal-800);
+  --vx-box-glass-text: #1f2f2f; /* [derivado] texto corrido sobre a caixa de vidro */
+  --vx-box-glass-filter: blur(4px);
 }
 
 [data-theme="dark"] {
   --vx-glass-bg: rgba(20, 38, 38, 0.66);
+  --vx-box-glass-bg: rgba(20, 38, 38, 0.5);
+  --vx-box-glass-title: var(--vx-title-color);
+  --vx-box-glass-text: var(--ink);
   /* Fundos redefinidos aqui: var() resolve no :root, onde os tokens de status são os do tema claro. */
   --vx-stage-child-bg: var(--status-watch-bg);
   --vx-stage-child-fg: var(--status-watch-fg);
@@ -826,27 +839,23 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-5);
-  background: var(--vx-glass-bg);
+  background: var(--vx-box-glass-bg);
   border: var(--border-1) solid var(--vx-glass-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--vx-elev-1);
-  -webkit-backdrop-filter: var(--vx-glass-filter);
-  backdrop-filter: var(--vx-glass-filter);
+  -webkit-backdrop-filter: var(--vx-box-glass-filter);
+  backdrop-filter: var(--vx-box-glass-filter);
 }
 
-.vx-brand-on-image {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--vx-glass-bg);
-  border: var(--border-1) solid var(--vx-glass-border);
-  border-radius: var(--radius-pill);
-  -webkit-backdrop-filter: var(--vx-glass-filter);
-  backdrop-filter: var(--vx-glass-filter);
-  color: var(--vaxie-teal-800);
-  font: var(--text-label);
-  letter-spacing: 0.08em;
+.vx-wordmark {
+  display: block;
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: normal;
+  text-align: center;
+  color: #ffffff;
 }
 
 /* Botão de registrar: círculo só com ícone, menor e mais baixo */
@@ -856,6 +865,11 @@
   border-radius: 50%;
   right: var(--size-page-margin-mobile);
   bottom: calc(var(--pm-bottom-space, 0px) + var(--space-3));
+  padding: 0;
+}
+
+.vx-app .pm-fab .pm-fab-label {
+  display: none;
 }
 
 .vx-page.has-fab {
@@ -905,22 +919,6 @@
 .vx-shell .pm-cal-day.is-selected {
   background: var(--accent);
   color: var(--on-accent);
-}
-
-/* Aba ativa: barra âmbar no topo do item */
-.vx-dock .pm-bottomnav-item[aria-current="page"] {
-  position: relative;
-}
-
-.vx-dock .pm-bottomnav-item[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 28%;
-  right: 28%;
-  height: 3px;
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  background: var(--vx-cta);
 }
 
 /* Calendário ocupa 100% da largura disponível */
