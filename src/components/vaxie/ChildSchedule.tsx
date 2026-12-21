@@ -99,9 +99,22 @@ export const ChildSchedule: React.FC<ChildScheduleProps> = ({ profileId, birthDa
       {milestones.map((m) => {
         const est = addMonths(birthDate, m.minMonths);
         if (!m.vaccines.some((v) => v.pniCode && existedAt(v, est))) return null;
+        const rows = m.vaccines.filter((v) => v.pniCode && existedAt(v, est));
+        const open = rows.filter((v) => !find(v, est));
+        const marked = open.filter((v) => picked[keyOf(m.id, v)]).length;
         return (
           <div key={m.id} className="vx-container">
             <h3 className="vx-heading">{t(m.ageLabel)}</h3>
+            {open.length > 1 ? (
+              <Checkbox
+                label={t("Marcar todos")}
+                checked={marked === open.length}
+                indeterminate={marked > 0 && marked < open.length}
+                onChange={(e) =>
+                  setPicked((p) => ({ ...p, ...Object.fromEntries(open.map((v) => [keyOf(m.id, v), e.target.checked])) }))
+                }
+              />
+            ) : null}
             <div role="group" aria-label={t('Vacinas aos {age}', { age: t(m.ageLabel) })} className="vx-schedule-list">
               {m.vaccines
                 .filter((v) => v.pniCode && existedAt(v, est))
