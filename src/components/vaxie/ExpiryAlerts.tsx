@@ -5,6 +5,7 @@ import type { VaccineRecord } from '../../types/vaxie';
 import { VaccineReminderCard, type ReminderUrgency } from './VaccineReminderCard';
 import { useVaxie } from '../../state/vaxieStore';
 import { computeBoosters, repeatLabelKey, type Booster } from '../../services/boosterService';
+import { isPet } from '../../data/petVaccines';
 
 type CalendarEvent = Types.CalendarEvent;
 
@@ -128,7 +129,8 @@ export const ExpiryAlerts: React.FC<ExpiryAlertsProps> = ({
   onFindHealthCenter,
   onSelectVaccineInfo,
 }) => {
-  const { t, ownerLabel } = useVaxie();
+  const { t, ownerLabel, profiles } = useVaxie();
+  const petIds = useMemo(() => new Set(profiles.filter((p) => isPet(p)).map((p) => p.id)), [profiles]);
   const boosters = useMemo(() => computeBoosters(records), [records]);
   const events = useMemo(() => boosterEvents(boosters, t, ownerLabel), [boosters, t, ownerLabel]);
 
@@ -149,7 +151,7 @@ export const ExpiryAlerts: React.FC<ExpiryAlertsProps> = ({
                 urgency={urgency}
                 progress={progress}
                 statusText={statusText}
-                onFindHealthCenter={onFindHealthCenter}
+                onFindHealthCenter={petIds.has(rec.profileId) ? undefined : onFindHealthCenter}
                 onInfoClick={() => onSelectVaccineInfo(rec.vaccineName)}
               />
             );

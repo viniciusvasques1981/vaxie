@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Syringe } from '@phosphor-icons/react';
 import { Button, EmptyState, List, ListItem, SectionHeader } from '../ds';
-import { ExpiryAlerts, PassportCard, ProfileFilter, doseLabel } from '../components/vaxie';
+import { ExpiryAlerts, PassportCard, PetPassportCard, ProfileFilter, doseLabel } from '../components/vaxie';
 import { useVaxie } from '../state/vaxieStore';
 
 function calcAge(birthDate: string): number {
@@ -25,6 +25,14 @@ export const PassportScreen: React.FC<{
     <div className="vx-page has-fab">
       <ProfileFilter />
       {profileFilter === 'all' && profiles.length > 1 ? null : (
+      activeProfile.species ? (
+        <PetPassportCard
+          name={activeProfile.name}
+          birthDate={activeProfile.birthDate}
+          species={activeProfile.species}
+          avatarUrl={activeProfile.avatarUrl}
+        />
+      ) : (
       <PassportCard
         name={activeProfile.name}
         age={calcAge(activeProfile.birthDate)}
@@ -35,7 +43,7 @@ export const PassportScreen: React.FC<{
         bloodType={bloodType}
         avatarUrl={activeProfile.avatarUrl}
       />
-      )}
+      ))}
 
       {allergies && !(profileFilter === 'all' && profiles.length > 1) ? (
         <div className="vx-container is-tint">

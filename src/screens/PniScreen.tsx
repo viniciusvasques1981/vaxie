@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChildSchedule, PniTimeline } from '../components/vaxie';
+import { ChildSchedule, PetSchedule, PniTimeline } from '../components/vaxie';
 import { useVaxie } from '../state/vaxieStore';
 
 /** Calendário Nacional de Vacinação (PNI): linha do tempo por idade. */
@@ -8,6 +8,20 @@ export const PniScreen: React.FC<{ onSelectVaccine: (vaccineName: string) => voi
   onScheduleDone,
 }) => {
   const { activeProfile, activeRecords } = useVaxie();
+
+  if (activeProfile.species) {
+    return (
+      <div className="vx-page has-fab">
+        <PetSchedule
+          name={activeProfile.name}
+          birthDate={activeProfile.birthDate}
+          species={activeProfile.species}
+          records={activeRecords}
+          onSelectVaccine={onSelectVaccine}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="vx-page has-fab">

@@ -3,6 +3,7 @@ import { Plus } from '@phosphor-icons/react';
 import { Button, Calendar, EmptyState, SectionHeader } from '../ds';
 import { ProfileFilter, VaccineReminderCard, boosterEvents, boosterStatus } from '../components/vaxie';
 import { NO_RECURRENCE_NOTES } from '../data/boosterRules';
+import { isPet } from '../data/petVaccines';
 import { resolveVaccineReference } from '../data/susSchedule';
 import { computeBoosters } from '../services/boosterService';
 import { useVaxie } from '../state/vaxieStore';
@@ -12,7 +13,8 @@ export const ReminderScreen: React.FC<{
   onSelectVaccineInfo: (vaccineName: string) => void;
   onAddVaccine: () => void;
 }> = ({ onFindHealthCenter, onSelectVaccineInfo, onAddVaccine }) => {
-  const { viewRecords: activeRecords, t, ownerLabel } = useVaxie();
+  const { viewRecords: activeRecords, t, ownerLabel, profiles } = useVaxie();
+  const petIds = useMemo(() => new Set(profiles.filter((p) => isPet(p)).map((p) => p.id)), [profiles]);
 
   const boosters = useMemo(() => computeBoosters(activeRecords), [activeRecords]);
   const events = useMemo(() => boosterEvents(boosters, t, ownerLabel), [boosters, t, ownerLabel]);
@@ -55,7 +57,7 @@ export const ReminderScreen: React.FC<{
                     urgency={urgency}
                     progress={progress}
                     statusText={statusText}
-                    onFindHealthCenter={onFindHealthCenter}
+                    onFindHealthCenter={petIds.has(b.record.profileId) ? undefined : onFindHealthCenter}
                     onInfoClick={() => onSelectVaccineInfo(b.record.vaccineName)}
                   />
                 );

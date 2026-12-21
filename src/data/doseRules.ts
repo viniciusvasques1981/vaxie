@@ -24,4 +24,6 @@ export const DOSE_RULES: Record<string, DoseRule> = {
   'ref-tdap': { kind: 'periodic' }, // reforço a cada 10 anos
   'ref-covid': { kind: 'periodic' }, // esquema e reforços periódicos
   'ref-pneumo23': { kind: 'periodic' }, // reforço em 5 anos
+  'pet-dog-poli': { kind: 'series', doses: 3 }, // filhote: 6, 10 e 14 semanas, depois reforço (Serasa, Correio Braziliense)
+  'pet-rabies': { kind: 'periodic' }, // 1ª dose a partir de 3 meses; depois, reforço anual
 };
