@@ -276,9 +276,9 @@ export default function App() {
   useEffect(() => {
     if (!expirationAuto) return;
     setExpirationDate(
-      suggestBoosterDate(vaccineName.trim(), unknownDate ? undefined : appliedDate, repeatMonthsChoice) ?? '',
+      suggestBoosterDate(vaccineName.trim(), unknownDate ? undefined : appliedDate, repeatMonthsChoice, dose) ?? '',
     );
-  }, [expirationAuto, vaccineName, appliedDate, unknownDate, repeatMonthsChoice]);
+  }, [expirationAuto, vaccineName, appliedDate, unknownDate, repeatMonthsChoice, dose]);
 
   if (!isAuthenticated) {
     return (
@@ -328,7 +328,7 @@ export default function App() {
     }
   };
 
-  const handleSaveVaccine = () => {
+  const handleSaveVaccine = (another = false) => {
     if (!vaccineName.trim()) {
       toasts.push({ title: t("Escolha a vacina na busca ou informe o nome manualmente"), tone: 'alert' });
       return;
@@ -348,7 +348,7 @@ export default function App() {
       repeatMonths: repeatMonthsChoice,
       dose,
     });
-    setRegisterOpen(false);
+    if (!another) setRegisterOpen(false);
     setDisease('');
     setVaccineName('');
     setBatchNumber('');
@@ -357,9 +357,12 @@ export default function App() {
     setDose('dose 1');
     setDoseAuto(true);
     setExpirationAuto(true);
-    setUnknownDate(false);
     setPickerKey((k) => k + 1);
-    setAppliedDate(new Date().toISOString().slice(0, 10));
+    // Outra vacina no mesmo dia: mantém a data (ou "não sei a data") e limpa o resto.
+    if (!another) {
+      setUnknownDate(false);
+      setAppliedDate(new Date().toISOString().slice(0, 10));
+    }
     toasts.push({ title: t("Vacina salva no passaporte!"), tone: 'success' });
   };
 
@@ -493,7 +496,10 @@ export default function App() {
             <Button variant="secondary" onClick={() => setRegisterOpen(false)}>
               {t("Cancelar")}
             </Button>
-            <Button variant="primary" onClick={handleSaveVaccine}>
+            <Button variant="secondary" onClick={() => handleSaveVaccine(true)}>
+              {t("Registrar e adicionar outra")}
+            </Button>
+            <Button variant="primary" onClick={() => handleSaveVaccine()}>
               {t('registerBtn')}
             </Button>
           </>
