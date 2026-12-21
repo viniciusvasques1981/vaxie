@@ -305,6 +305,17 @@
 }
 
 /* Escolha (chips selecionáveis): alvo de toque de 44px sobre o chip de 28px */
+/* Vacina escolhida no registro: nome, fabricante e chips de proteção */
+.vx-picked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--surface-2);
+}
+
 /* Foto de perfil: avatar ao lado do texto, igual na tela de cadastro e no formulário */
 .vx-avatar-field .pm-avatarup { flex-wrap: nowrap; gap: var(--space-4); }
 .vx-avatar-field .pm-avatarup-side { flex: 1 1 0; }

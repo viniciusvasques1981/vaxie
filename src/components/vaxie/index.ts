@@ -17,5 +17,7 @@ export type { PniTimelineProps } from './PniTimeline';
 export { VaxieAvatarField, initialsOf } from './VaxieAvatarField';
 export type { VaxieAvatarFieldProps } from './VaxieAvatarField';
 export { VaxieSearchInput } from './VaxieSearchInput';
+export { VaxieVaccinePicker, findVaccineReference } from './VaxieVaccinePicker';
+export type { VaxieVaccinePickerProps } from './VaxieVaccinePicker';
 export type { VaxieSearchInputProps } from './VaxieSearchInput';
 export { VaxieScene } from './VaxieScene';

@@ -38,9 +38,11 @@ import {
   VaxieDoseSelector,
   VaxiePhotoCaptureButton,
   VaxieSearchInput,
+  VaxieVaccinePicker,
+  findVaccineReference,
   initialsOf,
 } from './components/vaxie';
-import { VACCINE_REFERENCES } from './data/susSchedule';
+import { REFERENCE_PNI_CODE, VACCINE_REFERENCES } from './data/susSchedule';
 import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
 import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
@@ -134,6 +136,7 @@ export default function App() {
   const [batchNumber, setBatchNumber] = useState('');
   const [appliedDate, setAppliedDate] = useState(new Date().toISOString().slice(0, 10));
   const [unknownDate, setUnknownDate] = useState(false);
+  const [pickerKey, setPickerKey] = useState(0);
   const [expirationDate, setExpirationDate] = useState('');
   const [dose, setDose] = useState<DoseOption>('dose 1');
   const [ocrBusy, setOcrBusy] = useState(false);
@@ -303,7 +306,11 @@ export default function App() {
     setOcrBusy(true);
     try {
       const extracted = await readVaccineCardOcr(file);
-      if (extracted.vaccineName) setVaccineName(extracted.vaccineName);
+      if (extracted.vaccineName) {
+        const ref = findVaccineReference(VACCINE_REFERENCES, extracted.vaccineName);
+        setVaccineName(ref ? ref.name : extracted.vaccineName);
+        if (ref) setDisease(ref.protectsAgainst.join(', '));
+      }
       if (extracted.batchNumber) setBatchNumber(extracted.batchNumber);
       if (extracted.date) setAppliedDate(extracted.date);
       toasts.push({
@@ -321,7 +328,7 @@ export default function App() {
 
   const handleSaveVaccine = () => {
     if (!vaccineName.trim()) {
-      toasts.push({ title: 'Informe o nome da vacina', tone: 'alert' });
+      toasts.push({ title: 'Escolha a vacina na busca ou informe o nome manualmente', tone: 'alert' });
       return;
     }
     if (!unknownDate && !appliedDate) {
@@ -332,6 +339,7 @@ export default function App() {
       profileId: activeProfile.id,
       vaccineName: vaccineName.trim(),
       diseaseProtection: disease.trim() || vaccineName.trim(),
+      pniCode: REFERENCE_PNI_CODE[VACCINE_REFERENCES.find((r) => r.name === vaccineName.trim())?.id ?? ''],
       batchNumber: batchNumber.trim(),
       appliedDate: unknownDate ? undefined : appliedDate,
       expirationDate: expirationDate.trim() || undefined,
@@ -343,6 +351,7 @@ export default function App() {
     setBatchNumber('');
     setExpirationDate('');
     setUnknownDate(false);
+    setPickerKey((k) => k + 1);
     setAppliedDate(new Date().toISOString().slice(0, 10));
     toasts.push({ title: 'Vacina salva no passaporte!', tone: 'success' });
   };
@@ -472,8 +481,16 @@ export default function App() {
           onFileSelected={handleOcrPhoto}
         />
         <p className="vx-caption">Opcional: preenche nome, lote e data a partir da foto.</p>
-        <TextField label={t('diseaseProtection')} value={disease} onChange={setDisease} placeholder="Febre amarela" />
-        <TextField label={t('vaccineName')} value={vaccineName} onChange={setVaccineName} placeholder="Febre amarela (atenuada)" />
+        <VaxieVaccinePicker
+          key={pickerKey}
+          catalog={VACCINE_REFERENCES}
+          name={vaccineName}
+          disease={disease}
+          onChange={(v) => {
+            setVaccineName(v.name);
+            setDisease(v.disease);
+          }}
+        />
         <TextField label={t('batchNumber')} value={batchNumber} onChange={setBatchNumber} placeholder="BM-2026-09B" />
         <Toggle label={t('appliedUnknown')} checked={unknownDate} onChange={setUnknownDate} describedBy="vx-unknown-date-hint" />
         {unknownDate ? (
@@ -532,6 +549,7 @@ export default function App() {
                 variant="primary"
                 onClick={() => {
                   setVaccineName(matchedRef.name);
+                  setDisease(matchedRef.id === 'custom' ? '' : matchedRef.protectsAgainst.join(', '));
                   setVaccineInfoName(null);
                   setRegisterOpen(true);
                 }}
