@@ -1308,7 +1308,7 @@ body .pm-toast.is-leaving {
   min-height: var(--size-touch-min);
   padding: 0 var(--space-2);
   border: 0;
-  border-radius: var(--radius-round);
+  border-radius: 999px; /* pílula: --radius-round (50%) deforma o botão largo em oval */
   background: transparent;
   color: var(--vaxie-amber-900);
   cursor: pointer;
