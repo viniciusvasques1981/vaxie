@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Syringe } from '@phosphor-icons/react';
 import { Button, EmptyState, List, ListItem, SectionHeader } from '../ds';
-import { ExpiryAlerts, PassportCard, doseLabel } from '../components/vaxie';
+import { ExpiryAlerts, PassportCard, ProfileFilter, doseLabel } from '../components/vaxie';
 import { useVaxie } from '../state/vaxieStore';
 
 function calcAge(birthDate: string): number {
@@ -15,7 +15,7 @@ export const PassportScreen: React.FC<{
   onAddVaccine: () => void;
   onFindHealthCenter: () => void;
 }> = ({ onSelectVaccine, onAddVaccine, onFindHealthCenter }) => {
-  const { activeProfile, activeRecords, t } = useVaxie();
+  const { activeProfile, profiles, viewRecords: activeRecords, profileFilter, t, ownerLabel } = useVaxie();
   const [showAll, setShowAll] = useState(false);
 
   const visibleRecords = showAll ? activeRecords : activeRecords.slice(0, 4);
@@ -23,6 +23,8 @@ export const PassportScreen: React.FC<{
 
   return (
     <div className="vx-page has-fab">
+      <ProfileFilter />
+      {profileFilter === 'all' && profiles.length > 1 ? null : (
       <PassportCard
         name={activeProfile.name}
         age={calcAge(activeProfile.birthDate)}
@@ -33,8 +35,9 @@ export const PassportScreen: React.FC<{
         bloodType={bloodType}
         avatarUrl={activeProfile.avatarUrl}
       />
+      )}
 
-      {allergies ? (
+      {allergies && !(profileFilter === 'all' && profiles.length > 1) ? (
         <div className="vx-container is-tint">
           <span className="vx-caption">
             <strong className="vx-label">{t("Alergias:")}</strong> {allergies}
@@ -53,13 +56,13 @@ export const PassportScreen: React.FC<{
                   icon={<Syringe size={20} />}
                   tone="ok"
                   title={t(rec.vaccineName)}
-                  description={
+                  description={`${ownerLabel(rec.profileId) ? `${ownerLabel(rec.profileId)} · ` : ''}${
                     rec.appliedDate
                       ? rec.dateEstimated
                         ? `${t(doseLabel(rec.dose))} · ${t('Data estimada pelo calendário')}`
                         : t(doseLabel(rec.dose))
                       : `${t(doseLabel(rec.dose))} · ${t('Data não informada')}`
-                  }
+                  }`}
                   chevron
                   onClick={() => onSelectVaccine(rec.vaccineName)}
                 />

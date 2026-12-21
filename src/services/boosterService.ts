@@ -33,7 +33,7 @@ export function repeatMonthsFor(rec: VaccineRecord): number | null {
 }
 
 function groupKey(rec: VaccineRecord): string {
-  return resolveVaccineReference(rec.vaccineName)?.id ?? rec.vaccineName.trim().toLowerCase();
+  return `${rec.profileId}|${resolveVaccineReference(rec.vaccineName)?.id ?? rec.vaccineName.trim().toLowerCase()}`;
 }
 
 function dateMs(iso?: string): number {

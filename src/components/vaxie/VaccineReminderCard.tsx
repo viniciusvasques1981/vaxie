@@ -1,12 +1,14 @@
 import React from 'react';
 import { Info, MagnifyingGlass } from '@phosphor-icons/react';
-import { Button, IconButton, ProgressBar } from '../../ds';
+import { Button, IconButton, ProgressBar, Tag } from '../../ds';
 import { useVaxie } from '../../state/vaxieStore';
 
 export type ReminderUrgency = 'expired' | 'warning' | 'ok' | 'single';
 
 export interface VaccineReminderCardProps {
   vaccineName: string;
+  /** Dono da vacina, quando a exibição mistura perfis. */
+  ownerName?: string;
   urgency: ReminderUrgency;
   progress: number;
   statusText?: string;
@@ -23,6 +25,7 @@ const URGENCY_COLORS: Record<ReminderUrgency, string> = {
 
 export const VaccineReminderCard: React.FC<VaccineReminderCardProps> = ({
   vaccineName,
+  ownerName,
   urgency,
   progress,
   statusText,
@@ -34,6 +37,7 @@ export const VaccineReminderCard: React.FC<VaccineReminderCardProps> = ({
   <article className="vx-container">
     <div className="vx-row">
       <h3 className="vx-heading is-grow">{t(vaccineName)}</h3>
+      {ownerName ? <Tag tone="ambition">{ownerName}</Tag> : null}
       <IconButton
         variant="ghost"
         label={t('Sobre {name}', { name: t(vaccineName) })}

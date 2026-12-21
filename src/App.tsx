@@ -524,6 +524,11 @@ export default function App() {
           onFileSelected={handleOcrPhoto}
         />
         <p className="vx-caption">{t("Opcional: preenche nome, lote e data a partir da foto.")}</p>
+        {profiles.length > 1 ? (
+          <p className="vx-caption">
+            <strong className="vx-label">{t("Para:")}</strong> {activeProfile.name}
+          </p>
+        ) : null}
         <VaxieVaccinePicker
           key={pickerKey}
           catalog={orderByAvailability(VACCINE_REFERENCES, activeProfile?.birthDate, isBrazilProfile)}

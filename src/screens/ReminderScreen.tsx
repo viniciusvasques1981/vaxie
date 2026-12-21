@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Plus } from '@phosphor-icons/react';
 import { Button, Calendar, EmptyState, SectionHeader } from '../ds';
-import { VaccineReminderCard, boosterEvents, boosterStatus } from '../components/vaxie';
+import { ProfileFilter, VaccineReminderCard, boosterEvents, boosterStatus } from '../components/vaxie';
 import { NO_RECURRENCE_NOTES } from '../data/boosterRules';
 import { resolveVaccineReference } from '../data/susSchedule';
 import { computeBoosters } from '../services/boosterService';
@@ -12,10 +12,10 @@ export const ReminderScreen: React.FC<{
   onSelectVaccineInfo: (vaccineName: string) => void;
   onAddVaccine: () => void;
 }> = ({ onFindHealthCenter, onSelectVaccineInfo, onAddVaccine }) => {
-  const { activeRecords, t } = useVaxie();
+  const { viewRecords: activeRecords, t, ownerLabel } = useVaxie();
 
   const boosters = useMemo(() => computeBoosters(activeRecords), [activeRecords]);
-  const events = useMemo(() => boosterEvents(boosters, t), [boosters, t]);
+  const events = useMemo(() => boosterEvents(boosters, t, ownerLabel), [boosters, t, ownerLabel]);
   const notes = useMemo(() => {
     const ids = new Set<string>();
     activeRecords.forEach((rec) => {
@@ -27,6 +27,7 @@ export const ReminderScreen: React.FC<{
 
   return (
     <div className="vx-page has-fab">
+      <ProfileFilter />
       {activeRecords.length > 0 ? (
         <>
           <Calendar
@@ -50,6 +51,7 @@ export const ReminderScreen: React.FC<{
                   <VaccineReminderCard
                     key={b.record.id}
                     vaccineName={b.record.vaccineName}
+                    ownerName={ownerLabel(b.record.profileId)}
                     urgency={urgency}
                     progress={progress}
                     statusText={statusText}
