@@ -12,7 +12,8 @@ import { useVaxie } from "../state/vaxieStore";
 export const OnboardingScreen: React.FC<{
   onSuccess?: (msg: string) => void;
   onError?: (msg: string) => void;
-}> = ({ onSuccess, onError }) => {
+  onOpenPrivacy?: () => void;
+}> = ({ onSuccess, onError, onOpenPrivacy }) => {
   const { t, login, startDemo } = useVaxie();
   const [loading, setLoading] = useState(false);
 
@@ -83,6 +84,12 @@ export const OnboardingScreen: React.FC<{
             <Button variant="ghost" className="is-block" onClick={startDemo}>
               {t('Ver demonstração com dados fictícios')}
             </Button>
+            <p className="vx-caption vx-priv-note">
+              {t('Seus dados ficam só neste aparelho.')}{' '}
+              <button type="button" className="vx-inline-link" onClick={onOpenPrivacy}>
+                {t('Privacidade e LGPD')}
+              </button>
+            </p>
           </VaxieScene>
         </main>
       </div>

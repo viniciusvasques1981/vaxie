@@ -51,6 +51,7 @@ import { ScheduleSetupScreen } from './screens/ScheduleSetupScreen';
 import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { IntroScreen, hasSeenIntro } from './screens/IntroScreen';
+import { PrivacyScreen } from './screens/PrivacyScreen';
 import { PassportScreen } from './screens/PassportScreen';
 import { PniScreen } from './screens/PniScreen';
 import { ReminderScreen } from './screens/ReminderScreen';
@@ -133,6 +134,7 @@ export default function App() {
   // Cadastro / Edição de Perfil + Dados de Saúde + Exclusão + Importação iOS/Android
   const [kindPickerOpen, setKindPickerOpen] = useState(false);
   const [introDone, setIntroDone] = useState(() => hasSeenIntro());
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [profileFormOpen, setProfileFormOpen] = useState(false);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [profileToDelete, setProfileToDelete] = useState<VaxieProfile | null>(null);
@@ -316,6 +318,10 @@ export default function App() {
     );
   }, [expirationAuto, vaccineName, appliedDate, unknownDate, repeatMonthsChoice, dose]);
 
+  if (privacyOpen) {
+    return <PrivacyScreen onClose={() => setPrivacyOpen(false)} />;
+  }
+
   if (!isAuthenticated && !introDone) {
     return <IntroScreen onDone={() => setIntroDone(true)} />;
   }
@@ -325,6 +331,7 @@ export default function App() {
       <>
         <ToastRegion toasts={toasts} />
         <OnboardingScreen
+          onOpenPrivacy={() => setPrivacyOpen(true)}
           onSuccess={(msg) => toasts.push({ title: msg, tone: 'success' })}
           onError={(msg) => toasts.push({ title: msg, tone: 'alert' })}
         />
@@ -791,11 +798,12 @@ export default function App() {
           />
           <ListItem
             icon={<ClipboardText size={20} />}
-            title={t("Termos de uso e privacidade")}
+            title={t("Privacidade e LGPD")}
             chevron
-            onClick={() =>
-              toasts.push({ title: t("Termos de uso e LGPD: os dados ficam salvos só neste aparelho."), tone: 'info' })
-            }
+            onClick={() => {
+              setProfileSheetOpen(false);
+              setPrivacyOpen(true);
+            }}
           />
           <ListItem
             icon={<Trash size={20} />}
