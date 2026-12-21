@@ -55,8 +55,7 @@ export const OnboardingScreen: React.FC<{
             }
             variant="full"
           >
-            <h1 className="vx-page-title">{t("appTagline")}</h1>
-            <p className="vx-text">{t("accessPassport")}</p>
+            <h1 className="vx-page-title is-compact">{t("appTagline")}</h1>
             {GOOGLE_LOGIN_ENABLED ? (
               <Button
                 variant="primary"
@@ -84,7 +83,6 @@ export const OnboardingScreen: React.FC<{
             <Button variant="ghost" className="is-block" onClick={startDemo}>
               {t('Ver demonstração com dados fictícios')}
             </Button>
-            <p className="vx-caption">{t('Projeto de design para portfólio. Não substitui orientação médica.')}</p>
           </VaxieScene>
         </main>
       </div>
