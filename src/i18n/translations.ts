@@ -33,6 +33,8 @@ export const TRANSLATIONS: Record<Locale, Record<string, string>> = {
     batchNumber: 'Número do lote',
     expirationTime: 'Validade / Próximo reforço',
     appliedAt: 'Data da aplicação',
+    appliedUnknown: 'Não sei a data da aplicação',
+    appliedUnknownHint: 'A vacina entra no passaporte sem data. Você pode editar depois.',
     doseNumber: 'Dose',
     photoCard: 'Foto da carteirinha (com OCR)',
     ocrReading: 'Lendo carteirinha com OCR...',

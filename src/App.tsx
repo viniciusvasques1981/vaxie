@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import {
   AppHeader,
+  Avatar,
   BottomNav,
   Button,
   Chip,
@@ -25,16 +26,19 @@ import {
   Loading,
   TextField,
   ToastRegion,
+  Toggle,
   useToasts,
 } from './ds';
 import {
   DoseOption,
   HealthCenterCard,
+  VaxieAvatarField,
   VaxieBottomSheet,
   VaxieChoice,
   VaxieDoseSelector,
   VaxiePhotoCaptureButton,
   VaxieSearchInput,
+  initialsOf,
 } from './components/vaxie';
 import { VACCINE_REFERENCES } from './data/susSchedule';
 import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
@@ -116,6 +120,7 @@ export default function App() {
   const [pfCountry, setPfCountry] = useState('Brazil');
   const [pfDocument, setPfDocument] = useState('');
   const [pfCnsNumber, setPfCnsNumber] = useState('');
+  const [pfAvatar, setPfAvatar] = useState<string | undefined>();
   const [pfRole, setPfRole] = useState<ProfileRole>('dependent');
   const [pfLifeStage, setPfLifeStage] = useState<LifeStage>('adult');
   const [pfBloodType, setPfBloodType] = useState('');
@@ -128,6 +133,7 @@ export default function App() {
   const [vaccineName, setVaccineName] = useState('');
   const [batchNumber, setBatchNumber] = useState('');
   const [appliedDate, setAppliedDate] = useState(new Date().toISOString().slice(0, 10));
+  const [unknownDate, setUnknownDate] = useState(false);
   const [expirationDate, setExpirationDate] = useState('');
   const [dose, setDose] = useState<DoseOption>('dose 1');
   const [ocrBusy, setOcrBusy] = useState(false);
@@ -148,6 +154,7 @@ export default function App() {
       setPfCountry(profile.country);
       setPfDocument(profile.documentId);
       setPfCnsNumber(profile.cnsNumber ?? '');
+      setPfAvatar(profile.avatarUrl);
       setPfRole(profile.role);
       setPfLifeStage(profile.lifeStage);
       setPfBloodType(profile.health?.bloodType ?? '');
@@ -161,6 +168,7 @@ export default function App() {
       setPfCountry('Brasil');
       setPfDocument('');
       setPfCnsNumber('');
+      setPfAvatar(undefined);
       setPfRole('dependent');
       setPfLifeStage('adult');
       setPfBloodType('');
@@ -186,6 +194,7 @@ export default function App() {
       country: pfCountry.trim() || 'Brasil',
       documentId: pfDocument.trim(),
       cnsNumber: pfCnsNumber.trim() || undefined,
+      avatarUrl: pfAvatar,
       role: pfRole,
       lifeStage: pfLifeStage,
       health: {
@@ -315,12 +324,16 @@ export default function App() {
       toasts.push({ title: 'Informe o nome da vacina', tone: 'alert' });
       return;
     }
+    if (!unknownDate && !appliedDate) {
+      toasts.push({ title: 'Informe a data da aplicação ou marque que não sabe a data', tone: 'alert' });
+      return;
+    }
     addRecord({
       profileId: activeProfile.id,
       vaccineName: vaccineName.trim(),
       diseaseProtection: disease.trim() || vaccineName.trim(),
       batchNumber: batchNumber.trim(),
-      appliedDate,
+      appliedDate: unknownDate ? undefined : appliedDate,
       expirationDate: expirationDate.trim() || undefined,
       dose,
     });
@@ -329,6 +342,8 @@ export default function App() {
     setVaccineName('');
     setBatchNumber('');
     setExpirationDate('');
+    setUnknownDate(false);
+    setAppliedDate(new Date().toISOString().slice(0, 10));
     toasts.push({ title: 'Vacina salva no passaporte!', tone: 'success' });
   };
 
@@ -460,7 +475,12 @@ export default function App() {
         <TextField label={t('diseaseProtection')} value={disease} onChange={setDisease} placeholder="Febre amarela" />
         <TextField label={t('vaccineName')} value={vaccineName} onChange={setVaccineName} placeholder="Febre amarela (atenuada)" />
         <TextField label={t('batchNumber')} value={batchNumber} onChange={setBatchNumber} placeholder="BM-2026-09B" />
-        <DatePicker label={t('appliedAt')} value={appliedDate} onChange={setAppliedDate} />
+        <Toggle label={t('appliedUnknown')} checked={unknownDate} onChange={setUnknownDate} describedBy="vx-unknown-date-hint" />
+        {unknownDate ? (
+          <p id="vx-unknown-date-hint" className="vx-caption">{t('appliedUnknownHint')}</p>
+        ) : (
+          <DatePicker label={t('appliedAt')} value={appliedDate} onChange={setAppliedDate} />
+        )}
         <DatePicker label={t('expirationTime')} value={expirationDate} onChange={setExpirationDate} />
         <VaxieDoseSelector value={dose} onChange={setDose} label={t('doseNumber')} />
       </VaxieBottomSheet>
@@ -555,7 +575,7 @@ export default function App() {
           {profiles.map((p) => (
             <ListItem
               key={p.id}
-              icon={<UserCircle size={20} />}
+              icon={p.avatarUrl ? <Avatar name={p.name} initials={initialsOf(p.name)} src={p.avatarUrl} /> : <UserCircle size={20} />}
               title={p.name}
               description={`${ROLE_LABELS[p.role]}${p.health?.bloodType ? ` · ${p.health.bloodType}` : ''}`}
               selected={p.id === activeProfile.id}
@@ -646,6 +666,7 @@ export default function App() {
           </>
         }
       >
+        <VaxieAvatarField value={pfAvatar} onChange={setPfAvatar} name={pfName} />
         <TextField label="Nome completo" value={pfName} onChange={setPfName} placeholder="Nome e sobrenome" />
         <DatePicker label="Data de nascimento" value={pfBirthDate} onChange={setPfBirthDate} />
         <TextField label="País" value={pfCountry} onChange={setPfCountry} placeholder="Brasil" />

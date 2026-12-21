@@ -40,7 +40,7 @@ export async function exportPassportPdf(profile: VaxieProfile, records: VaccineR
     doc.text(`${idx + 1}. ${r.vaccineName} (${r.dose})`, 16, y);
     doc.setTextColor(90, 112, 112);
     doc.text(
-      `Disease: ${r.diseaseProtection} | Batch: ${r.batchNumber || '-'} | Date: ${r.appliedDate}${r.expirationDate ? ` | Next: ${r.expirationDate}` : ''}`,
+      `Disease: ${r.diseaseProtection} | Batch: ${r.batchNumber || '-'} | Date: ${r.appliedDate || 'not informed'}${r.expirationDate ? ` | Next: ${r.expirationDate}` : ''}`,
       20,
       y + 5,
     );
