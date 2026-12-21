@@ -34,6 +34,13 @@ interface VaxieContextValue extends PersistedState {
   hasProfiles: boolean;
   activeProfile: VaxieProfile;
   activeRecords: VaccineRecord[];
+  /** Filtro de exibição das vacinas e alertas: 'all' (todos os perfis) ou o id de um perfil. */
+  profileFilter: string;
+  setProfileFilter: (id: string) => void;
+  /** Registros do filtro atual (todos os perfis ou um só). */
+  viewRecords: VaccineRecord[];
+  /** Primeiro nome do dono, só quando há mais de um perfil e a exibição mistura perfis; senão undefined. */
+  ownerLabel: (profileId: string) => string | undefined;
   login: (email?: string) => void;
   startDemo: () => void;
   logout: () => void;
@@ -106,6 +113,7 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     document.documentElement.lang = htmlLang;
   }, [htmlLang]);
 
+  const [profileFilter, setProfileFilter] = useState('all');
   const hasProfiles = state.profiles.length > 0;
   const activeProfile =
     state.profiles.find((p) => p.id === state.activeProfileId) ??
@@ -115,11 +123,21 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ? state.records.filter((r) => r.profileId === activeProfile.id)
     : [];
 
+  const filter =
+    profileFilter === 'all' || state.profiles.some((p) => p.id === profileFilter) ? profileFilter : 'all';
+  const viewRecords =
+    filter === 'all' || !hasProfiles ? state.records : state.records.filter((r) => r.profileId === filter);
+  const mixed = filter === 'all' && state.profiles.length > 1;
+
   const value: VaxieContextValue = {
     ...state,
     hasProfiles,
     activeProfile,
     activeRecords,
+    profileFilter: filter,
+    setProfileFilter,
+    viewRecords,
+    ownerLabel: (id) => (mixed ? state.profiles.find((p) => p.id === id)?.name.trim().split(/\s+/)[0] : undefined),
     t: (key, vars) => translate(state.locale, key, vars),
     setLocale: (locale) => setState((s) => ({ ...s, locale })),
     login: (email) => setState((s) => ({ ...s, isAuthenticated: true, userEmail: email })),

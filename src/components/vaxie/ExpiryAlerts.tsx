@@ -57,15 +57,21 @@ export function boosterStatus(b: Booster, t: Translate) {
 }
 
 /** Eventos do calendário: a próxima data com a urgência, e as seguintes como previstas. */
-export function boosterEvents(boosters: Booster[], t: Translate): Record<string, CalendarEvent[]> {
+export function boosterEvents(
+  boosters: Booster[],
+  t: Translate,
+  ownerOf?: (profileId: string) => string | undefined,
+): Record<string, CalendarEvent[]> {
   const byDay: Record<string, CalendarEvent[]> = {};
   boosters.forEach((b) => {
     const { urgency, statusText } = computeUrgency(b.nextDue, t);
+    const who = ownerOf?.(b.record.profileId);
+    const name = `${who ? `${who} · ` : ''}${t(b.record.vaccineName)}`;
     b.occurrences.forEach((day, i) => {
       const event: CalendarEvent =
         i === 0
-          ? { tone: TONE_BY_URGENCY[urgency], label: `${t(b.record.vaccineName)}: ${statusText}` }
-          : { tone: 'neutral', label: `${t(b.record.vaccineName)}: ${t('Reforço previsto')}` };
+          ? { tone: TONE_BY_URGENCY[urgency], label: `${name}: ${statusText}` }
+          : { tone: 'neutral', label: `${name}: ${t('Reforço previsto')}` };
       (byDay[day] ??= []).push(event);
     });
   });
@@ -122,9 +128,9 @@ export const ExpiryAlerts: React.FC<ExpiryAlertsProps> = ({
   onFindHealthCenter,
   onSelectVaccineInfo,
 }) => {
-  const { t } = useVaxie();
+  const { t, ownerLabel } = useVaxie();
   const boosters = useMemo(() => computeBoosters(records), [records]);
-  const events = useMemo(() => boosterEvents(boosters, t), [boosters, t]);
+  const events = useMemo(() => boosterEvents(boosters, t, ownerLabel), [boosters, t, ownerLabel]);
 
   return (
     <section className="vx-section">
@@ -139,6 +145,7 @@ export const ExpiryAlerts: React.FC<ExpiryAlertsProps> = ({
               <VaccineReminderCard
                 key={rec.id}
                 vaccineName={rec.vaccineName}
+                ownerName={ownerLabel(rec.profileId)}
                 urgency={urgency}
                 progress={progress}
                 statusText={statusText}
