@@ -307,6 +307,13 @@
   color: var(--vx-box-glass-text);
 }
 
+/* Título menor na cena de entrada, para o cartão cobrir menos a foto */
+.vx-scene-card .vx-page-title.is-compact {
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
 /* Listas: mais espaço entre um bloco de informação e o seguinte */
 .vx-shell .pm-li {
   padding-block: var(--space-4);
@@ -1277,6 +1284,8 @@ body .pm-toast.is-leaving {
 .vx-intro-title {
   margin: 0;
   font: var(--text-title-page);
+  font-size: 20px;
+  line-height: 1.2;
   font-weight: 400;
   letter-spacing: 0.02em;
   text-transform: uppercase;
