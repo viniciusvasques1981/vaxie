@@ -107,7 +107,6 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
       }}
     >
       <div ref={sheetRef} className={`vx-sheet${closing ? ' is-closing' : ''}`}>
-        <div className="vx-sheet-handle" />
         <div className="vx-sheet-head">
           <div>
             <h2 className="vx-title">{title ?? ''}</h2>
