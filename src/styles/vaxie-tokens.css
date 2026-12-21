@@ -418,6 +418,14 @@
   background: var(--vaxie-amber-400);
 }
 
+/* Card da fase: contorno em vidro (mesma transparência da caixa sobre a foto); a lista interna fica opaca */
+.vx-timeline-item > .vx-container {
+  background: var(--vx-box-glass-bg);
+  border-color: var(--vx-glass-border);
+  -webkit-backdrop-filter: var(--vx-box-glass-filter);
+  backdrop-filter: var(--vx-box-glass-filter);
+}
+
 .vx-timeline-item.is-now > .vx-container {
   border-color: var(--vaxie-amber-400);
 }
