@@ -1014,10 +1014,9 @@ body .pm-toast.is-leaving {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-5);
   background: var(--surface);
   border: var(--border-1) solid var(--line);
-  border-left: var(--space-1) solid var(--vx-cta);
   border-radius: var(--radius-xl);
   box-shadow: var(--vx-elev-1);
 }

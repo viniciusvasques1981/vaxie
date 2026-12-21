@@ -125,10 +125,6 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           </span>
         </div>
       </div>
-
-      <p className="vx-caption">
-        Uso pessoal e intransferível · Válido em todo o território nacional
-      </p>
     </article>
   );
 };
