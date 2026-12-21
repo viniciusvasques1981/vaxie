@@ -272,3 +272,19 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     source: 'OMS / Ministério da Saúde (PNI 2026)',
   },
 ];
+
+/** Código do PNI de cada vacina do banco, para ligar o registro à linha do tempo. */
+export const REFERENCE_PNI_CODE: Record<string, string> = {
+  'ref-bcg': 'PNI-01',
+  'ref-hepb': 'PNI-02',
+  'ref-penta': 'PNI-03',
+  'ref-vip': 'PNI-04',
+  'ref-pneumo': 'PNI-05',
+  'ref-meningo': 'PNI-06',
+  'ref-yf': 'PNI-07',
+  'ref-scr': 'PNI-08',
+  'ref-hpv': 'PNI-09',
+  'ref-tdap': 'PNI-10',
+  'ref-flu': 'PNI-11',
+  'ref-covid': 'PNI-12',
+};
