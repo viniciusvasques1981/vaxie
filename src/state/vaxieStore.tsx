@@ -67,8 +67,27 @@ function loadInitialState(): PersistedState {
   };
 }
 
+function withDemoData(s: PersistedState): PersistedState {
+  const { profiles, records } = buildDemoData();
+  return {
+    ...s,
+    isAuthenticated: true,
+    isDemo: true,
+    userEmail: undefined,
+    profiles,
+    records,
+    activeProfileId: profiles[0].id,
+  };
+}
+
 export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(loadInitialState);
+
+  // Link com ?demo=1 abre direto na demonstração (usado no portfólio). Não sobrescreve dados reais já salvos.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('demo') !== '1') return;
+    setState((s) => (s.profiles.length === 0 || s.isDemo ? withDemoData(s) : s));
+  }, []);
 
   useEffect(() => {
     try {
@@ -103,18 +122,7 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     t: (key, vars) => translate(state.locale, key, vars),
     setLocale: (locale) => setState((s) => ({ ...s, locale })),
     login: (email) => setState((s) => ({ ...s, isAuthenticated: true, userEmail: email })),
-    startDemo: () => {
-      const { profiles, records } = buildDemoData();
-      setState((s) => ({
-        ...s,
-        isAuthenticated: true,
-        isDemo: true,
-        userEmail: undefined,
-        profiles,
-        records,
-        activeProfileId: profiles[0].id,
-      }));
-    },
+    startDemo: () => setState(withDemoData),
     logout: () => setState((s) => ({ ...s, isAuthenticated: false, userEmail: undefined })),
     setActiveProfileId: (activeProfileId) => setState((s) => ({ ...s, activeProfileId })),
     addProfile: (p) =>
