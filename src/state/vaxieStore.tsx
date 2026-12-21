@@ -2,116 +2,19 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { TRANSLATIONS, type Locale } from '../i18n/translations';
 import type { VaccineRecord, VaxieProfile } from '../types/vaxie';
 
-const STORAGE_KEY = 'vaxie_app_state_v1';
+// v2: descarta o estado salvo com dados de exemplo das versões anteriores.
+const STORAGE_KEY = 'vaxie_app_state_v2';
 
-const DEFAULT_PROFILES: VaxieProfile[] = [
-  {
-    id: 'p-marjorie',
-    name: 'Marjorie Silva',
-    birthDate: '1995-12-30',
-    country: 'Brasil',
-    documentId: '123.456.789-00',
-    cnsNumber: '704 2087 1635 0001',
-    role: 'titular',
-    lifeStage: 'adult',
-  },
-  {
-    id: 'p-ellen-baby',
-    name: 'Lucas Peartree (Bebê)',
-    birthDate: '2025-11-10',
-    country: 'Brasil',
-    documentId: 'Certidão 09182-11',
-    cnsNumber: '898 0012 4419 0002',
-    role: 'dependent',
-    lifeStage: 'child',
-  },
-  {
-    id: 'p-ramiz',
-    name: 'Ramiz Silva',
-    birthDate: '1984-05-14',
-    country: 'Spain',
-    documentId: 'ES-44910288-X',
-    role: 'patient',
-    lifeStage: 'adult',
-  },
-];
-
-const DEFAULT_RECORDS: VaccineRecord[] = [
-  {
-    id: 'rec-flu',
-    profileId: 'p-marjorie',
-    resourceType: 'Immunization',
-    status: 'completed',
-    vaccineName: 'Influenza',
-    diseaseProtection: 'Influenza A e B',
-    batchNumber: 'BUT-2025-11A',
-    appliedDate: '2025-05-10',
-    expirationDate: '2026-05-10',
-    dose: 'single dose',
-    pniCode: 'PNI-11',
-  },
-  {
-    id: 'rec-covid',
-    profileId: 'p-marjorie',
-    resourceType: 'Immunization',
-    status: 'completed',
-    vaccineName: 'COVID-19',
-    diseaseProtection: 'SARS-CoV-2',
-    batchNumber: 'PFZ-9942C',
-    appliedDate: '2025-12-20',
-    expirationDate: '2026-12-31',
-    dose: 'booster dose',
-    pniCode: 'PNI-12',
-  },
-  {
-    id: 'rec-yf',
-    profileId: 'p-marjorie',
-    resourceType: 'Immunization',
-    status: 'completed',
-    vaccineName: 'Febre amarela (atenuada)',
-    diseaseProtection: 'Febre Amarela',
-    batchNumber: 'BM-7721F',
-    appliedDate: '2022-04-02',
-    expirationDate: '2031-12-01',
-    dose: 'single dose',
-    pniCode: 'PNI-07',
-  },
-  {
-    id: 'rec-cp',
-    profileId: 'p-marjorie',
-    resourceType: 'Immunization',
-    status: 'completed',
-    vaccineName: 'Varicela',
-    diseaseProtection: 'Varicela',
-    batchNumber: 'VAR-1182',
-    appliedDate: '2021-08-15',
-    dose: 'dose 2',
-  },
-  {
-    id: 'rec-hepb',
-    profileId: 'p-marjorie',
-    resourceType: 'Immunization',
-    status: 'completed',
-    vaccineName: 'Hepatite B (recombinante)',
-    diseaseProtection: 'Hepatite B',
-    batchNumber: 'HB-0091',
-    appliedDate: '2020-02-11',
-    dose: 'single dose',
-    pniCode: 'PNI-02',
-  },
-  {
-    id: 'rec-bcg-baby',
-    profileId: 'p-ellen-baby',
-    resourceType: 'Immunization',
-    status: 'completed',
-    vaccineName: 'BCG',
-    diseaseProtection: 'Tuberculose',
-    batchNumber: 'BCG-2511',
-    appliedDate: '2025-11-11',
-    dose: 'single dose',
-    pniCode: 'PNI-01',
-  },
-];
+/** Perfil vazio só para tipagem enquanto não há perfis; o App só exibe telas com perfil após o cadastro. */
+const EMPTY_PROFILE: VaxieProfile = {
+  id: '',
+  name: '',
+  birthDate: '',
+  country: '',
+  documentId: '',
+  role: 'titular',
+  lifeStage: 'adult',
+};
 
 interface PersistedState {
   locale: Locale;
@@ -127,7 +30,7 @@ interface VaxieContextValue extends PersistedState {
   hasProfiles: boolean;
   activeProfile: VaxieProfile;
   activeRecords: VaccineRecord[];
-  loginLocal: (email?: string) => void;
+  login: (email?: string) => void;
   logout: () => void;
   setActiveProfileId: (id: string) => void;
   addProfile: (profile: Omit<VaxieProfile, 'id'>) => void;
@@ -135,7 +38,6 @@ interface VaxieContextValue extends PersistedState {
   removeProfile: (id: string) => boolean;
   addRecord: (record: Omit<VaccineRecord, 'id' | 'resourceType' | 'status'>) => void;
   removeRecord: (id: string) => void;
-  loadDemoData: () => void;
   clearAllLocalData: () => void;
 }
 
@@ -175,7 +77,7 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const activeProfile =
     state.profiles.find((p) => p.id === state.activeProfileId) ??
     state.profiles[0] ??
-    DEFAULT_PROFILES[0];
+    EMPTY_PROFILE;
   const activeRecords = hasProfiles
     ? state.records.filter((r) => r.profileId === activeProfile.id)
     : [];
@@ -186,7 +88,7 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     activeProfile,
     activeRecords,
     t: (key: string) => TRANSLATIONS.pt[key] ?? key,
-    loginLocal: (email) => setState((s) => ({ ...s, isAuthenticated: true, userEmail: email })),
+    login: (email) => setState((s) => ({ ...s, isAuthenticated: true, userEmail: email })),
     logout: () => setState((s) => ({ ...s, isAuthenticated: false, userEmail: undefined })),
     setActiveProfileId: (activeProfileId) => setState((s) => ({ ...s, activeProfileId })),
     addProfile: (p) =>
@@ -230,14 +132,6 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       })),
     removeRecord: (id) =>
       setState((s) => ({ ...s, records: s.records.filter((r) => r.id !== id) })),
-    loadDemoData: () =>
-      setState((s) => ({
-        ...s,
-        isAuthenticated: true,
-        activeProfileId: DEFAULT_PROFILES[0].id,
-        profiles: DEFAULT_PROFILES,
-        records: DEFAULT_RECORDS,
-      })),
     clearAllLocalData: () => {
       localStorage.removeItem(STORAGE_KEY);
       setState({

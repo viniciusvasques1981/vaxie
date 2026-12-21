@@ -51,7 +51,7 @@
   --control-on: var(--vaxie-teal-600);
   --control-border: #6a8a89;
   --tab-indicator: var(--vaxie-teal-600);
-  --focus: var(--vaxie-teal-500);
+  --focus: var(--vaxie-teal-700); /* 5,6:1 sobre o fundo claro, 3,5:1 sobre o âmbar */
 
   --danger: var(--vaxie-coral-600);
   --on-danger: #ffffff;
@@ -107,6 +107,8 @@
   --status-watch-fg: #fbb04c;
   --status-alert-bg: #3a1d1d;
   --status-alert-fg: #f08a8a;
+  --status-neutral-bg: #1d3333;
+  --status-neutral-fg: #9db8b7;
 }
 
 :root {
@@ -289,7 +291,7 @@
 
 .vx-container.is-brand .vx-caption,
 .vx-container.is-brand .vx-text {
-  color: rgba(255, 255, 255, 0.86);
+  color: #ffffff;
 }
 
 /* Botões e campos: altura de toque única; largura total só quando pedida */
@@ -307,6 +309,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.vx-choice .vx-wrap {
+  /* Linhas de chips de 28px com alvo de 44px: 16px entre linhas evita sobreposição. */
+  row-gap: var(--space-4);
 }
 
 .vx-choice-item {
@@ -388,7 +395,7 @@
 }
 
 .vx-scrim.is-closing {
-  animation: vx-scrim-out 240ms ease-in both;
+  animation: vx-scrim-out 240ms cubic-bezier(0.2, 0, 0, 1) both;
   pointer-events: none;
 }
 
@@ -403,11 +410,11 @@
   color: var(--ink);
   font-family: var(--font-sans);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  animation: vx-sheet-in 340ms cubic-bezier(0.34, 1.28, 0.64, 1) both;
+  animation: vx-sheet-in 340ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 .vx-sheet.is-closing {
-  animation: vx-sheet-out 240ms cubic-bezier(0.36, 0, 0.66, -0.22) both;
+  animation: vx-sheet-out 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 .vx-sheet-handle {
@@ -517,16 +524,6 @@
   font: var(--text-caption);
 }
 
-.vx-qr {
-  flex: none;
-  width: 96px;
-  height: 96px;
-  padding: var(--space-2);
-  box-sizing: border-box;
-  background: #ffffff;
-  border-radius: var(--radius-md);
-}
-
 .vx-badge-on-brand {
   flex: none;
   padding: var(--space-1) var(--space-2);
@@ -547,6 +544,15 @@
   background: #ffffff;
   color: var(--ink);
   border-radius: var(--radius-md);
+}
+
+.vx-container.is-brand .vx-inner .vx-heading,
+.vx-container.is-brand .vx-inner .vx-label {
+  color: var(--ink);
+}
+
+.vx-container.is-brand .vx-inner .vx-caption {
+  color: var(--muted);
 }
 
 .vx-inner .vx-barcode {
@@ -688,8 +694,12 @@
 
 [data-theme="dark"] {
   --vx-glass-bg: rgba(20, 38, 38, 0.66);
+  /* Fundos redefinidos aqui: var() resolve no :root, onde os tokens de status são os do tema claro. */
+  --vx-stage-child-bg: var(--status-watch-bg);
   --vx-stage-child-fg: var(--status-watch-fg);
+  --vx-stage-adolescent-bg: var(--status-neutral-bg);
   --vx-stage-adolescent-fg: var(--ink);
+  --vx-stage-pregnant-bg: var(--status-alert-bg);
   --vx-stage-adult-bg: var(--status-ok-bg);
   --vx-stage-adult-fg: var(--status-ok-fg);
   --vx-stage-pregnant-fg: var(--status-alert-fg);
@@ -858,9 +868,11 @@
   font-weight: 600;
 }
 
-.vx-shell .pm-btn-primary:hover {
-  opacity: 1;
-  background: var(--vx-cta-hover);
+@media (hover: hover) {
+  .vx-shell .pm-btn-primary:hover {
+    opacity: 1;
+    background: var(--vx-cta-hover);
+  }
 }
 
 .vx-app .pm-fab {
@@ -941,11 +953,11 @@ body .pm-toast {
   width: 100%;
   max-width: 100%;
   transform-origin: top center;
-  animation: vx-toast-down 280ms cubic-bezier(0.34, 1.28, 0.64, 1) both;
+  animation: vx-toast-down 280ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 body .pm-toast.is-leaving {
-  animation: vx-toast-up 200ms ease-in both;
+  animation: vx-toast-up 200ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 

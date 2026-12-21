@@ -8,8 +8,8 @@
 
 ## Principais Funcionalidades
 
-- **Onboarding & Autenticação:** Login com Google via Firebase Auth (plano Spark gratuito) e **Modo Local Offline** imediato sem necessidade de conta.
-- **Passaporte Vacinal Digital:** Cartão com **QR Code** de verificação, histórico completo, lista automática de vacinas do **SUS (PNI)** por ciclo de vida (`child`, `adolescent`, `adult`, `pregnant`, `elderly`) e exportação em **PDF bilíngue (PT/EN)** com QR Code.
+- **Onboarding & Autenticação:** Login com Google via Firebase Auth (plano Spark gratuito), obrigatório; o app começa sem nenhum perfil ou vacina e o primeiro acesso cria a carteira do zero.
+- **Passaporte Vacinal Digital:** Cartão com código de barras do CNS, histórico completo, lista automática de vacinas do **SUS (PNI)** por ciclo de vida (`child`, `adolescent`, `adult`, `pregnant`, `elderly`) e exportação em **PDF bilíngue (PT/EN)** com QR Code.
 - **Lembretes Inteligentes:** Calendário mensal retrátil, barras de urgência por validade/reforço (`expired`, `warning`, `ok`, `single`) e exportação de eventos **`.ics`** para Google/Apple Calendar.
 - **Cadastro com OCR Gratuito:** Registro manual ou por foto da carteirinha física com leitura automática no navegador via **Tesseract.js** (nome da vacina, lote e data).
 - **Guia de Viagem Internacional:** Busca de países em tempo real via **REST Countries API** cruzada com regras da **OMS (CIVP/quarentena)** e **CDC**, comparando vacinas obrigatórias e recomendadas com o histórico do usuário.
@@ -24,7 +24,7 @@
 - **PWA:** `vite-plugin-pwa` (Workbox, `manifest.webmanifest`, precache offline de fontes/assets e cache *StaleWhileRevalidate*)
 - **Design System:** Vaxie Design System sobre o PMForge DS (Tipografia **Outfit**, **Phosphor Icons**, PMForge DS, estilo flat e 5 abas: Vacinas, Alertas, Guia, Postos e Viagem — ver [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md))
 - **OCR Client-Side:** `tesseract.js`
-- **Exportação:** `jspdf` + `qrcode` + gerador `.ics`
+- **Exportação:** `jspdf` + gerador `.ics`
 - **Auth (Opcional):** `firebase` (Google Sign-In)
 
 ---
@@ -62,9 +62,9 @@ npm run dev
 npm run build
 ```
 
-### Variáveis de Ambiente Opcionais (`.env`)
+### Variáveis de Ambiente (`.env`)
 
-Sem nenhuma variável configurada, o app opera integralmente no **Modo Local Offline** com busca gratuita via **OpenStreetMap**:
+O login com Google exige as variáveis do Firebase abaixo; sem elas a tela de entrada informa que a autenticação não está configurada. A busca de postos funciona sem chave, via **OpenStreetMap**:
 
-- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`: habilitam o Login com Google real via Firebase.
+- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`: **obrigatórias** para entrar com Google via Firebase.
 - `VITE_GOOGLE_MAPS_API_KEY`: habilita a Google Places API (New) no localizador de postos de saúde (com fallback automático para OpenStreetMap Overpass).

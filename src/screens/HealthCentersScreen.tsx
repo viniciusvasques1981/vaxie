@@ -73,7 +73,7 @@ export const HealthCentersScreen: React.FC<{
           )}
           <span className="vx-text is-grow">
             {loading
-              ? 'Buscando postos de saúde (UBS) próximos da sua localização...'
+              ? 'Buscando postos de saúde (UBS) próximos da sua localização…'
               : usingGps
                 ? 'Mostrando postos de saúde (UBS) próximos da sua localização atual.'
                 : cityQuery.trim()
