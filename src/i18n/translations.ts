@@ -5,6 +5,7 @@ export const TRANSLATIONS: Record<Locale, Record<string, string>> = {
     appTagline: 'SUA CARTEIRA DE VACINAÇÃO DIGITAL NO BRASIL E NO MUNDO.',
     accessPassport: 'Acesse sua Carteira VAXIE',
     loginGoogle: 'Entrar com Google',
+    continueOffline: 'Continuar sem conta (Modo Local)',
     register: 'Criar conta',
     adventureTitle: 'PREPARANDO SUA PRÓXIMA VIAGEM?',
     adventureSub: 'Descubra as vacinas necessárias para o seu próximo destino, país por país.',

@@ -69,6 +69,18 @@ export const OnboardingScreen: React.FC<{
             >
               {t("loginGoogle")}
             </Button>
+            <Button
+              variant="secondary"
+              className="is-block"
+              onClick={() => {
+                login();
+                onSuccess?.(
+                  "Modo local: os dados ficam salvos só neste aparelho.",
+                );
+              }}
+            >
+              {t("continueOffline")}
+            </Button>
           </VaxieScene>
         </main>
       </div>
