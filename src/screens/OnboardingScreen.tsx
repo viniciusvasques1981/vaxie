@@ -12,7 +12,7 @@ export const OnboardingScreen: React.FC<{
   onSuccess?: (msg: string) => void;
   onError?: (msg: string) => void;
 }> = ({ onSuccess, onError }) => {
-  const { t, login } = useVaxie();
+  const { t, login, startDemo } = useVaxie();
   const [loading, setLoading] = useState(false);
 
   const handleGoogleLogin = async () => {
@@ -78,6 +78,10 @@ export const OnboardingScreen: React.FC<{
             >
               {t("continueOffline")}
             </Button>
+            <Button variant="ghost" className="is-block" onClick={startDemo}>
+              {t('Ver demonstração com dados fictícios')}
+            </Button>
+            <p className="vx-caption">{t('Projeto de design para portfólio. Não substitui orientação médica.')}</p>
           </VaxieScene>
         </main>
       </div>

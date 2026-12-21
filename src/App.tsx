@@ -98,6 +98,7 @@ export default function App() {
     removeProfile,
     addRecord,
     clearAllLocalData,
+    isDemo,
     logout,
   } = useVaxie();
 
@@ -380,6 +381,14 @@ export default function App() {
       <ToastRegion toasts={toasts} />
 
       <div className="vx-app">
+        {isDemo ? (
+          <div className="vx-demo-banner" role="status">
+            <span className="vx-text is-grow">{t('Demonstração: dados fictícios.')}</span>
+            <Button variant="ghost" onClick={clearAllLocalData}>
+              {t('Sair da demonstração')}
+            </Button>
+          </div>
+        ) : null}
         <AppHeader
           title={headerTitle}
           onBack={showBack ? () => (alertsOpen ? setAlertsOpen(false) : travelBack?.()) : undefined}
@@ -659,6 +668,7 @@ export default function App() {
             }}
           />
         </List>
+        <p className="vx-caption">{t('Projeto de design para portfólio. Não substitui orientação médica.')}</p>
       </VaxieBottomSheet>
 
       {/* Cadastro e edição de perfil */}

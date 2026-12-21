@@ -560,4 +560,8 @@ export const ES: Record<string, string> = {
   "Não repete": "No se repite",
   "Automático usa a regra oficial da vacina, quando existe (dT/dTpa 10 anos, gripe anual).": "Automático usa la regla oficial de la vacuna, cuando existe (dT/dTpa cada 10 años, gripe anual).",
   "Febre amarela é dose única em adultos pelo PNI, e o certificado internacional vale por toda a vida desde 2016 (OMS). Reforço só por indicação médica; defina em \"Repetir a cada\" se for o seu caso.": "La fiebre amarilla es dosis única en adultos según el PNI, y el certificado internacional vale de por vida desde 2016 (OMS). Refuerzo solo por indicación médica; define \"Repetir cada\" si es tu caso.",
+  "Ver demonstração com dados fictícios": "Ver demostración con datos ficticios",
+  "Projeto de design para portfólio. Não substitui orientação médica.": "Proyecto de diseño para portafolio. No sustituye la orientación médica.",
+  "Demonstração: dados fictícios.": "Demostración: datos ficticios.",
+  "Sair da demonstração": "Salir de la demostración",
 };
