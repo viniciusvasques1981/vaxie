@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bell,
   ClipboardText,
@@ -51,6 +51,7 @@ import { ReminderScreen } from './screens/ReminderScreen';
 import { TravelScreen } from './screens/TravelScreen';
 import { VaccineGuideScreen } from './screens/VaccineGuideScreen';
 import { exportLgpdJson } from './services/exportService';
+import { suggestBoosterDate, suggestDose } from './services/doseService';
 import { HealthCenterFinder } from './components/vaxie/HealthCenterFinder';
 import { parseHealthExportFile } from './services/healthImportService';
 import { readVaccineCardOcr } from './services/ocrService';
@@ -144,6 +145,9 @@ export default function App() {
   const [expirationDate, setExpirationDate] = useState('');
   const [repeatId, setRepeatId] = useState<string>('auto');
   const [dose, setDose] = useState<DoseOption>('dose 1');
+  // Dose e data de reforço são preenchidas a partir da vacina até a pessoa mexer no campo.
+  const [doseAuto, setDoseAuto] = useState(true);
+  const [expirationAuto, setExpirationAuto] = useState(true);
   const [ocrBusy, setOcrBusy] = useState(false);
 
   // Health Center Finder
@@ -254,6 +258,24 @@ export default function App() {
     }
   };
 
+  const repeatMonthsChoice = REPEAT_OPTIONS.find((o) => o.id === repeatId)?.months;
+
+  // 1ª dose, dose única ou reforço, conforme a regra da vacina e as doses que o perfil já tem dela.
+  useEffect(() => {
+    if (!doseAuto || !vaccineName.trim() || !activeProfile) return;
+    const profileRecords = records.filter((r) => r.profileId === activeProfile.id);
+    const suggested = suggestDose(vaccineName.trim(), profileRecords);
+    if (suggested) setDose(suggested);
+  }, [doseAuto, vaccineName, records, activeProfile]);
+
+  // Reforço: data da dose + intervalo da vacina. Sem data da dose, não há reforço.
+  useEffect(() => {
+    if (!expirationAuto) return;
+    setExpirationDate(
+      suggestBoosterDate(vaccineName.trim(), unknownDate ? undefined : appliedDate, repeatMonthsChoice) ?? '',
+    );
+  }, [expirationAuto, vaccineName, appliedDate, unknownDate, repeatMonthsChoice]);
+
   if (!isAuthenticated) {
     return (
       <>
@@ -318,8 +340,8 @@ export default function App() {
       pniCode: REFERENCE_PNI_CODE[VACCINE_REFERENCES.find((r) => r.name === vaccineName.trim())?.id ?? ''],
       batchNumber: batchNumber.trim(),
       appliedDate: unknownDate ? undefined : appliedDate,
-      expirationDate: expirationDate.trim() || undefined,
-      repeatMonths: REPEAT_OPTIONS.find((o) => o.id === repeatId)?.months,
+      expirationDate: unknownDate ? undefined : expirationDate.trim() || undefined,
+      repeatMonths: repeatMonthsChoice,
       dose,
     });
     setRegisterOpen(false);
@@ -328,6 +350,9 @@ export default function App() {
     setBatchNumber('');
     setExpirationDate('');
     setRepeatId('auto');
+    setDose('dose 1');
+    setDoseAuto(true);
+    setExpirationAuto(true);
     setUnknownDate(false);
     setPickerKey((k) => k + 1);
     setAppliedDate(new Date().toISOString().slice(0, 10));
@@ -493,7 +518,23 @@ export default function App() {
         ) : (
           <DatePicker label={t('appliedAt')} value={appliedDate} onChange={setAppliedDate} />
         )}
-        <DatePicker label={t('expirationTime')} value={expirationDate} onChange={setExpirationDate} />
+        {unknownDate ? (
+          <p className="vx-caption">{t("Sem a data da aplicação, o reforço não é calculado.")}</p>
+        ) : (
+          <>
+            <DatePicker
+              label={t('expirationTime')}
+              value={expirationDate}
+              onChange={(v) => {
+                setExpirationAuto(false);
+                setExpirationDate(v);
+              }}
+            />
+            {expirationAuto && expirationDate ? (
+              <p className="vx-caption">{t("Reforço calculado pela data da dose e pela regra da vacina. Você pode editar.")}</p>
+            ) : null}
+          </>
+        )}
         <VaxieChoice<string>
           label={t('Repetir a cada')}
           options={REPEAT_OPTIONS.map((o) => ({ id: o.id, label: t(o.label) }))}
@@ -501,7 +542,14 @@ export default function App() {
           onChange={setRepeatId}
         />
         <p className="vx-caption">{t('Automático usa a regra oficial da vacina, quando existe (dT/dTpa 10 anos, gripe anual).')}</p>
-        <VaxieDoseSelector value={dose} onChange={setDose} label={t('doseNumber')} />
+        <VaxieDoseSelector
+          value={dose}
+          onChange={(d) => {
+            setDoseAuto(false);
+            setDose(d);
+          }}
+          label={t('doseNumber')}
+        />
       </VaxieBottomSheet>
 
       {/* Buscar posto de saúde */}
