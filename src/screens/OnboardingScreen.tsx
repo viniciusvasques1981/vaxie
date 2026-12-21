@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { GoogleLogo } from "@phosphor-icons/react";
 import { Button } from "../ds";
 import { VaxieScene } from "../components/vaxie";
+import { GOOGLE_LOGIN_ENABLED } from "../config/features";
 import {
   isFirebaseConfigured,
   signInWithGoogle,
@@ -56,18 +57,20 @@ export const OnboardingScreen: React.FC<{
           >
             <h1 className="vx-page-title">{t("appTagline")}</h1>
             <p className="vx-text">{t("accessPassport")}</p>
+            {GOOGLE_LOGIN_ENABLED ? (
+              <Button
+                variant="primary"
+                className="is-block"
+                icon={<GoogleLogo size={20} weight="bold" />}
+                iconPosition="start"
+                loading={loading}
+                onClick={handleGoogleLogin}
+              >
+                {t("loginGoogle")}
+              </Button>
+            ) : null}
             <Button
-              variant="primary"
-              className="is-block"
-              icon={<GoogleLogo size={20} weight="bold" />}
-              iconPosition="start"
-              loading={loading}
-              onClick={handleGoogleLogin}
-            >
-              {t("loginGoogle")}
-            </Button>
-            <Button
-              variant="secondary"
+              variant={GOOGLE_LOGIN_ENABLED ? "secondary" : "primary"}
               className="is-block"
               onClick={() => {
                 login();
