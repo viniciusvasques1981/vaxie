@@ -447,13 +447,9 @@
   animation: vx-sheet-out 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-.vx-sheet-handle {
-  flex: none;
-  width: var(--space-10);
-  height: var(--space-1);
-  margin: 0 auto var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--line);
+/* Seletor de data do DS: sem barrinha de arraste */
+.vx-app .pm-datepicker-grab {
+  display: none;
 }
 
 .vx-sheet-head {
