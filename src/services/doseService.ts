@@ -1,3 +1,4 @@
+import { FIRST_AVAILABLE_BR, type Availability } from '../data/availability';
 import { DOSE_RULES } from '../data/doseRules';
 import { resolveVaccineReference } from '../data/susSchedule';
 import type { DoseOption } from '../components/vaxie';
@@ -30,4 +31,22 @@ export function suggestBoosterDate(
   if (!appliedDate) return undefined;
   const months = repeatMonthsFor({ vaccineName, repeatMonths } as VaccineRecord);
   return months ? addMonths(appliedDate, months) : undefined;
+}
+
+/** Vacinas já existentes no nascimento primeiro; nenhuma sai da lista (a pessoa pode ter tomado no exterior). */
+export function orderByAvailability<T extends { id: string }>(catalog: T[], birthDate: string | undefined, brazil: boolean): T[] {
+  if (!brazil || !birthDate) return catalog;
+  const late = (r: T) => {
+    const info = FIRST_AVAILABLE_BR[r.id];
+    return info && info.from > birthDate ? 1 : 0;
+  };
+  return [...catalog].sort((a, b) => late(a) - late(b));
+}
+
+/** Aviso quando a data informada é anterior à primeira data em que a vacina pôde ser aplicada no Brasil. */
+export function availabilityWarning(vaccineName: string, appliedDate: string | undefined): Availability | undefined {
+  if (!appliedDate) return undefined;
+  const ref = resolveVaccineReference(vaccineName);
+  const info = ref ? FIRST_AVAILABLE_BR[ref.id] : undefined;
+  return info && appliedDate < info.from ? info : undefined;
 }

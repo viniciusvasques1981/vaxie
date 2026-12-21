@@ -33,6 +33,8 @@ export interface VaccineRecord {
   diseaseProtection: string;
   batchNumber: string;
   appliedDate?: string;     // YYYY-MM-DD; ausente quando a data da aplicação não é conhecida
+  /** Data calculada pelo calendário (nascimento + idade da dose), não informada pela pessoa. */
+  dateEstimated?: boolean;
   expirationDate?: string;  // YYYY-MM-DD
   /** Repetição do reforço em meses; 0 = não repete; ausente = regra da vacina. */
   repeatMonths?: number;

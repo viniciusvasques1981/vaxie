@@ -17,9 +17,11 @@ import {
   Avatar,
   BottomNav,
   Button,
+  Callout,
   Chip,
   DatePicker,
   Fab,
+  formatDateBr,
   IconButton,
   List,
   ListItem,
@@ -51,7 +53,7 @@ import { ReminderScreen } from './screens/ReminderScreen';
 import { TravelScreen } from './screens/TravelScreen';
 import { VaccineGuideScreen } from './screens/VaccineGuideScreen';
 import { exportLgpdJson } from './services/exportService';
-import { suggestBoosterDate, suggestDose } from './services/doseService';
+import { availabilityWarning, orderByAvailability, suggestBoosterDate, suggestDose } from './services/doseService';
 import { HealthCenterFinder } from './components/vaxie/HealthCenterFinder';
 import { parseHealthExportFile } from './services/healthImportService';
 import { readVaccineCardOcr } from './services/ocrService';
@@ -258,6 +260,8 @@ export default function App() {
     }
   };
 
+  const dateWarning = availabilityWarning(vaccineName.trim(), unknownDate ? undefined : appliedDate);
+  const isBrazilProfile = /^(brasil|brazil)$/i.test(activeProfile?.country?.trim() ?? '');
   const repeatMonthsChoice = REPEAT_OPTIONS.find((o) => o.id === repeatId)?.months;
 
   // 1ª dose, dose única ou reforço, conforme a regra da vacina e as doses que o perfil já tem dela.
@@ -503,7 +507,7 @@ export default function App() {
         <p className="vx-caption">{t("Opcional: preenche nome, lote e data a partir da foto.")}</p>
         <VaxieVaccinePicker
           key={pickerKey}
-          catalog={VACCINE_REFERENCES}
+          catalog={orderByAvailability(VACCINE_REFERENCES, activeProfile?.birthDate, isBrazilProfile)}
           name={vaccineName}
           disease={disease}
           onChange={(v) => {
@@ -516,7 +520,16 @@ export default function App() {
         {unknownDate ? (
           <p id="vx-unknown-date-hint" className="vx-caption">{t('appliedUnknownHint')}</p>
         ) : (
-          <DatePicker label={t('appliedAt')} value={appliedDate} onChange={setAppliedDate} />
+          <>
+            <DatePicker label={t('appliedAt')} value={appliedDate} onChange={setAppliedDate} />
+            {isBrazilProfile && dateWarning ? (
+              <Callout tone="alert" role="status">
+                {t("No Brasil, essa vacina só passou a ser aplicada em {date}. Confira a data da aplicação.", {
+                  date: formatDateBr(dateWarning.from),
+                })}
+              </Callout>
+            ) : null}
+          </>
         )}
         {unknownDate ? (
           <p className="vx-caption">{t("Sem a data da aplicação, o reforço não é calculado.")}</p>
