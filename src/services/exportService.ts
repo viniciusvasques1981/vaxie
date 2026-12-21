@@ -53,7 +53,11 @@ export async function exportPassportPdf(profile: VaxieProfile, records: VaccineR
 /**
  * Gera arquivo .ics para Google Calendar / Apple Calendar com os próximos reforços.
  */
-export function exportRemindersIcs(profile: VaxieProfile, records: VaccineRecord[]) {
+export function exportRemindersIcs(
+  profile: VaxieProfile,
+  records: VaccineRecord[],
+  t: (key: string, vars?: Record<string, string | number>) => string = (k) => k,
+) {
   const upcoming = records.filter((r) => r.expirationDate);
   const lines = [
     'BEGIN:VCALENDAR',
@@ -68,8 +72,8 @@ export function exportRemindersIcs(profile: VaxieProfile, records: VaccineRecord
       'BEGIN:VEVENT',
       `UID:${r.id}@vaxie.app`,
       `DTSTART;VALUE=DATE:${dt}`,
-      `SUMMARY:Vaxie Reforço: ${r.vaccineName} (${profile.name})`,
-      `DESCRIPTION:Proteção: ${r.diseaseProtection}. Lote anterior: ${r.batchNumber || '-'}.`,
+      `SUMMARY:${t('Vaxie Reforço: {vaccine} ({name})', { vaccine: t(r.vaccineName), name: profile.name })}`,
+      `DESCRIPTION:${t('Proteção: {disease}. Lote anterior: {batch}.', { disease: t(r.diseaseProtection), batch: r.batchNumber || '-' })}`,
       'END:VEVENT',
     );
   });

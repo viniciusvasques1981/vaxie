@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { TRANSLATIONS, type Locale } from '../i18n/translations';
+import { LOCALES, detectLocale, isLocale, translate, type Locale } from '../i18n/translations';
 import type { VaccineRecord, VaxieProfile } from '../types/vaxie';
 
 // v2: descarta o estado salvo com dados de exemplo das versões anteriores.
@@ -26,7 +26,8 @@ interface PersistedState {
 }
 
 interface VaxieContextValue extends PersistedState {
-  t: (key: string) => string;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+  setLocale: (locale: Locale) => void;
   hasProfiles: boolean;
   activeProfile: VaxieProfile;
   activeRecords: VaccineRecord[];
@@ -48,13 +49,13 @@ function loadInitialState(): PersistedState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedState;
-      if (Array.isArray(parsed.profiles)) return { ...parsed, locale: 'pt' };
+      if (Array.isArray(parsed.profiles)) return { ...parsed, locale: isLocale(parsed.locale) ? parsed.locale : detectLocale() };
     }
   } catch {
     // fallback default
   }
   return {
-    locale: 'pt',
+    locale: detectLocale(),
     isAuthenticated: false,
     activeProfileId: '',
     profiles: [],
@@ -73,6 +74,14 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [state]);
 
+  const htmlLang = LOCALES.find((l) => l.id === state.locale)?.htmlLang ?? 'pt-BR';
+  // O Design System escreve datas e rótulos do calendário; precisa saber o idioma antes de os filhos renderizarem.
+  (window as unknown as { ConviverOS?: { setLocale?: (tag: string) => void } }).ConviverOS?.setLocale?.(htmlLang);
+
+  useEffect(() => {
+    document.documentElement.lang = htmlLang;
+  }, [htmlLang]);
+
   const hasProfiles = state.profiles.length > 0;
   const activeProfile =
     state.profiles.find((p) => p.id === state.activeProfileId) ??
@@ -87,7 +96,8 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     hasProfiles,
     activeProfile,
     activeRecords,
-    t: (key: string) => TRANSLATIONS.pt[key] ?? key,
+    t: (key, vars) => translate(state.locale, key, vars),
+    setLocale: (locale) => setState((s) => ({ ...s, locale })),
     login: (email) => setState((s) => ({ ...s, isAuthenticated: true, userEmail: email })),
     logout: () => setState((s) => ({ ...s, isAuthenticated: false, userEmail: undefined })),
     setActiveProfileId: (activeProfileId) => setState((s) => ({ ...s, activeProfileId })),

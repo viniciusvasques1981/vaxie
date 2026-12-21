@@ -8,6 +8,8 @@ import {
 } from '@phosphor-icons/react';
 import { Avatar } from '../../ds';
 import { initialsOf } from './VaxieAvatarField';
+import { useVaxie } from '../../state/vaxieStore';
+import { formatDate } from '../../i18n/format';
 
 export interface PassportCardProps {
   name: string;
@@ -20,14 +22,9 @@ export interface PassportCardProps {
   avatarUrl?: string;
 }
 
-function formatBrDate(iso: string): string {
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return iso;
-  return `${m[3]}/${m[2]}/${m[1]}`;
-}
-
-function formatCountryBr(country: string): string {
-  if (country.toLowerCase() === 'brazil') return 'Brasil';
+function formatCountry(country: string, t: (key: string) => string): string {
+  const key = country.trim().toLowerCase();
+  if (key === 'brazil' || key === 'brasil') return t('Brasil');
   return country;
 }
 
@@ -59,9 +56,11 @@ export const PassportCard: React.FC<PassportCardProps> = ({
   bloodType,
   avatarUrl,
 }) => {
-  const brDate = useMemo(() => formatBrDate(birthDate), [birthDate]);
-  const brCountry = useMemo(() => formatCountryBr(country), [country]);
-  const cnsDisplay = cnsNumber?.trim() || 'Não informado';
+  const { t } = useVaxie();
+  const { locale } = useVaxie();
+  const brDate = useMemo(() => formatDate(birthDate, locale), [birthDate, locale]);
+  const brCountry = useMemo(() => formatCountry(country, t), [country, t]);
+  const cnsDisplay = cnsNumber?.trim() || t('Não informado');
   const barcodeBars = useMemo(() => buildBarcodeBars(cnsDisplay), [cnsDisplay]);
   const initials = initialsOf(name);
 
@@ -74,7 +73,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           <h2 className="vx-heading">
             {name}, {age}
           </h2>
-          <p className="vx-caption">Carteira Digital · Sistema Único de Saúde</p>
+          <p className="vx-caption">{t("Carteira Digital · Sistema Único de Saúde")}</p>
         </div>
       </div>
 
@@ -83,9 +82,9 @@ export const PassportCard: React.FC<PassportCardProps> = ({
         <div className="vx-row">
           <span className="vx-label has-icon is-grow">
             <ShieldPlus size={16} weight="fill" />
-            <span>CNS · Cartão SUS</span>
+            <span>{t("CNS · Cartão SUS")}</span>
           </span>
-          <span className="vx-caption">Disque 136</span>
+          <span className="vx-caption">{t("Disque 136")}</span>
         </div>
         <span className="vx-heading is-tracked">
           {cnsDisplay}
@@ -95,7 +94,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
             className="vx-barcode"
             viewBox="0 0 110 26"
             preserveAspectRatio="none"
-            aria-label={`Código de barras CNS ${cnsDisplay}`}
+            aria-label={t('Código de barras CNS {code}', { code: cnsDisplay })}
           >
             {barcodeBars.map((b, idx) => (
               <rect key={idx} x={b.x} y={1} width={b.w} height={24} fill="currentColor" />
@@ -103,7 +102,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           </svg>
         ) : (
           <p className="vx-caption">
-            Adicione o número do CNS no perfil para gerar o código de barras do SUS.
+            {t("Adicione o número do CNS no perfil para gerar o código de barras do SUS.")}
           </p>
         )}
       </div>
@@ -118,10 +117,10 @@ export const PassportCard: React.FC<PassportCardProps> = ({
             <GlobeHemisphereWest size={17} /> {brCountry}
           </span>
           <span className="vx-fact">
-            <IdentificationCard size={17} /> CPF: {documentId?.trim() || 'Não informado'}
+            <IdentificationCard size={17} /> {t("CPF:")} {documentId?.trim() || t('Não informado')}
           </span>
           <span className="vx-fact">
-            <Drop size={17} /> Tipo sanguíneo: {bloodType?.trim() || 'Não informado'}
+            <Drop size={17} /> {t("Tipo sanguíneo:")} {bloodType?.trim() || t('Não informado')}
           </span>
         </div>
       </div>

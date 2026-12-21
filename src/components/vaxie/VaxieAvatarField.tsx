@@ -1,5 +1,6 @@
 import React from 'react';
 import { AvatarUpload } from '../../ds';
+import { useVaxie } from '../../state/vaxieStore';
 
 /** Iniciais exibidas quando o perfil ainda não tem foto. */
 export function initialsOf(name: string): string {
@@ -23,16 +24,19 @@ export interface VaxieAvatarFieldProps {
  * Único campo de foto de perfil do Vaxie. A imagem é recortada ao centro e
  * reduzida pelo design system; fica salva só neste aparelho.
  */
-export const VaxieAvatarField: React.FC<VaxieAvatarFieldProps> = ({ value, onChange, name }) => (
+export const VaxieAvatarField: React.FC<VaxieAvatarFieldProps> = ({ value, onChange, name }) => {
+  const { t } = useVaxie();
+  return (
   <div className="vx-avatar-field">
     <AvatarUpload
       value={value ?? null}
       onChange={(dataUrl) => onChange(dataUrl || undefined)}
       initials={initialsOf(name) || '+'}
-      name={name.trim() || 'Perfil'}
-      title="Foto do perfil"
-      subtitle="Opcional. Fica salva só neste aparelho."
+      name={name.trim() || t('Perfil')}
+      title={t("Foto do perfil")}
+      subtitle={t("Opcional. Fica salva só neste aparelho.")}
       outputSize={256}
     />
   </div>
-);
+  );
+};

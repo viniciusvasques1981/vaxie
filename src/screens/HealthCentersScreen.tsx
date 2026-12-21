@@ -4,10 +4,12 @@ import { Loading } from '../ds';
 import { HealthCenterCard, VaxieSearchInput } from '../components/vaxie';
 import { searchHealthCenters } from '../services/healthCenterService';
 import type { HealthCenterResult } from '../types/vaxie';
+import { useVaxie } from '../state/vaxieStore';
 
 export const HealthCentersScreen: React.FC<{
   onSelectCenterForMap: (center: HealthCenterResult) => void;
 }> = ({ onSelectCenterForMap }) => {
+  const { t } = useVaxie();
   const [cityQuery, setCityQuery] = useState('');
   const [centers, setCenters] = useState<HealthCenterResult[]>([]);
   const [loading, setLoading] = useState(true);
@@ -73,12 +75,12 @@ export const HealthCentersScreen: React.FC<{
           )}
           <span className="vx-text is-grow">
             {loading
-              ? 'Buscando postos de saúde (UBS) próximos da sua localização…'
+              ? t('Buscando postos de saúde (UBS) próximos da sua localização…')
               : usingGps
-                ? 'Mostrando postos de saúde (UBS) próximos da sua localização atual.'
+                ? t('Mostrando postos de saúde (UBS) próximos da sua localização atual.')
                 : cityQuery.trim()
-                  ? `Mostrando UBS próximas de ${cityQuery.trim()}.`
-                  : 'Mostrando UBS próximas da sua região.'}
+                  ? t('Mostrando UBS próximas de {city}.', { city: cityQuery.trim() })
+                  : t('Mostrando UBS próximas da sua região.')}
           </span>
         </div>
       </div>
@@ -86,12 +88,12 @@ export const HealthCentersScreen: React.FC<{
       <VaxieSearchInput
         value={cityQuery}
         onChange={setCityQuery}
-        placeholder="Buscar UBS por cidade ou bairro"
+        placeholder={t("Buscar UBS por cidade ou bairro")}
         onSubmit={() => runSearch(cityQuery)}
       />
 
       {loading ? (
-        <Loading label="Buscando postos de saúde próximos da sua localização" />
+        <Loading label={t("Buscando postos de saúde próximos da sua localização")} />
       ) : (
         <div className="vx-stack">
           {centers.map((c) => (
@@ -99,7 +101,7 @@ export const HealthCentersScreen: React.FC<{
               key={c.id}
               name={c.name}
               address={c.address}
-              distanceLabel={`${c.distanceKm} km de distância`}
+              distanceLabel={t('{km} km de distância', { km: c.distanceKm })}
               source={c.source}
               onMapClick={() => onSelectCenterForMap(c)}
               onPhoneClick={c.phone ? () => window.open(`tel:${c.phone}`) : undefined}

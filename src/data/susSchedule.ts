@@ -130,6 +130,19 @@ export const SUS_PNI_SCHEDULE: SusVaccineItem[] = [
   },
 ];
 
+/** Fontes oficiais do Governo Federal usadas no banco de vacinas. */
+const SRC = {
+  cnv2026:
+    'https://www.gov.br/saude/pt-br/composicao/svsa/pni/calendario-tecnico/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026',
+  crie: 'https://www.gov.br/saude/pt-br/vacinacao/manuais',
+  dengueButantan:
+    'https://www.gov.br/saude/pt-br/vacinacao/publicacoes/guia-tecnico-operacional-da-vacina-dengue-atenuada-do-instituto-butantan',
+  vsr: 'https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/v/vsr/publicacoes/estrategia-de-vacinacao-contra-o-virus-sincicial-respiratorio-em-gestantes',
+  viajantes: 'https://www.gov.br/saude/pt-br/vacinacao/viajantes',
+  raiva:
+    'https://www.gov.br/saude/pt-br/composicao/saps/notas-tecnicas-e-informativas/nota-informativa-no-3-2024-cimvac-cgesco-desco-saps-ms',
+} as const;
+
 export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
   {
     id: 'ref-bcg',
@@ -140,6 +153,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Tuberculose grave', 'Meningite tuberculosa', 'Hanseníase'],
     sideEffects: 'Pequena lesão/cicatriz vacinal no braço direito faz parte da resposta esperada.',
     source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-hepb',
@@ -150,6 +164,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Hepatite B', 'Hepatite D'],
     sideEffects: 'Dor leve no local da aplicação ou febre baixa nas primeiras 24h.',
     source: 'OMS / Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-penta',
@@ -160,6 +175,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Difteria', 'Tétano', 'Coqueluche', 'Haemophilus influenzae b', 'Hepatite B'],
     sideEffects: 'Vermelhidão local, irritabilidade ou febre baixa nas primeiras 48h.',
     source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-vip',
@@ -170,6 +186,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Poliomielite (Paralisia Infantil)'],
     sideEffects: 'Sensibilidade leve no local da injeção.',
     source: 'OMS / Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-pneumo',
@@ -180,6 +197,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Pneumonia pneumocócica', 'Meningite pneumocócica', 'Sepse', 'Otite'],
     sideEffects: 'Dor ou inchaço leve no local e febrícula passageira.',
     source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-meningo',
@@ -190,6 +208,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Meningite meningocócica A, C, W-135 e Y'],
     sideEffects: 'Dor local ou dor de cabeça leve por 1–2 dias.',
     source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-yf',
@@ -200,6 +219,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Febre Amarela Urbana', 'Febre Amarela Silvestre'],
     sideEffects: 'Dor leve no local, febre baixa ou mal-estar passageiro entre o 3º e 7º dia.',
     source: 'OMS (WHO) / Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-scr',
@@ -210,6 +230,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Sarampo', 'Caxumba', 'Rubéola'],
     sideEffects: 'Febre baixa ou exantema leve após 7–12 dias.',
     source: 'OMS / Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-hpv',
@@ -220,16 +241,18 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Papilomavírus Humano (HPV 6, 11, 16 e 18)'],
     sideEffects: 'Dor local leve ou tontura passageira logo após a aplicação.',
     source: 'OMS / Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-dng',
     name: 'DNG4 (Dengue)',
     manufacturer: 'Takeda (SUS)',
     summary:
-      'Vacina em esquema de 2 doses que reduz o risco de dengue sintomática e hospitalizações pelos quatro sorotipos do vírus da dengue (1, 2, 3 e 4).',
+      'Vacina da Takeda em esquema de 2 doses, com intervalo mínimo de 3 meses, para adolescentes de 10 a 14 anos pelo SUS. Reduz o risco de dengue sintomática e de hospitalizações pelos quatro sorotipos (1, 2, 3 e 4). É de vírus vivo atenuado: contraindicada na gestação, na amamentação e em menores de 4 anos ou a partir de 60 anos.',
     protectsAgainst: ['Dengue (sorotipos 1, 2, 3 e 4)'],
     sideEffects: 'Dor no local, dor de cabeça ou mal-estar leve por 1–3 dias.',
     source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-tdap',
@@ -240,16 +263,18 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Difteria', 'Tétano', 'Coqueluche (Pertussis)'],
     sideEffects: 'Vermelhidão ou dor local leve.',
     source: 'OMS / Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-vvsr',
     name: 'Vírus Sincicial Respiratório (VVSR)',
-    manufacturer: 'SUS / PNI 2026',
+    manufacturer: 'Pfizer (Abrysvo)',
     summary:
       'Aplicada na gestante a partir da 28ª semana gestacional para transferir anticorpos ao bebê e prevenir bronquiolite, pneumonia e hospitalizações nos primeiros meses de vida.',
     protectsAgainst: ['Bronquiolite por VSR', 'Pneumonia viral no recém-nascido'],
     sideEffects: 'Dor leve no braço ou fadiga passageira.',
     source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.vsr,
   },
   {
     id: 'ref-flu',
@@ -260,6 +285,7 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['Influenza A (H1N1)', 'Influenza A (H3N2)', 'Influenza B'],
     sideEffects: 'Sensibilidade no braço por 24–48h, febrícula rara.',
     source: 'OMS / Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
   },
   {
     id: 'ref-covid',
@@ -270,6 +296,129 @@ export const VACCINE_REFERENCES: VaccineReferenceInfo[] = [
     protectsAgainst: ['SARS-CoV-2 (COVID-19)', 'Síndrome Respiratória Aguda Grave'],
     sideEffects: 'Dor local, fadiga leve ou dor de cabeça por 1–2 dias.',
     source: 'OMS / Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
+  },
+  {
+    id: 'ref-dng-butantan',
+    name: 'Dengue atenuada (Butantan-DV)',
+    manufacturer: 'Instituto Butantan (SUS)',
+    summary:
+      'Vacina nacional de dose única contra os quatro sorotipos da dengue. No SUS é indicada para pessoas de 15 a 59 anos, com ampliação gradual da oferta; começou pelos trabalhadores da Atenção Primária. Adolescentes de 10 a 14 anos seguem com a vacina da Takeda.',
+    protectsAgainst: ['Dengue (sorotipos 1, 2, 3 e 4)'],
+    sideEffects: 'Reações esperadas e orientações de segurança estão na Nota Técnica 26/2026 do Ministério da Saúde.',
+    source: 'Ministério da Saúde (Guia técnico-operacional da vacina dengue do Butantan, 2026)',
+    sourceUrl: SRC.dengueButantan,
+  },
+  {
+    id: 'ref-rota',
+    name: 'Rotavírus humano (VRH, oral)',
+    manufacturer: 'Conforme laboratório produtor (SUS)',
+    summary:
+      'Vacina oral de vírus atenuado que previne a diarreia aguda causada por rotavírus. São 2 doses, aos 2 e aos 4 meses: a 1ª pode ser dada de 1 mês e 15 dias até 11 meses e 29 dias, e a 2ª de 3 meses e 15 dias até 23 meses e 29 dias.',
+    protectsAgainst: ['Diarreia aguda por rotavírus'],
+    sideEffects:
+      'Adiar se a criança estiver com gastroenterite aguda. Não repetir a dose se ela regurgitar ou vomitar após a vacina. Contraindicada com histórico de intussuscepção ou malformação gastrointestinal não corrigida.',
+    source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
+  },
+  {
+    id: 'ref-hepa',
+    name: 'Hepatite A (inativada)',
+    manufacturer: 'Conforme laboratório produtor (SUS)',
+    summary:
+      'Dose única aos 15 meses para prevenir a infecção pelo vírus da hepatite A. Quem perdeu essa idade pode receber 1 dose o mais breve possível, e ela segue disponível na rede pública até 4 anos, 11 meses e 29 dias. Não é indicada para menores de 12 meses.',
+    protectsAgainst: ['Hepatite A'],
+    sideEffects: 'O calendário oficial não detalha eventos adversos; consulte a bula e o profissional de saúde.',
+    source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
+  },
+  {
+    id: 'ref-vzv',
+    name: 'Varicela (catapora)',
+    manufacturer: 'Conforme laboratório produtor (SUS)',
+    summary:
+      'Vacina de vírus atenuado em 2 doses, aos 15 meses e aos 4 anos, para crianças sem histórico da doença. Também é indicada a trabalhadores de saúde em qualquer idade e a povos indígenas a partir de 15 meses; a partir de 60 anos a indicação é avaliada caso a caso.',
+    protectsAgainst: ['Varicela (catapora)'],
+    sideEffects: 'O calendário oficial não detalha eventos adversos; consulte a bula e o profissional de saúde.',
+    source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
+  },
+  {
+    id: 'ref-dtp',
+    name: 'DTP (tríplice bacteriana, reforços)',
+    manufacturer: 'Conforme laboratório produtor (SUS)',
+    summary:
+      'Reforços contra difteria, tétano e coqueluche depois do esquema de 3 doses da Penta: o 1º aos 15 meses e o 2º aos 4 anos. Em caso de atraso, os reforços podem ser dados até 6 anos, 11 meses e 29 dias, com 6 meses de intervalo.',
+    protectsAgainst: ['Difteria', 'Tétano', 'Coqueluche (Pertussis)'],
+    sideEffects: 'O calendário oficial não detalha eventos adversos da DTP; consulte a bula e o profissional de saúde.',
+    source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
+  },
+  {
+    id: 'ref-scrv',
+    name: 'Tetraviral (SCRV)',
+    manufacturer: 'Conforme laboratório produtor (SUS)',
+    summary:
+      'Combina a proteção da tríplice viral com a da varicela. No calendário 2026 é usada quando a varicela monovalente está indisponível, e duas doses contam como esquema completo contra sarampo, caxumba, rubéola e varicela. Também é indicada na 1ª e 2ª doses quando não há tríplice viral livre de proteínas do leite.',
+    protectsAgainst: ['Sarampo', 'Caxumba', 'Rubéola', 'Varicela (catapora)'],
+    sideEffects: 'O calendário oficial não detalha eventos adversos; consulte a bula e o profissional de saúde.',
+    source: 'Ministério da Saúde (PNI 2026)',
+    sourceUrl: SRC.cnv2026,
+  },
+  {
+    id: 'ref-pneumo23',
+    name: 'Pneumocócica 23-valente (VPP23)',
+    manufacturer: 'Conforme laboratório produtor (CRIE/SUS)',
+    summary:
+      'Vacina polissacarídica contra o pneumococo, disponível nos Centros de Referência para Imunobiológicos Especiais (CRIE) para pessoas com indicação especial, após avaliação clínica. No calendário 2026, idosos de 60 a 84 anos acamados ou institucionalizados e todos a partir de 85 anos passam a receber a pneumocócica 20-valente.',
+    protectsAgainst: ['Pneumonia pneumocócica', 'Meningite pneumocócica', 'Doença pneumocócica invasiva'],
+    sideEffects: 'Consulte a bula e a equipe do CRIE; o manual detalha as indicações e as precauções.',
+    source: 'Ministério da Saúde (Manual do CRIE, 6ª edição)',
+    sourceUrl: SRC.crie,
+  },
+  {
+    id: 'ref-dtpa-crie',
+    name: 'DTPa, Penta acelular e Hexa acelular (CRIE)',
+    manufacturer: 'Conforme laboratório produtor (CRIE/SUS)',
+    summary:
+      'Versões acelulares das vacinas contra difteria, tétano e coqueluche, que nas combinações incluem também Hib, hepatite B e poliomielite. São usadas em situações especiais, como evento adverso grave após a Penta de células inteiras, sempre com avaliação e encaminhamento ao CRIE.',
+    protectsAgainst: ['Difteria', 'Tétano', 'Coqueluche (Pertussis)', 'Haemophilus influenzae b', 'Hepatite B', 'Poliomielite (Paralisia Infantil)'],
+    sideEffects: 'Consulte a bula e a equipe do CRIE; o manual detalha as indicações e as precauções.',
+    source: 'Ministério da Saúde (Manual do CRIE, 6ª edição)',
+    sourceUrl: SRC.crie,
+  },
+  {
+    id: 'ref-hib',
+    name: 'Haemophilus influenzae b (Hib, conjugada)',
+    manufacturer: 'Conforme laboratório produtor (CRIE/SUS)',
+    summary:
+      'Protege contra as doenças invasivas causadas pela bactéria Haemophilus influenzae tipo b. Na rotina, já vem na Penta; nos CRIE é oferecida isoladamente a pessoas com condições especiais, após avaliação clínica.',
+    protectsAgainst: ['Haemophilus influenzae b', 'Meningite por Hib'],
+    sideEffects: 'Consulte a bula e a equipe do CRIE; o manual detalha as indicações e as precauções.',
+    source: 'Ministério da Saúde (Manual do CRIE, 6ª edição)',
+    sourceUrl: SRC.crie,
+  },
+  {
+    id: 'ref-dt',
+    name: 'Dupla infantil (DT)',
+    manufacturer: 'Conforme laboratório produtor (CRIE/SUS)',
+    summary:
+      'Protege contra difteria e tétano sem o componente da coqueluche. Está disponível nos CRIE para crianças em que a vacina com o componente pertussis é contraindicada, após avaliação clínica.',
+    protectsAgainst: ['Difteria', 'Tétano'],
+    sideEffects: 'Consulte a bula e a equipe do CRIE; o manual detalha as indicações e as precauções.',
+    source: 'Ministério da Saúde (Manual do CRIE, 6ª edição)',
+    sourceUrl: SRC.crie,
+  },
+  {
+    id: 'ref-raiva',
+    name: 'Raiva (inativada)',
+    manufacturer: 'Conforme laboratório produtor (SUS)',
+    summary:
+      'O SUS fornece a vacina antirrábica humana para a profilaxia antes e depois de uma exposição ao vírus, por exemplo após mordedura ou arranhadura de animal. A indicação e o esquema de doses são definidos pelo serviço de saúde, que avalia o tipo de exposição e o animal envolvido.',
+    protectsAgainst: ['Raiva humana'],
+    sideEffects: 'Consulte a bula e o serviço de saúde que fará a avaliação.',
+    source: 'Ministério da Saúde (Nota Informativa 3/2024 e protocolo de profilaxia da raiva)',
+    sourceUrl: SRC.raiva,
   },
 ];
 
@@ -287,4 +436,63 @@ export const REFERENCE_PNI_CODE: Record<string, string> = {
   'ref-tdap': 'PNI-10',
   'ref-flu': 'PNI-11',
   'ref-covid': 'PNI-12',
+  'ref-pneumo23': 'PNI-13',
+  'ref-rota': 'PNI-14',
+  'ref-hepa': 'PNI-15',
+  'ref-vzv': 'PNI-16',
+  'ref-dng': 'PNI-17',
+  'ref-dng-butantan': 'PNI-17',
+  'ref-vvsr': 'PNI-18',
+  'ref-dtp': 'PNI-10',
+  'ref-scrv': 'PNI-08',
 };
+
+/** Nomes usados no calendário (linha do tempo) que apontam para o item do banco. */
+const NAME_TO_REFERENCE_ID: Record<string, string> = {
+  BCG: 'ref-bcg',
+  'Hepatite B': 'ref-hepb',
+  'Penta (DTP+Hib+HB)': 'ref-penta',
+  'Poliomielite inativada (VIP)': 'ref-vip',
+  'Rotavírus humano': 'ref-rota',
+  'Pneumocócica 20-valente': 'ref-pneumo',
+  'Pneumocócica 10-valente': 'ref-pneumo',
+  'Meningocócica C': 'ref-meningo',
+  'Meningocócica ACWY': 'ref-meningo',
+  'Meningite meningocócica ACWY': 'ref-meningo',
+  'Influenza trivalente': 'ref-flu',
+  'COVID-19': 'ref-covid',
+  'Febre Amarela': 'ref-yf',
+  'Tríplice viral (SCR)': 'ref-scr',
+  DTP: 'ref-dtp',
+  Varicela: 'ref-vzv',
+  'Hepatite A': 'ref-hepa',
+  HPV4: 'ref-hpv',
+  'DNG4 (Dengue)': 'ref-dng',
+  'Dengue (Butantan-DV)': 'ref-dng-butantan',
+  'dT (Dupla adulto)': 'ref-tdap',
+  'dT (ou dTpa p/ saúde)': 'ref-tdap',
+  dTpa: 'ref-tdap',
+  'Vírus Sincicial Respiratório (VVSR)': 'ref-vvsr',
+};
+
+function normalizeName(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+/**
+ * Acha o item do banco para um nome de vacina: primeiro o apelido do calendário,
+ * depois o nome exato e por fim o nome contido no outro. Sem acerto, devolve undefined.
+ */
+export function resolveVaccineReference(name: string): VaccineReferenceInfo | undefined {
+  const byAlias = NAME_TO_REFERENCE_ID[name];
+  if (byAlias) return VACCINE_REFERENCES.find((r) => r.id === byAlias);
+  const n = normalizeName(name);
+  if (!n) return undefined;
+  return (
+    VACCINE_REFERENCES.find((r) => normalizeName(r.name) === n) ??
+    VACCINE_REFERENCES.find((r) => {
+      const rn = normalizeName(r.name);
+      return rn.includes(n) || n.includes(rn);
+    })
+  );
+}

@@ -82,4 +82,6 @@ export interface VaccineReferenceInfo {
   protectsAgainst: string[];
   sideEffects: string;
   source: string;
+  /** Página oficial (gov.br) que sustenta o item. */
+  sourceUrl?: string;
 }

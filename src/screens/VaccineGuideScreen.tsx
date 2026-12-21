@@ -3,10 +3,12 @@ import { ShieldCheck } from "@phosphor-icons/react";
 import { EmptyState, List, ListItem } from "../ds";
 import { VaxieSearchInput } from "../components/vaxie";
 import { VACCINE_REFERENCES } from "../data/susSchedule";
+import { useVaxie } from '../state/vaxieStore';
 
 export const VaccineGuideScreen: React.FC<{
   onSelectVaccine: (name: string) => void;
 }> = ({ onSelectVaccine }) => {
+  const { t } = useVaxie();
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -15,41 +17,41 @@ export const VaccineGuideScreen: React.FC<{
     return VACCINE_REFERENCES.filter(
       (v) =>
         v.name.toLowerCase().includes(q) ||
-        v.summary.toLowerCase().includes(q) ||
-        v.protectsAgainst.some((d) => d.toLowerCase().includes(q)),
+        t(v.name).toLowerCase().includes(q) ||
+        t(v.summary).toLowerCase().includes(q) ||
+        v.protectsAgainst.some((d) => d.toLowerCase().includes(q) || t(d).toLowerCase().includes(q)),
     );
-  }, [query]);
+  }, [query, t]);
 
   return (
     <div className="vx-page">
       <p className="vx-text">
-        Entenda o que cada vacina do SUS (PNI) e da OMS previne, quais doenças
-        evita e seus cuidados.
+        {t("Entenda o que cada vacina do SUS (PNI) e da OMS previne, quais doenças evita e seus cuidados.")}
       </p>
 
       <VaxieSearchInput
         value={query}
         onChange={setQuery}
-        placeholder="Buscar vacina ou doença"
+        placeholder={t("Buscar vacina ou doença")}
       />
 
       {filtered.length === 0 ? (
         <EmptyState
           compact
           icon="magnifying-glass"
-          title="Nenhuma vacina encontrada"
+          title={t("Nenhuma vacina encontrada")}
         >
-          Tente outro nome de vacina ou de doença.
+          {t("Tente outro nome de vacina ou de doença.")}
         </EmptyState>
       ) : (
-        <List inset label="Vacinas">
+        <List inset label={t("Vacinas")}>
           {filtered.map((item) => (
             <ListItem
               key={item.id}
               icon={<ShieldCheck size={20} />}
               tone="ok"
-              title={item.name}
-              description={item.summary}
+              title={t(item.name)}
+              description={t(item.summary)}
               chevron
               onClick={() => onSelectVaccine(item.name)}
             />
