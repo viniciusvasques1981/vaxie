@@ -547,4 +547,7 @@ export const ES: Record<string, string> = {
   "IATA Travel Centre (Timatic)": "IATA Travel Centre (Timatic)",
   "Documentos exigidos na entrada, consulta comercial.": "Documentos exigidos en la entrada; servicio comercial.",
   "Poliomielite": "Poliomielitis",
+  "Filtros": "Filtros",
+  "Ver {n} locais": "Ver {n} lugares",
+  "{n} tipos": "{n} tipos",
 };
