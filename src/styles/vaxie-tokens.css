@@ -855,6 +855,16 @@
   backdrop-filter: var(--vx-box-glass-filter);
 }
 
+.vx-demo-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: var(--status-watch-bg);
+  color: var(--status-watch-fg);
+  border-bottom: var(--border-1) solid var(--line);
+}
+
 .vx-wordmark {
   display: block;
   margin: 0;

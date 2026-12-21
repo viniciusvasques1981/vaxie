@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { LOCALES, detectLocale, isLocale, translate, type Locale } from '../i18n/translations';
+import { buildDemoData } from '../data/demoData';
 import type { VaccineRecord, VaxieProfile } from '../types/vaxie';
 
 // v2: descarta o estado salvo com dados de exemplo das versões anteriores.
@@ -19,6 +20,8 @@ const EMPTY_PROFILE: VaxieProfile = {
 interface PersistedState {
   locale: Locale;
   isAuthenticated: boolean;
+  /** Demonstração com dados fictícios (portfólio). */
+  isDemo?: boolean;
   userEmail?: string;
   activeProfileId: string;
   profiles: VaxieProfile[];
@@ -32,6 +35,7 @@ interface VaxieContextValue extends PersistedState {
   activeProfile: VaxieProfile;
   activeRecords: VaccineRecord[];
   login: (email?: string) => void;
+  startDemo: () => void;
   logout: () => void;
   setActiveProfileId: (id: string) => void;
   addProfile: (profile: Omit<VaxieProfile, 'id'>) => void;
@@ -99,6 +103,18 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     t: (key, vars) => translate(state.locale, key, vars),
     setLocale: (locale) => setState((s) => ({ ...s, locale })),
     login: (email) => setState((s) => ({ ...s, isAuthenticated: true, userEmail: email })),
+    startDemo: () => {
+      const { profiles, records } = buildDemoData();
+      setState((s) => ({
+        ...s,
+        isAuthenticated: true,
+        isDemo: true,
+        userEmail: undefined,
+        profiles,
+        records,
+        activeProfileId: profiles[0].id,
+      }));
+    },
     logout: () => setState((s) => ({ ...s, isAuthenticated: false, userEmail: undefined })),
     setActiveProfileId: (activeProfileId) => setState((s) => ({ ...s, activeProfileId })),
     addProfile: (p) =>

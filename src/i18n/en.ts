@@ -560,4 +560,8 @@ export const EN: Record<string, string> = {
   "Não repete": "Does not repeat",
   "Automático usa a regra oficial da vacina, quando existe (dT/dTpa 10 anos, gripe anual).": "Automatic uses the vaccine's official rule when one exists (dT/dTpa every 10 years, annual flu).",
   "Febre amarela é dose única em adultos pelo PNI, e o certificado internacional vale por toda a vida desde 2016 (OMS). Reforço só por indicação médica; defina em \"Repetir a cada\" se for o seu caso.": "Yellow fever is a single dose for adults under the Brazilian PNI, and the international certificate has been valid for life since 2016 (WHO). A booster only on medical advice; set \"Repeat every\" if that applies to you.",
+  "Ver demonstração com dados fictícios": "View demo with fictional data",
+  "Projeto de design para portfólio. Não substitui orientação médica.": "Design project for a portfolio. It does not replace medical advice.",
+  "Demonstração: dados fictícios.": "Demo: fictional data.",
+  "Sair da demonstração": "Exit demo",
 };
