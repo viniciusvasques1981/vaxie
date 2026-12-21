@@ -50,6 +50,7 @@ import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
 import { ScheduleSetupScreen } from './screens/ScheduleSetupScreen';
 import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
+import { IntroScreen, hasSeenIntro } from './screens/IntroScreen';
 import { PassportScreen } from './screens/PassportScreen';
 import { PniScreen } from './screens/PniScreen';
 import { ReminderScreen } from './screens/ReminderScreen';
@@ -131,6 +132,7 @@ export default function App() {
 
   // Cadastro / Edição de Perfil + Dados de Saúde + Exclusão + Importação iOS/Android
   const [kindPickerOpen, setKindPickerOpen] = useState(false);
+  const [introDone, setIntroDone] = useState(() => hasSeenIntro());
   const [profileFormOpen, setProfileFormOpen] = useState(false);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [profileToDelete, setProfileToDelete] = useState<VaxieProfile | null>(null);
@@ -313,6 +315,10 @@ export default function App() {
       suggestBoosterDate(vaccineName.trim(), unknownDate ? undefined : appliedDate, repeatMonthsChoice, dose) ?? '',
     );
   }, [expirationAuto, vaccineName, appliedDate, unknownDate, repeatMonthsChoice, dose]);
+
+  if (!isAuthenticated && !introDone) {
+    return <IntroScreen onDone={() => setIntroDone(true)} />;
+  }
 
   if (!isAuthenticated) {
     return (
