@@ -55,7 +55,7 @@ export const VaccineReminderCard: React.FC<VaccineReminderCardProps> = ({
     />
     <div className="vx-row">
       <span className="vx-caption is-grow">{statusText}</span>
-      {urgency === 'expired' ? (
+      {urgency === 'expired' && onFindHealthCenter ? (
         <Button variant="primary" icon={<MagnifyingGlass size={18} />} iconPosition="start" onClick={onFindHealthCenter}>
           {t("Buscar posto")}
         </Button>

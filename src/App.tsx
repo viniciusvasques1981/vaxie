@@ -5,6 +5,7 @@ import {
   Heartbeat,
   MapPin,
   PencilSimple,
+  PawPrint,
   Plus,
   ShieldCheck,
   SignOut,
@@ -42,6 +43,7 @@ import {
   initialsOf,
 } from './components/vaxie';
 import { REPEAT_OPTIONS } from './data/boosterRules';
+import { SPECIES_LABEL, isPet, petCatalogFor } from './data/petVaccines';
 import { REFERENCE_PNI_CODE, VACCINE_REFERENCES, resolveVaccineReference } from './data/susSchedule';
 import { LOCALES, type Locale } from './i18n/translations';
 import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
@@ -60,7 +62,7 @@ import { parseHealthExportFile } from './services/healthImportService';
 import { readVaccineCardOcr } from './services/ocrService';
 import { signOutGoogle } from './services/firebaseService';
 import { useVaxie } from './state/vaxieStore';
-import type { HealthCenterResult, LifeStage, ProfileRole, VaccineReferenceInfo, VaxieProfile } from './types/vaxie';
+import type { HealthCenterResult, LifeStage, PetSpecies, ProfileRole, VaccineReferenceInfo, VaxieProfile } from './types/vaxie';
 
 type VaxieTab = 'passport' | 'reminder' | 'guide' | 'centers' | 'travel';
 
@@ -76,6 +78,14 @@ const LIFE_STAGE_OPTIONS: { id: LifeStage; label: string }[] = [
   { id: 'adult', label: 'Adulto' },
   { id: 'pregnant', label: 'Gestante' },
   { id: 'elderly', label: 'Idoso (60+)' },
+];
+
+type ProfileKind = 'human' | PetSpecies;
+
+const KIND_OPTIONS: { id: ProfileKind; label: string }[] = [
+  { id: 'human', label: 'Pessoa' },
+  { id: 'dog', label: 'Cão' },
+  { id: 'cat', label: 'Gato' },
 ];
 
 const BLOOD_TYPE_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((id) => ({ id, label: id }));
@@ -107,7 +117,9 @@ export default function App() {
   } = useVaxie();
 
   const toasts = useToasts();
-  const [tab, setTab] = useState<VaxieTab>('passport');
+  const [tabState, setTab] = useState<VaxieTab>('passport');
+  // Pets não usam postos (CNES) nem o guia de viagem: se o perfil ativo é um pet, essas abas voltam para a carteira.
+  const tab: VaxieTab = isPet(activeProfile) && (tabState === 'centers' || tabState === 'travel') ? 'passport' : tabState;
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [travelBack, setTravelBack] = useState<(() => void) | null>(null);
 
@@ -131,6 +143,7 @@ export default function App() {
   const [pfDocument, setPfDocument] = useState('');
   const [pfCnsNumber, setPfCnsNumber] = useState('');
   const [pfAvatar, setPfAvatar] = useState<string | undefined>();
+  const [pfKind, setPfKind] = useState<ProfileKind>('human');
   const [pfRole, setPfRole] = useState<ProfileRole>('dependent');
   const [pfLifeStage, setPfLifeStage] = useState<LifeStage>('adult');
   const [pfBloodType, setPfBloodType] = useState('');
@@ -167,6 +180,7 @@ export default function App() {
       setPfDocument(profile.documentId);
       setPfCnsNumber(profile.cnsNumber ?? '');
       setPfAvatar(profile.avatarUrl);
+      setPfKind(profile.species ?? 'human');
       setPfRole(profile.role);
       setPfLifeStage(profile.lifeStage);
       setPfBloodType(profile.health?.bloodType ?? '');
@@ -181,6 +195,7 @@ export default function App() {
       setPfDocument('');
       setPfCnsNumber('');
       setPfAvatar(undefined);
+      setPfKind('human');
       setPfRole('dependent');
       setPfLifeStage('adult');
       setPfBloodType('');
@@ -192,15 +207,28 @@ export default function App() {
   };
 
   const handleSaveProfile = () => {
+    const pfPet = pfKind !== 'human';
     if (!pfName.trim()) {
-      toasts.push({ title: t("Informe o nome completo do perfil"), tone: 'alert' });
+      toasts.push({ title: pfPet ? t("Informe o nome do pet") : t("Informe o nome completo do perfil"), tone: 'alert' });
       return;
     }
     if (!pfBirthDate) {
-      toasts.push({ title: t("Informe a data de nascimento do perfil"), tone: 'alert' });
+      toasts.push({ title: pfPet ? t("Informe a data de nascimento do pet") : t("Informe a data de nascimento do perfil"), tone: 'alert' });
       return;
     }
-    const payload = {
+    const payload: Omit<VaxieProfile, 'id'> = pfPet
+      ? {
+          name: pfName.trim(),
+          birthDate: pfBirthDate,
+          country: 'Brasil',
+          documentId: '',
+          avatarUrl: pfAvatar,
+          role: 'dependent',
+          lifeStage: 'adult',
+          species: pfKind,
+          health: { allergies: pfAllergies.trim() || undefined },
+        }
+      : {
       name: pfName.trim(),
       birthDate: pfBirthDate,
       country: pfCountry.trim() || 'Brasil',
@@ -209,6 +237,7 @@ export default function App() {
       avatarUrl: pfAvatar,
       role: pfRole,
       lifeStage: pfLifeStage,
+      species: undefined,
       health: {
         bloodType: pfBloodType.trim() || undefined,
         allergies: pfAllergies.trim() || undefined,
@@ -262,7 +291,11 @@ export default function App() {
   };
 
   const dateWarning = availabilityWarning(vaccineName.trim(), unknownDate ? undefined : appliedDate);
-  const isBrazilProfile = /^(brasil|brazil)$/i.test(activeProfile?.country?.trim() ?? '');
+  const pet = isPet(activeProfile);
+  const isBrazilProfile = !pet && /^(brasil|brazil)$/i.test(activeProfile?.country?.trim() ?? '');
+  const registerCatalog = activeProfile?.species
+    ? petCatalogFor(activeProfile.species)
+    : orderByAvailability(VACCINE_REFERENCES, activeProfile?.birthDate, isBrazilProfile);
   const repeatMonthsChoice = REPEAT_OPTIONS.find((o) => o.id === repeatId)?.months;
 
   // 1ª dose, dose única ou reforço, conforme a regra da vacina e as doses que o perfil já tem dela.
@@ -322,7 +355,7 @@ export default function App() {
     try {
       const extracted = await readVaccineCardOcr(file);
       if (extracted.vaccineName) {
-        const ref = findVaccineReference(VACCINE_REFERENCES, extracted.vaccineName);
+        const ref = findVaccineReference(registerCatalog, extracted.vaccineName);
         setVaccineName(ref ? ref.name : extracted.vaccineName);
         if (ref) setDisease(ref.protectsAgainst.join(', '));
       }
@@ -383,12 +416,13 @@ export default function App() {
     ? resolveVaccineReference(vaccineInfoName) ?? {
         id: 'custom',
         name: vaccineInfoName,
-        manufacturer: 'OMS / PNI-SUS',
-        summary:
-          'Imunizante registrado por você. Consulte uma UBS ou clínica credenciada para orientações sobre esquema de doses e reforços.',
+        manufacturer: pet ? 'Aplicada por médico-veterinário' : 'OMS / PNI-SUS',
+        summary: pet
+          ? 'Vacina registrada por você. Consulte o médico-veterinário para orientações sobre esquema de doses e reforços.'
+          : 'Imunizante registrado por você. Consulte uma UBS ou clínica credenciada para orientações sobre esquema de doses e reforços.',
         protectsAgainst: [],
-        sideEffects: 'Consulte a bula e o profissional de saúde.',
-        source: 'OMS / Ministério da Saúde',
+        sideEffects: pet ? 'Consulte o rótulo e o médico-veterinário.' : 'Consulte a bula e o profissional de saúde.',
+        source: pet ? 'Médico-veterinário' : 'OMS / Ministério da Saúde',
       }
     : null;
 
@@ -397,7 +431,9 @@ export default function App() {
     : tab === 'passport'
       ? t('passportTitle')
       : tab === 'reminder'
-        ? t('reminderTitle')
+        ? pet
+          ? t('Esquema de vacinas')
+          : t('reminderTitle')
         : tab === 'guide'
           ? t('O que cada vacina faz')
           : tab === 'centers'
@@ -406,10 +442,14 @@ export default function App() {
 
   const navItems = [
     { id: 'passport', label: t('tabPassport'), icon: 'shield-check' },
-    { id: 'reminder', label: t('tabReminder'), icon: 'calendar-blank' },
+    { id: 'reminder', label: pet ? t('Esquema') : t('tabReminder'), icon: 'calendar-blank' },
     { id: 'guide', label: t('tabGuide'), icon: 'file-text' },
-    { id: 'centers', label: t('tabCenters'), icon: 'map-trifold' },
-    { id: 'travel', label: t('tabTravel'), icon: 'compass' },
+    ...(pet
+      ? []
+      : [
+          { id: 'centers', label: t('tabCenters'), icon: 'map-trifold' },
+          { id: 'travel', label: t('tabTravel'), icon: 'compass' },
+        ]),
   ];
 
   const goToTab = (id: string) => {
@@ -531,7 +571,7 @@ export default function App() {
         ) : null}
         <VaxieVaccinePicker
           key={pickerKey}
-          catalog={orderByAvailability(VACCINE_REFERENCES, activeProfile?.birthDate, isBrazilProfile)}
+          catalog={registerCatalog}
           name={vaccineName}
           disease={disease}
           onChange={(v) => {
@@ -580,7 +620,11 @@ export default function App() {
           value={repeatId}
           onChange={setRepeatId}
         />
-        <p className="vx-caption">{t('Automático usa a regra oficial da vacina, quando existe (dT/dTpa 10 anos, gripe anual).')}</p>
+        <p className="vx-caption">
+          {pet
+            ? t('Automático usa o intervalo de referência da vacina, quando existe (reforço anual). O veterinário pode indicar outro.')
+            : t('Automático usa a regra oficial da vacina, quando existe (dT/dTpa 10 anos, gripe anual).')}
+        </p>
         <VaxieDoseSelector
           value={dose}
           onChange={(d) => {
@@ -604,15 +648,17 @@ export default function App() {
         footer={
           matchedRef ? (
             <>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setVaccineInfoName(null);
-                  setHealthCenterOpen(true);
-                }}
-              >
-                {t('searchHealthCenter')}
-              </Button>
+              {matchedRef.id.startsWith('pet-') || (pet && matchedRef.id === 'custom') ? null : (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setVaccineInfoName(null);
+                    setHealthCenterOpen(true);
+                  }}
+                >
+                  {t('searchHealthCenter')}
+                </Button>
+              )}
               <Button
                 variant="primary"
                 onClick={() => {
@@ -676,9 +722,13 @@ export default function App() {
           {profiles.map((p) => (
             <ListItem
               key={p.id}
-              icon={p.avatarUrl ? <Avatar name={p.name} initials={initialsOf(p.name)} src={p.avatarUrl} /> : <UserCircle size={20} />}
+              icon={p.avatarUrl ? <Avatar name={p.name} initials={initialsOf(p.name)} src={p.avatarUrl} /> : p.species ? <PawPrint size={20} /> : <UserCircle size={20} />}
               title={p.name}
-              description={`${t(ROLE_LABELS[p.role])}${p.health?.bloodType ? ` · ${p.health.bloodType}` : ''}`}
+              description={
+                p.species
+                  ? t(SPECIES_LABEL[p.species])
+                  : `${t(ROLE_LABELS[p.role])}${p.health?.bloodType ? ` · ${p.health.bloodType}` : ''}`
+              }
               selected={p.id === activeProfile.id}
               onClick={() => {
                 setActiveProfileId(p.id);
@@ -715,13 +765,15 @@ export default function App() {
         />
 
         <List inset label={t("Dados e privacidade")}>
-          <ListItem
-            icon={<Heartbeat size={20} />}
-            title={t("Importar do App Saúde")}
-            description={t("iOS (Apple Saúde) e Android (Health Connect)")}
-            chevron
-            onClick={() => setHealthImportOpen(true)}
-          />
+          {pet ? null : (
+            <ListItem
+              icon={<Heartbeat size={20} />}
+              title={t("Importar do App Saúde")}
+              description={t("iOS (Apple Saúde) e Android (Health Connect)")}
+              chevron
+              onClick={() => setHealthImportOpen(true)}
+            />
+          )}
           <ListItem
             icon={<ShieldCheck size={20} />}
             title={t('exportJson')}
@@ -763,7 +815,11 @@ export default function App() {
         open={profileFormOpen}
         onClose={() => setProfileFormOpen(false)}
         title={editingProfileId ? 'Editar perfil' : 'Novo perfil'}
-        subtitle={t("Personalize o calendário SUS (PNI) e mantenha dados críticos de saúde na carteira.")}
+        subtitle={
+          pfKind === 'human'
+            ? t("Personalize o calendário SUS (PNI) e mantenha dados críticos de saúde na carteira.")
+            : t("Registre as vacinas do seu pet e receba o lembrete de reforço.")
+        }
         footer={
           <>
             <Button variant="secondary" onClick={() => setProfileFormOpen(false)}>
@@ -775,9 +831,35 @@ export default function App() {
           </>
         }
       >
+        {editingProfileId ? null : (
+          <VaxieChoice<ProfileKind>
+            label={t("Quem é?")}
+            options={KIND_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
+            value={pfKind}
+            onChange={setPfKind}
+          />
+        )}
         <VaxieAvatarField value={pfAvatar} onChange={setPfAvatar} name={pfName} />
-        <TextField label={t("Nome completo")} value={pfName} onChange={setPfName} placeholder={t("Nome e sobrenome")} />
-        <DatePicker label={t("Data de nascimento")} value={pfBirthDate} onChange={setPfBirthDate} />
+        <TextField
+          label={pfKind === 'human' ? t("Nome completo") : t("Nome do pet")}
+          value={pfName}
+          onChange={setPfName}
+          placeholder={pfKind === 'human' ? t("Nome e sobrenome") : t("Como o pet é chamado")}
+        />
+        <DatePicker
+          label={pfKind === 'human' ? t("Data de nascimento") : t("Data de nascimento (aproximada, se não souber)")}
+          value={pfBirthDate}
+          onChange={setPfBirthDate}
+        />
+        {pfKind !== 'human' ? (
+          <TextField
+            label={t("Alergias ou reações a vacinas")}
+            value={pfAllergies}
+            onChange={setPfAllergies}
+            placeholder={t("Nenhuma conhecida")}
+          />
+        ) : (
+          <>
         <TextField label={t("País")} value={pfCountry} onChange={setPfCountry} placeholder={t("Brasil")} />
         <TextField label={t("CPF ou passaporte")} value={pfDocument} onChange={setPfDocument} placeholder="000.000.000-00" />
         <TextField label={t("Cartão do SUS (CNS)")} value={pfCnsNumber} onChange={setPfCnsNumber} placeholder="000 0000 0000 0000" />
@@ -798,6 +880,8 @@ export default function App() {
         <TextField label={t("Alergias (ovo, látex, medicamentos)")} value={pfAllergies} onChange={setPfAllergies} placeholder={t("Nenhuma conhecida")} />
         <TextField label={t("Condições médicas")} value={pfConditions} onChange={setPfConditions} placeholder={t("Ex.: diabetes, asma")} />
         <TextField label={t("Contato de emergência")} value={pfEmergency} onChange={setPfEmergency} placeholder={t("Nome e telefone")} />
+          </>
+        )}
       </VaxieBottomSheet>
 
       {/* Importar do App Saúde */}

@@ -13,6 +13,13 @@ export const BOOSTER_RULES: BoosterRule[] = [
   { refId: 'ref-tdap', months: 120, basis: 'Ministério da Saúde (PNI): reforço de dT/dTpa a cada 10 anos na vida adulta.' },
   { refId: 'ref-flu', months: 12, basis: 'Ministério da Saúde (PNI): dose anual em campanha nacional.' },
   { refId: 'ref-pneumo23', months: 60, basis: 'Ministério da Saúde (PNI): reforço em 5 anos para idosos 60+ institucionalizados ou acamados.' },
+  // Pets: prática veterinária brasileira (Serasa, Gazeta SP, Correio Braziliense) e campanha anual do Ministério da Saúde.
+  // A WSAVA indica intervalos de 3 anos ou mais para as essenciais; o veterinário define, e a pessoa pode sobrescrever.
+  { refId: 'pet-dog-poli', months: 12, basis: 'Prática veterinária brasileira: reforço anual. WSAVA: intervalos de 3 anos ou mais para as essenciais.' },
+  { refId: 'pet-cat-poli', months: 12, basis: 'Prática veterinária brasileira: reforço anual. WSAVA: intervalos de 3 anos ou mais para as essenciais.' },
+  { refId: 'pet-rabies', months: 12, basis: 'Ministério da Saúde: campanha anual de vacinação antirrábica de cães e gatos.' },
+  { refId: 'pet-dog-gripe', months: 12, basis: 'Reforço anual após o protocolo inicial (Correio Braziliense, jan/2026).' },
+  { refId: 'pet-dog-giardia', months: 12, basis: 'Reforço anual (Correio Braziliense, jan/2026).' },
 ];
 
 /**

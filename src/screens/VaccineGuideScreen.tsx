@@ -2,31 +2,35 @@ import React, { useMemo, useState } from "react";
 import { ShieldCheck } from "@phosphor-icons/react";
 import { EmptyState, List, ListItem } from "../ds";
 import { VaxieSearchInput } from "../components/vaxie";
+import { petCatalogFor } from "../data/petVaccines";
 import { VACCINE_REFERENCES } from "../data/susSchedule";
 import { useVaxie } from '../state/vaxieStore';
 
 export const VaccineGuideScreen: React.FC<{
   onSelectVaccine: (name: string) => void;
 }> = ({ onSelectVaccine }) => {
-  const { t } = useVaxie();
+  const { t, activeProfile } = useVaxie();
   const [query, setQuery] = useState("");
+  const catalog = activeProfile.species ? petCatalogFor(activeProfile.species) : VACCINE_REFERENCES;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return VACCINE_REFERENCES;
-    return VACCINE_REFERENCES.filter(
+    if (!q) return catalog;
+    return catalog.filter(
       (v) =>
         v.name.toLowerCase().includes(q) ||
         t(v.name).toLowerCase().includes(q) ||
         t(v.summary).toLowerCase().includes(q) ||
         v.protectsAgainst.some((d) => d.toLowerCase().includes(q) || t(d).toLowerCase().includes(q)),
     );
-  }, [query, t]);
+  }, [query, t, catalog]);
 
   return (
     <div className="vx-page">
       <p className="vx-text">
-        {t("Entenda o que cada vacina do SUS (PNI) e da OMS previne, quais doenças evita e seus cuidados.")}
+        {activeProfile.species
+          ? t("Entenda o que cada vacina de cães e gatos previne e quais são os cuidados. Conteúdo não revisado por veterinário.")
+          : t("Entenda o que cada vacina do SUS (PNI) e da OMS previne, quais doenças evita e seus cuidados.")}
       </p>
 
       <VaxieSearchInput

@@ -1,4 +1,5 @@
 import type { SusVaccineItem, VaccineReferenceInfo } from '../types/vaxie';
+import { PET_VACCINE_REFERENCES } from './petVaccines';
 
 /**
  * Calendário Nacional de Vacinação (PNI / SUS — Ministério da Saúde)
@@ -484,6 +485,10 @@ function normalizeName(text: string): string {
  * depois o nome exato e por fim o nome contido no outro. Sem acerto, devolve undefined.
  */
 export function resolveVaccineReference(name: string): VaccineReferenceInfo | undefined {
+  // Vacinas de pets: só por nome exato, para não cruzar com o banco humano.
+  const petName = normalizeName(name);
+  const pet = PET_VACCINE_REFERENCES.find((r) => normalizeName(r.name) === petName);
+  if (pet) return pet;
   const byAlias = NAME_TO_REFERENCE_ID[name];
   if (byAlias) return VACCINE_REFERENCES.find((r) => r.id === byAlias);
   const n = normalizeName(name);

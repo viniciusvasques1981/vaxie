@@ -2,6 +2,8 @@ import type { DoseOption } from '../components/vaxie';
 
 export type ProfileRole = 'titular' | 'dependent' | 'patient';
 export type LifeStage = 'child' | 'adolescent' | 'adult' | 'pregnant' | 'elderly';
+/** Espécie de um perfil de animal de estimação. */
+export type PetSpecies = 'dog' | 'cat';
 
 export interface HealthData {
   bloodType?: string;
@@ -20,6 +22,8 @@ export interface VaxieProfile {
   role: ProfileRole;
   lifeStage: LifeStage;
   avatarUrl?: string;
+  /** Presente só em perfis de pet (cão ou gato); ausente em perfis de pessoas. */
+  species?: PetSpecies;
   health?: HealthData;
   /** Esquema da infância: false = pendente no cadastro inicial; true = salvo ou dispensado (não exibir mais). */
   scheduleReviewed?: boolean;
