@@ -23,7 +23,6 @@ import {
   IconButton,
   List,
   ListItem,
-  Loading,
   TextField,
   ToastRegion,
   Toggle,
@@ -31,13 +30,11 @@ import {
 } from './ds';
 import {
   DoseOption,
-  HealthCenterCard,
   VaxieAvatarField,
   VaxieBottomSheet,
   VaxieChoice,
   VaxieDoseSelector,
   VaxiePhotoCaptureButton,
-  VaxieSearchInput,
   VaxieVaccinePicker,
   findVaccineReference,
   initialsOf,
@@ -53,7 +50,7 @@ import { ReminderScreen } from './screens/ReminderScreen';
 import { TravelScreen } from './screens/TravelScreen';
 import { VaccineGuideScreen } from './screens/VaccineGuideScreen';
 import { exportLgpdJson } from './services/exportService';
-import { searchHealthCenters } from './services/healthCenterService';
+import { HealthCenterFinder } from './components/vaxie/HealthCenterFinder';
 import { parseHealthExportFile } from './services/healthImportService';
 import { readVaccineCardOcr } from './services/ocrService';
 import { signOutGoogle } from './services/firebaseService';
@@ -147,9 +144,6 @@ export default function App() {
   const [ocrBusy, setOcrBusy] = useState(false);
 
   // Health Center Finder
-  const [cityQuery, setCityQuery] = useState('');
-  const [centers, setCenters] = useState<HealthCenterResult[]>([]);
-  const [loadingCenters, setLoadingCenters] = useState(false);
   const [selectedCenterForMap, setSelectedCenterForMap] = useState<HealthCenterResult | null>(null);
 
   const handleTravelBack = useCallback((fn: (() => void) | null) => setTravelBack(() => fn), []);
@@ -279,32 +273,6 @@ export default function App() {
       </>
     );
   }
-
-  const handleOpenHealthCenters = async (query = cityQuery) => {
-    setHealthCenterOpen(true);
-    setLoadingCenters(true);
-    try {
-      let lat: number | undefined;
-      let lng: number | undefined;
-      if (!query && navigator.geolocation) {
-        await new Promise<void>((resolve) => {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => {
-              lat = pos.coords.latitude;
-              lng = pos.coords.longitude;
-              resolve();
-            },
-            () => resolve(),
-            { timeout: 3000 },
-          );
-        });
-      }
-      const res = await searchHealthCenters({ lat, lng, cityQuery: query });
-      setCenters(res);
-    } finally {
-      setLoadingCenters(false);
-    }
-  };
 
   const handleOcrPhoto = async (file: File | null) => {
     if (!file) return;
@@ -518,28 +486,7 @@ export default function App() {
 
       {/* Buscar posto de saúde */}
       <VaxieBottomSheet open={healthCenterOpen} onClose={() => setHealthCenterOpen(false)} title={t('findHealthCenter')}>
-        <VaxieSearchInput
-          value={cityQuery}
-          onChange={setCityQuery}
-          placeholder={t("Buscar UBS por cidade ou bairro")}
-          onSubmit={() => handleOpenHealthCenters(cityQuery)}
-        />
-        {loadingCenters ? (
-          <Loading label={t("Buscando unidades de saúde próximas")} />
-        ) : (
-          centers.map((c) => (
-            <HealthCenterCard
-              key={c.id}
-              name={c.name}
-              address={c.address}
-              distanceLabel={t('{km} km de distância', { km: c.distanceKm })}
-              source={c.source}
-              onMapClick={() => setSelectedCenterForMap(c)}
-              onPhoneClick={c.phone ? () => window.open(`tel:${c.phone}`) : undefined}
-              onEmailClick={c.email ? () => window.open(`mailto:${c.email}`) : undefined}
-            />
-          ))
-        )}
+        {healthCenterOpen ? <HealthCenterFinder onSelectCenterForMap={setSelectedCenterForMap} /> : null}
       </VaxieBottomSheet>
 
       {/* Sobre a vacina */}
@@ -554,7 +501,7 @@ export default function App() {
                 variant="secondary"
                 onClick={() => {
                   setVaccineInfoName(null);
-                  handleOpenHealthCenters();
+                  setHealthCenterOpen(true);
                 }}
               >
                 {t('searchHealthCenter')}

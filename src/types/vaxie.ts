@@ -72,7 +72,16 @@ export interface HealthCenterResult {
   lat: number;
   lng: number;
   source: 'sus' | 'google' | 'osm';
+  /** Tipo de unidade (CNES). Resultados de fontes sem tipo entram como 'ubs'. */
+  kind?: PlaceKind;
+  /** Turnos de atendimento lidos do CNES; ausente quando o CNES não informa. */
+  shifts?: ShiftKey[];
+  /** O nome indica Farmácia Popular / Farmácia do Povo. */
+  popular?: boolean;
 }
+
+export type PlaceKind = 'ubs' | 'upa' | 'hospital' | 'farmacia';
+export type ShiftKey = 'morning' | 'afternoon' | 'night' | 'allday';
 
 export interface VaccineReferenceInfo {
   id: string;
