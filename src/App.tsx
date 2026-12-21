@@ -342,7 +342,7 @@ export default function App() {
       vaccineName: vaccineName.trim(),
       diseaseProtection: disease.trim() || vaccineName.trim(),
       pniCode: REFERENCE_PNI_CODE[VACCINE_REFERENCES.find((r) => r.name === vaccineName.trim())?.id ?? ''],
-      batchNumber: batchNumber.trim(),
+      batchNumber: unknownDate ? '' : batchNumber.trim(),
       appliedDate: unknownDate ? undefined : appliedDate,
       expirationDate: unknownDate ? undefined : expirationDate.trim() || undefined,
       repeatMonths: repeatMonthsChoice,
@@ -521,7 +521,9 @@ export default function App() {
             setDisease(v.disease);
           }}
         />
-        <TextField label={t('batchNumber')} value={batchNumber} onChange={setBatchNumber} placeholder={t("BM-2026-09B")} />
+        {unknownDate ? null : (
+          <TextField label={t('batchNumber')} value={batchNumber} onChange={setBatchNumber} placeholder={t("BM-2026-09B")} />
+        )}
         <Toggle label={t('appliedUnknown')} checked={unknownDate} onChange={setUnknownDate} describedBy="vx-unknown-date-hint" />
         {unknownDate ? (
           <p id="vx-unknown-date-hint" className="vx-caption">{t('appliedUnknownHint')}</p>
