@@ -82,8 +82,7 @@ const LIFE_STAGE_OPTIONS: { id: LifeStage; label: string }[] = [
 
 type ProfileKind = 'human' | PetSpecies;
 
-const KIND_OPTIONS: { id: ProfileKind; label: string }[] = [
-  { id: 'human', label: 'Pessoa' },
+const SPECIES_OPTIONS: { id: PetSpecies; label: string }[] = [
   { id: 'dog', label: 'Cão' },
   { id: 'cat', label: 'Gato' },
 ];
@@ -131,6 +130,7 @@ export default function App() {
   const [clearSheetOpen, setClearSheetOpen] = useState(false);
 
   // Cadastro / Edição de Perfil + Dados de Saúde + Exclusão + Importação iOS/Android
+  const [kindPickerOpen, setKindPickerOpen] = useState(false);
   const [profileFormOpen, setProfileFormOpen] = useState(false);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [profileToDelete, setProfileToDelete] = useState<VaxieProfile | null>(null);
@@ -171,7 +171,7 @@ export default function App() {
 
   const handleTravelBack = useCallback((fn: (() => void) | null) => setTravelBack(() => fn), []);
 
-  const openProfileForm = (profile?: VaxieProfile) => {
+  const openProfileForm = (profile?: VaxieProfile, kind: ProfileKind = 'human') => {
     if (profile) {
       setEditingProfileId(profile.id);
       setPfName(profile.name);
@@ -195,7 +195,7 @@ export default function App() {
       setPfDocument('');
       setPfCnsNumber('');
       setPfAvatar(undefined);
-      setPfKind('human');
+      setPfKind(kind);
       setPfRole('dependent');
       setPfLifeStage('adult');
       setPfBloodType('');
@@ -713,7 +713,7 @@ export default function App() {
         title={t('selectProfile')}
         subtitle={t("Troque de carteira, adicione dependentes ou gerencie a privacidade.")}
         footer={
-          <Button variant="primary" icon={<Plus size={18} />} iconPosition="start" onClick={() => openProfileForm()}>
+          <Button variant="primary" icon={<Plus size={18} />} iconPosition="start" onClick={() => setKindPickerOpen(true)}>
             {t("Cadastrar novo perfil")}
           </Button>
         }
@@ -810,6 +810,36 @@ export default function App() {
         <p className="vx-caption">{t('Projeto de design para portfólio. Não substitui orientação médica.')}</p>
       </VaxieBottomSheet>
 
+      {/* Antes do cadastro: pessoa ou pet */}
+      <VaxieBottomSheet
+        open={kindPickerOpen}
+        onClose={() => setKindPickerOpen(false)}
+        title={t("Quem você vai cadastrar?")}
+      >
+        <List inset label={t("Quem você vai cadastrar?")}>
+          <ListItem
+            icon={<UserCircle size={20} />}
+            title={t("Pessoa")}
+            description={t("Calendário SUS, dados de saúde e viagem")}
+            chevron
+            onClick={() => {
+              setKindPickerOpen(false);
+              openProfileForm(undefined, 'human');
+            }}
+          />
+          <ListItem
+            icon={<PawPrint size={20} />}
+            title={t("Pet")}
+            description={t("Cão ou gato")}
+            chevron
+            onClick={() => {
+              setKindPickerOpen(false);
+              openProfileForm(undefined, 'dog');
+            }}
+          />
+        </List>
+      </VaxieBottomSheet>
+
       {/* Cadastro e edição de perfil */}
       <VaxieBottomSheet
         open={profileFormOpen}
@@ -831,10 +861,10 @@ export default function App() {
           </>
         }
       >
-        {editingProfileId ? null : (
-          <VaxieChoice<ProfileKind>
-            label={t("Quem é?")}
-            options={KIND_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
+        {editingProfileId || pfKind === 'human' ? null : (
+          <VaxieChoice<PetSpecies>
+            label={t("Espécie")}
+            options={SPECIES_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
             value={pfKind}
             onChange={setPfKind}
           />
