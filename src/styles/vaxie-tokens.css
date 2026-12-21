@@ -945,6 +945,67 @@
   max-width: 100%;
 }
 
+/* Calendário compacto: mês em células pequenas; o toque expande */
+.vx-cal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.vx-cal.is-compact .vx-cal-body {
+  cursor: pointer;
+}
+
+.vx-cal.is-compact .pm-cal {
+  gap: var(--space-1);
+}
+
+.vx-cal.is-compact .pm-cal-cell {
+  height: 28px;
+}
+
+.vx-cal.is-compact .pm-cal-day {
+  height: 26px;
+  max-width: 26px;
+  font: var(--text-caption);
+}
+
+.vx-cal.is-compact .pm-cal-dots {
+  bottom: 1px;
+}
+
+.vx-cal.is-compact .pm-cal-wd {
+  padding: 0;
+}
+
+.vx-cal-toggle {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: var(--text-caption);
+  cursor: pointer;
+}
+
+.vx-cal-chevron {
+  transition: transform 160ms ease;
+}
+
+.vx-cal-toggle[aria-expanded='true'] .vx-cal-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-cal-chevron {
+    transition: none;
+  }
+}
+
 /* Toasts centralizados vindos do topo da tela */
 @keyframes vx-toast-down {
   from {

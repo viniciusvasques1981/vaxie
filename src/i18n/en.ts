@@ -105,6 +105,8 @@ export const EN: Record<string, string> = {
   "Dose única": "Single dose",
   "Sem validade": "No expiry",
   "Vencida": "Expired",
+  "Expandir calendário": "Expand calendar",
+  "Recolher calendário": "Collapse calendar",
   "Vence em breve": "Expires soon",
   "No prazo": "On schedule",
   "Nenhum vencimento ou reforço registrado. Informe a validade ao registrar a vacina para acompanhar os prazos aqui.": "No expiry or booster recorded. Enter the expiry date when logging a vaccine to track deadlines here.",
