@@ -672,6 +672,14 @@
   background: var(--vx-brand-gradient-strong);
 }
 
+/* Cartão do passaporte: vidro leve com blur de 4px */
+.vx-container.is-passport {
+  background: var(--vx-passport-glass);
+  border: var(--border-1) solid var(--vx-glass-border);
+  -webkit-backdrop-filter: var(--vx-box-glass-filter);
+  backdrop-filter: var(--vx-box-glass-filter);
+}
+
 .vx-shell .pm-btn-primary {
   box-shadow: var(--vx-elev-1);
 }
@@ -715,6 +723,7 @@
   --vx-box-glass-title: var(--vaxie-teal-800);
   --vx-box-glass-text: #1f2f2f; /* [derivado] texto corrido sobre a caixa de vidro */
   --vx-box-glass-filter: blur(4px);
+  --vx-passport-glass: linear-gradient(203deg, rgba(38, 105, 110, 0.88) -7%, rgba(29, 82, 86, 0.92) 109%); /* teal-700 → teal-800, levemente translúcido; branco mantém 4,5:1 sobre o fundo claro */
 }
 
 [data-theme="dark"] {

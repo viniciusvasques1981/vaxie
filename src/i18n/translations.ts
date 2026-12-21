@@ -24,6 +24,7 @@ export const TRANSLATIONS: Record<Locale, Record<string, string>> = {
     seeMore: 'Ver mais...',
     reminderTitle: 'Calendário PNI',
     expiryAlerts: 'Vencimentos e reforços',
+    alertsTitle: 'Alertas e Reforços',
     nextDoses: 'Próximas doses',
     addToCalendar: 'Salvar no Calendário (.ics)',
     searchHealthCenter: 'Buscar Posto de Saúde',

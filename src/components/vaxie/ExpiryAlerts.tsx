@@ -7,11 +7,12 @@ type CalendarEvent = Types.CalendarEvent;
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
-function computeUrgency(expirationDate: string): {
+export function computeUrgency(expirationDate?: string): {
   urgency: ReminderUrgency;
   progress: number;
   statusText: string;
 } {
+  if (!expirationDate) return { urgency: 'single', progress: 100, statusText: 'Dose única' };
   const exp = new Date(expirationDate);
   if (Number.isNaN(exp.getTime())) return { urgency: 'single', progress: 100, statusText: 'Sem validade' };
 
@@ -24,7 +25,7 @@ function computeUrgency(expirationDate: string): {
   return { urgency: 'ok', progress: 92, statusText: `Vence em ${months} ${months === 1 ? 'mês' : 'meses'}` };
 }
 
-const TONE_BY_URGENCY: Record<ReminderUrgency, CalendarEvent['tone']> = {
+export const TONE_BY_URGENCY: Record<ReminderUrgency, CalendarEvent['tone']> = {
   expired: 'alert',
   warning: 'watch',
   ok: 'ok',

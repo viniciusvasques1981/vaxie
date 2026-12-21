@@ -66,7 +66,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
   const initials = initialsOf(name);
 
   return (
-    <article className="vx-container is-brand">
+    <article className="vx-container is-brand is-passport">
       {/* Cabeçalho unificado Vaxie + SUS */}
       <div className="vx-row">
         <Avatar name={name} initials={initials} src={avatarUrl} size="lg" />
