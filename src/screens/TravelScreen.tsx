@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowSquareOut,
   CheckCircle,
   GlobeHemisphereWest,
   Info,
@@ -10,10 +11,11 @@ import {
 } from '@phosphor-icons/react';
 import { Avatar, Button, EmptyState, List, ListItem, SectionHeader } from '../ds';
 import { VaxieScene, VaxieSearchInput } from '../components/vaxie';
+import { ROUTINE_BEFORE_TRAVEL, TRAVEL_SOURCE_LINKS, YF_LIST_SOURCE } from '../data/travelSources';
 import { fetchAllCountries } from '../services/travelService';
 import { useVaxie } from '../state/vaxieStore';
 import type { CountryTravelRule, VaccineRecord } from '../types/vaxie';
-import { intlTag } from '../i18n/format';
+import { formatDate, intlTag } from '../i18n/format';
 
 const REGIONS = [
   'North America',
@@ -221,23 +223,41 @@ export const TravelScreen: React.FC<{
             <h2 className="vx-title is-grow">{countryName(selectedCountry)}</h2>
           </div>
           <p className="vx-caption">
-            <Info size={14} aria-hidden="true" /> {t(selectedCountry.quarantineNote)}
+            <Info size={14} aria-hidden="true" />{' '}
+            {selectedCountry.yellowFeverRisk
+              ? t('O país consta na lista da OMS de risco de febre amarela. Pode haver exigência do CIVP e recomendação da vacina para áreas de risco.')
+              : t('O país não consta na lista da OMS de risco de febre amarela usada pelo app. Isso não afasta exigências de entrada nem outros riscos.')}
           </p>
+          <p className="vx-caption">{t('Fonte da lista de febre amarela: {source}. Confirme sempre nas fontes oficiais abaixo antes de viajar.', { source: t(YF_LIST_SOURCE.label) })} {t('Atualizado em {date} (revisado em {rev}).', { date: formatDate(YF_LIST_SOURCE.updatedAt, locale), rev: formatDate(YF_LIST_SOURCE.revisedAt, locale) })}</p>
         </div>
 
-        {selectedCountry.mandatory.length > 0 ? (
+        {selectedCountry.yellowFeverRisk ? (
           <section className="vx-section">
-            <SectionHeader title={t('mandatory')} />
-            {renderRequirements(selectedCountry.mandatory)}
+            <SectionHeader title={t('Febre amarela (país em risco)')} />
+            {renderRequirements(['Febre amarela'])}
           </section>
         ) : null}
 
-        {selectedCountry.recommended.length > 0 ? (
-          <section className="vx-section">
-            <SectionHeader title={t('recommended')} />
-            {renderRequirements(selectedCountry.recommended)}
-          </section>
-        ) : null}
+        <section className="vx-section">
+          <SectionHeader title={t('Rotina antes de qualquer viagem (CDC)')} />
+          {renderRequirements(ROUTINE_BEFORE_TRAVEL)}
+        </section>
+
+        <section className="vx-section">
+          <SectionHeader title={t('Consulte as fontes oficiais')} />
+          <List inset label={t('Fontes oficiais')}>
+            {TRAVEL_SOURCE_LINKS.map((link) => (
+              <ListItem
+                key={link.id}
+                icon={<ArrowSquareOut size={20} />}
+                title={t(link.title)}
+                description={`${t(link.description)} ${link.updatedAt ? t('Atualizado em {date}', { date: formatDate(link.updatedAt, locale) }) : t('Consulta ao vivo, sem data fixa')}`}
+                chevron
+                onClick={() => window.open(link.url, '_blank', 'noopener,noreferrer')}
+              />
+            ))}
+          </List>
+        </section>
 
         <div className="vx-actions">
           <Button
