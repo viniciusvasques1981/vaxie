@@ -1160,3 +1160,204 @@ body .pm-toast.is-leaving {
   opacity: 0.4;
 }
 .vx-dot[aria-current='true']::before { background: var(--vaxie-teal-500); opacity: 1; }
+
+/* ---------- Introdução (3 telas antes do login) ---------- */
+
+.vx-intro {
+  --vx-intro-fade: 450ms;
+  --vx-intro-photo: 1.1s; /* a foto aparece sozinha antes do cartão */
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: #142626;
+}
+
+.vx-intro-top {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--size-page-margin-block-mobile) + var(--vaxie-safe-top));
+  left: var(--size-page-margin-mobile);
+  right: var(--size-page-margin-mobile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: vx-intro-fade-in 600ms ease-out var(--vx-intro-photo) both;
+}
+
+.vx-intro-skip {
+  position: absolute;
+  right: calc(var(--space-2) * -1);
+  min-width: var(--size-touch-min);
+  min-height: var(--size-touch-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: var(--text-label);
+  text-shadow: 0 1px 6px rgba(20, 38, 38, 0.55);
+  cursor: pointer;
+}
+
+.vx-intro-skip:focus-visible,
+.vx-intro-next:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.vx-intro-slide {
+  position: absolute;
+  inset: 0;
+  animation: vx-intro-fade-in 700ms ease-out both;
+}
+
+/* A tela inteira (foto e cartão) some em fade; a animação de saída substitui a de entrada */
+.vx-intro-slide.is-leaving {
+  animation: vx-intro-fade-out var(--vx-intro-fade) ease-in both;
+}
+
+.vx-intro-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.vx-intro-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.06);
+  animation: vx-intro-drift 7s ease-out both;
+}
+
+.vx-intro-card {
+  position: absolute;
+  z-index: 2;
+  left: var(--size-page-margin-mobile);
+  right: var(--size-page-margin-mobile);
+  bottom: calc(var(--size-page-margin-mobile) + var(--vaxie-safe-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: rgba(255, 177, 82, 0.9);
+  border-radius: var(--radius-xl);
+  color: var(--vaxie-amber-900);
+  box-shadow: var(--vx-elev-1);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: vx-intro-card-in 700ms var(--motion-ease-standard, cubic-bezier(.2, 0, 0, 1)) var(--vx-intro-photo) both;
+}
+
+.vx-intro-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.vx-intro-dots {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.vx-intro-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vaxie-amber-900);
+  opacity: 0.28;
+}
+
+.vx-intro-dot.is-active {
+  opacity: 1;
+}
+
+.vx-intro-title {
+  margin: 0;
+  font: var(--text-title-page);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--vaxie-amber-900);
+}
+
+.vx-intro-body {
+  margin: 0;
+  font: var(--text-body);
+  color: var(--vaxie-amber-900);
+}
+
+.vx-intro-next {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--size-touch-min);
+  min-height: var(--size-touch-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--vaxie-amber-900);
+  cursor: pointer;
+}
+
+.vx-intro-next.is-last {
+  padding: 0 var(--space-4);
+  background: var(--vaxie-amber-900);
+  color: #ffffff;
+}
+
+.vx-intro-next-label {
+  font: var(--text-label);
+}
+
+/* O texto e o botão entram em sequência dentro do cartão */
+.vx-intro-title,
+.vx-intro-body,
+.vx-intro-next {
+  animation: vx-intro-rise 500ms ease-out both;
+}
+.vx-intro-title { animation-delay: calc(var(--vx-intro-photo) + 250ms); }
+.vx-intro-body { animation-delay: calc(var(--vx-intro-photo) + 380ms); }
+.vx-intro-next { animation-delay: calc(var(--vx-intro-photo) + 520ms); }
+
+@keyframes vx-intro-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vx-intro-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes vx-intro-drift {
+  from { transform: scale(1.14); }
+  to { transform: scale(1.06); }
+}
+
+@keyframes vx-intro-card-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vx-intro-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-intro-top,
+  .vx-intro-slide,
+  .vx-intro-img,
+  .vx-intro-card,
+  .vx-intro-title,
+  .vx-intro-body,
+  .vx-intro-next {
+    animation: none;
+  }
+}
