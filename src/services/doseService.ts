@@ -20,6 +20,12 @@ export function suggestDose(vaccineName: string, profileRecords: VaccineRecord[]
 }
 
 /**
+ * Intervalo até a 2ª dose, nas séries em que a bula ou o Ministério da Saúde fixam um.
+ * Qdenga (Takeda): 2 doses com 3 meses de intervalo (Anvisa, RE 661/2023).
+ */
+const SERIES_INTERVAL_MONTHS: Record<string, number> = { 'ref-dng': 3 };
+
+/**
  * Data do próximo reforço: data da aplicação + intervalo (escolha da pessoa ou regra da vacina).
  * Sem data da aplicação, ou sem intervalo, não há reforço a calcular.
  */
@@ -27,8 +33,12 @@ export function suggestBoosterDate(
   vaccineName: string,
   appliedDate: string | undefined,
   repeatMonths: number | undefined,
+  dose?: DoseOption,
 ): string | undefined {
   if (!appliedDate) return undefined;
+  const refId = resolveVaccineReference(vaccineName)?.id;
+  const gap = refId && dose === 'dose 1' && repeatMonths === undefined ? SERIES_INTERVAL_MONTHS[refId] : undefined;
+  if (gap) return addMonths(appliedDate, gap);
   const months = repeatMonthsFor({ vaccineName, repeatMonths } as VaccineRecord);
   return months ? addMonths(appliedDate, months) : undefined;
 }

@@ -41,7 +41,7 @@ export const PT_KEYED: Record<string, string> = {
     diseaseProtection: 'Doença protegida',
     vaccineName: 'Nome da vacina',
     batchNumber: 'Número do lote',
-    expirationTime: 'Validade / Próximo reforço',
+    expirationTime: 'Próxima dose / reforço',
     appliedAt: 'Data da aplicação',
     appliedUnknown: 'Não sei a data da aplicação',
     appliedUnknownHint: 'A vacina entra no passaporte sem data. Você pode editar depois.',
