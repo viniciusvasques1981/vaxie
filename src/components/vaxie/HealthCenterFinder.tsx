@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Compass, MapPin } from '@phosphor-icons/react';
-import { Button, Dropdown, Loading } from '../../ds';
+import { Compass, MapPin, SlidersHorizontal } from '@phosphor-icons/react';
+import { Button, Chip, Dropdown, IconButton, Loading } from '../../ds';
 import { HealthCenterCard } from './HealthCenterCard';
+import { VaxieBottomSheet } from './VaxieBottomSheet';
 import { VaxieChoice } from './VaxieChoice';
 import { VaxieSearchInput } from './VaxieSearchInput';
 import {
@@ -84,6 +85,7 @@ export const HealthCenterFinder: React.FC<{
   const [fromCenter, setFromCenter] = useState(false);
   const [visible, setVisible] = useState(PAGE);
   const requestId = useRef(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Estados e posição inicial: GPS (se permitido) > última escolha > Belo Horizonte
   useEffect(() => {
@@ -211,104 +213,136 @@ export const HealthCenterFinder: React.FC<{
     ),
   }));
 
+  const summaryKinds = kinds.length === 1 ? kindItems.find((k) => k.value === kinds[0])?.label ?? '' : t('{n} tipos', { n: kinds.length });
+  const activeFilters =
+    (kinds.length === 1 && kinds[0] === 'ubs' ? 0 : 1) + (sort === 'near' ? 0 : 1) + (ibge === DEFAULT_PLACE.ibge ? 0 : 1);
+
   return (
     <div className="vx-page">
-      <div className="vx-container is-tint">
-        <div className="vx-row">
-          {loading ? (
-            <Compass size={18} weight="bold" color="var(--vaxie-teal-600)" />
-          ) : (
-            <MapPin size={18} weight="fill" color="var(--vaxie-teal-600)" />
-          )}
-          <span className="vx-text is-grow">
-            {loading
-              ? t('Buscando unidades de saúde próximas')
-              : municipio
-                ? t('{n} locais em {city}, {uf}', { n: shown.length, city: municipio.nome, uf })
-                : t('Escolha o estado e a cidade.')}
-          </span>
+      <div className="vx-row">
+        <div className="is-grow">
+          <VaxieSearchInput
+            value={filterText}
+            onChange={setFilterText}
+            placeholder={t('Filtrar por nome ou bairro')}
+            ariaLabel={t('Filtrar os resultados por nome ou bairro')}
+          />
         </div>
+        <IconButton
+          icon={<SlidersHorizontal size={20} weight={activeFilters > 0 ? 'fill' : 'regular'} />}
+          label={t('Filtros')}
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen(true)}
+        />
       </div>
 
-      <div className="vx-stack">
-        <Dropdown
-          block
-          label={t('Estado')}
-          mode="list"
-          items={estados.map((e) => ({ value: e.sigla, label: `${e.nome} (${e.sigla})` }))}
-          value={uf}
-          onChange={(v) => {
-            if (typeof v === 'string') {
-              setUf(v);
-              setIbge('');
-              setItems([]);
-              setEditingCity(true);
-            }
-          }}
-        />
+      <p className="vx-caption" role="status">
+        {loading ? <Compass size={14} aria-hidden="true" /> : <MapPin size={14} aria-hidden="true" />}{' '}
+        {loading
+          ? t('Buscando unidades de saúde próximas')
+          : municipio
+            ? t('{n} locais em {city}, {uf}', { n: shown.length, city: municipio.nome, uf }) +
+              ` · ${t(sort === 'near' ? 'Mais próximas' : 'Abertas agora')} · ${summaryKinds}`
+            : t('Escolha o estado e a cidade.')}
+      </p>
 
-        {municipio && !editingCity ? (
-          <div className="vx-row">
-            <div className="is-grow">
-              <span className="vx-label">{t('Cidade')}</span>
-              <h3 className="vx-heading">{municipio.nome}</h3>
-            </div>
-            <Button variant="ghost" onClick={() => setEditingCity(true)}>
-              {t('Trocar cidade')}
-            </Button>
-          </div>
-        ) : (
-          <div className="vx-stack">
-            <VaxieSearchInput
-              value={cityText}
-              onChange={setCityText}
-              placeholder={t('Digite o nome da cidade')}
-              ariaLabel={t('Buscar cidade')}
-            />
-            {cityMatches.map((m) => (
-              <Button
-                key={m.id}
-                variant="secondary"
-                onClick={() => {
-                  setIbge(m.id);
-                  setCityText('');
-                  setEditingCity(false);
-                }}
-              >
-                {m.nome}
+      <VaxieBottomSheet
+        open={filtersOpen}
+        title={t('Filtros')}
+        onClose={() => setFiltersOpen(false)}
+        footer={
+          <Button variant="primary" onClick={() => setFiltersOpen(false)}>
+            {t('Ver {n} locais', { n: shown.length })}
+          </Button>
+        }
+      >
+        <div className="vx-stack">
+          <Dropdown
+            block
+            label={t('Estado')}
+            mode="list"
+            items={estados.map((e) => ({ value: e.sigla, label: `${e.nome} (${e.sigla})` }))}
+            value={uf}
+            onChange={(v) => {
+              if (typeof v === 'string') {
+                setUf(v);
+                setIbge('');
+                setItems([]);
+                setEditingCity(true);
+              }
+            }}
+          />
+
+          {municipio && !editingCity ? (
+            <div className="vx-row">
+              <div className="is-grow">
+                <span className="vx-label">{t('Cidade')}</span>
+                <h3 className="vx-heading">{municipio.nome}</h3>
+              </div>
+              <Button variant="ghost" onClick={() => setEditingCity(true)}>
+                {t('Trocar cidade')}
               </Button>
-            ))}
+            </div>
+          ) : (
+            <div className="vx-stack">
+              <VaxieSearchInput
+                value={cityText}
+                onChange={setCityText}
+                placeholder={t('Digite o nome da cidade')}
+                ariaLabel={t('Buscar cidade')}
+              />
+              {cityMatches.map((m) => (
+                <Button
+                  key={m.id}
+                  variant="secondary"
+                  onClick={() => {
+                    setIbge(m.id);
+                    setCityText('');
+                    setEditingCity(false);
+                  }}
+                >
+                  {m.nome}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          <div className="vx-choice">
+            <span className="vx-label">{t('Tipo de local')}</span>
+            <div className="vx-wrap" role="group" aria-label={t('Tipo de local')}>
+              {kindItems.map((k) => {
+                const selected = kinds.includes(k.value);
+                return (
+                  <button
+                    key={k.value}
+                    type="button"
+                    aria-pressed={selected}
+                    className="vx-choice-item"
+                    onClick={() =>
+                      setKinds((cur) => {
+                        const next = cur.includes(k.value) ? cur.filter((x) => x !== k.value) : [...cur, k.value];
+                        return next.length ? next : cur;
+                      })
+                    }
+                  >
+                    <Chip selected={selected} label={k.label} />
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        )}
 
-        <Dropdown
-          block
-          mode="multi"
-          label={t('Tipo de local')}
-          items={kindItems}
-          value={kinds}
-          onChange={(v) => {
-            if (Array.isArray(v)) setKinds(v.length ? (v as PlaceKind[]) : ['ubs']);
-          }}
-        />
-
-        <VaxieChoice<SortMode>
-          label={t('Ordenar por')}
-          options={[
-            { id: 'near', label: t('Mais próximas') },
-            { id: 'open', label: t('Abertas agora') },
-          ]}
-          value={sort}
-          onChange={setSort}
-        />
-
-        <VaxieSearchInput
-          value={filterText}
-          onChange={setFilterText}
-          placeholder={t('Filtrar por nome ou bairro')}
-          ariaLabel={t('Filtrar os resultados por nome ou bairro')}
-        />
-      </div>
+          <VaxieChoice<SortMode>
+            label={t('Ordenar por')}
+            options={[
+              { id: 'near', label: t('Mais próximas') },
+              { id: 'open', label: t('Abertas agora') },
+            ]}
+            value={sort}
+            onChange={setSort}
+          />
+        </div>
+      </VaxieBottomSheet>
 
       {origin === 'fallback' && !loading ? (
         <p className="vx-caption">
