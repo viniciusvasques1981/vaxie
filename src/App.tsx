@@ -48,6 +48,7 @@ import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { PassportScreen } from './screens/PassportScreen';
 import { PniScreen } from './screens/PniScreen';
+import { ReminderScreen } from './screens/ReminderScreen';
 import { TravelScreen } from './screens/TravelScreen';
 import { VaccineGuideScreen } from './screens/VaccineGuideScreen';
 import { exportLgpdJson } from './services/exportService';
@@ -101,6 +102,7 @@ export default function App() {
 
   const toasts = useToasts();
   const [tab, setTab] = useState<VaxieTab>('passport');
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const [travelBack, setTravelBack] = useState<(() => void) | null>(null);
 
   // Todos os modais/drawers são Bottom Sheets vindos da base da tela
@@ -370,8 +372,9 @@ export default function App() {
       }
     : null;
 
-  const headerTitle =
-    tab === 'passport'
+  const headerTitle = alertsOpen
+    ? t('alertsTitle')
+    : tab === 'passport'
       ? t('passportTitle')
       : tab === 'reminder'
         ? t('reminderTitle')
@@ -390,12 +393,13 @@ export default function App() {
   ];
 
   const goToTab = (id: string) => {
+    setAlertsOpen(false);
     setTab(id as VaxieTab);
     window.scrollTo({ top: 0 });
   };
 
-  const showFab = tab === 'passport' || tab === 'reminder';
-  const showBack = tab === 'travel' && travelBack !== null;
+  const showFab = alertsOpen || tab === 'passport' || tab === 'reminder';
+  const showBack = alertsOpen || (tab === 'travel' && travelBack !== null);
 
   return (
     <div className="vx-shell">
@@ -404,7 +408,7 @@ export default function App() {
       <div className="vx-app">
         <AppHeader
           title={headerTitle}
-          onBack={showBack ? () => travelBack?.() : undefined}
+          onBack={showBack ? () => (alertsOpen ? setAlertsOpen(false) : travelBack?.()) : undefined}
           leading={
             showBack ? undefined : (
               <IconButton
@@ -420,13 +424,21 @@ export default function App() {
               variant="ghost"
               label="Notificações"
               icon={<Bell size={22} />}
-              onClick={() => toasts.push({ title: `${activeProfile.name}: ${t('offlineReady')}`, tone: 'info' })}
+              onClick={() => setAlertsOpen(true)}
             />
           }
         />
 
         <main>
-          {tab === 'passport' ? (
+          {alertsOpen ? (
+            <ReminderScreen
+              onFindHealthCenter={() => goToTab('centers')}
+              onSelectVaccineInfo={setVaccineInfoName}
+              onAddVaccine={() => setRegisterOpen(true)}
+            />
+          ) : null}
+
+          {!alertsOpen && tab === 'passport' ? (
             <PassportScreen
               onSelectVaccine={setVaccineInfoName}
               onAddVaccine={() => setRegisterOpen(true)}
@@ -434,15 +446,15 @@ export default function App() {
             />
           ) : null}
 
-          {tab === 'reminder' ? (
+          {!alertsOpen && tab === 'reminder' ? (
             <PniScreen onSelectVaccine={setVaccineInfoName} />
           ) : null}
 
-          {tab === 'guide' ? <VaccineGuideScreen onSelectVaccine={setVaccineInfoName} /> : null}
+          {!alertsOpen && tab === 'guide' ? <VaccineGuideScreen onSelectVaccine={setVaccineInfoName} /> : null}
 
-          {tab === 'centers' ? <HealthCentersScreen onSelectCenterForMap={setSelectedCenterForMap} /> : null}
+          {!alertsOpen && tab === 'centers' ? <HealthCentersScreen onSelectCenterForMap={setSelectedCenterForMap} /> : null}
 
-          {tab === 'travel' ? (
+          {!alertsOpen && tab === 'travel' ? (
             <TravelScreen
               onFindHealthCenter={() => goToTab('centers')}
               onSelectVaccineInfo={setVaccineInfoName}
