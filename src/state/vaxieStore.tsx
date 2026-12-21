@@ -42,6 +42,7 @@ interface VaxieContextValue extends PersistedState {
   updateProfile: (id: string, patch: Partial<Omit<VaxieProfile, 'id'>>) => void;
   removeProfile: (id: string) => boolean;
   addRecord: (record: Omit<VaccineRecord, 'id' | 'resourceType' | 'status'>) => void;
+  addRecords: (records: Omit<VaccineRecord, 'id' | 'resourceType' | 'status'>[]) => void;
   removeRecord: (id: string) => void;
   clearAllLocalData: () => void;
 }
@@ -164,6 +165,22 @@ export const VaxieProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           ...s.records,
         ],
       })),
+    addRecords: (recs) =>
+      setState((s) => {
+        const stamp = Date.now();
+        return {
+          ...s,
+          records: [
+            ...recs.map((rec, i) => ({
+              ...rec,
+              id: `rec-${stamp}-${i}`,
+              resourceType: 'Immunization' as const,
+              status: 'completed' as const,
+            })),
+            ...s.records,
+          ],
+        };
+      }),
     removeRecord: (id) =>
       setState((s) => ({ ...s, records: s.records.filter((r) => r.id !== id) })),
     clearAllLocalData: () => {
