@@ -105,6 +105,8 @@ export const ES: Record<string, string> = {
   "Dose única": "Dosis única",
   "Sem validade": "Sin vencimiento",
   "Vencida": "Vencida",
+  "Expandir calendário": "Expandir calendario",
+  "Recolher calendário": "Contraer calendario",
   "Vence em breve": "Vence pronto",
   "No prazo": "Al día",
   "Nenhum vencimento ou reforço registrado. Informe a validade ao registrar a vacina para acompanhar os prazos aqui.": "Ningún vencimiento o refuerzo registrado. Indica el vencimiento al registrar la vacuna para seguir los plazos aquí.",

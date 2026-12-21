@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { CaretDown } from '@phosphor-icons/react';
 import { Calendar, SectionHeader, type Types } from '../../ds';
 import type { VaccineRecord } from '../../types/vaxie';
 import { VaccineReminderCard, type ReminderUrgency } from './VaccineReminderCard';
@@ -71,6 +72,42 @@ export function boosterEvents(boosters: Booster[], t: Translate): Record<string,
   return byDay;
 }
 
+/** Calendário compacto (o mês em células pequenas); o toque expande para o tamanho completo. */
+const CollapsibleCalendar: React.FC<{ events: Record<string, CalendarEvent[]> }> = ({ events }) => {
+  const { t } = useVaxie();
+  const [open, setOpen] = useState(false);
+  const label = open ? t("Recolher calendário") : t("Expandir calendário");
+  return (
+    <div className={`vx-cal${open ? '' : ' is-compact'}`}>
+      {/* O toque na grade compacta expande; o botão abaixo cobre teclado e leitor de tela. */}
+      <div className="vx-cal-body" onClick={
+          open
+            ? undefined
+            : (e) => {
+                if ((e.target as HTMLElement).closest('.pm-cal-grid')) setOpen(true);
+              }
+        }>
+        <Calendar
+          events={events}
+          legend={
+            open
+              ? [
+                  { tone: 'alert', label: t("Vencida") },
+                  { tone: 'watch', label: t("Vence em breve") },
+                  { tone: 'ok', label: t("No prazo") },
+                ]
+              : undefined
+          }
+        />
+      </div>
+      <button type="button" className="vx-cal-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <CaretDown size={16} className="vx-cal-chevron" aria-hidden="true" />
+        <span>{label}</span>
+      </button>
+    </div>
+  );
+};
+
 export interface ExpiryAlertsProps {
   records: VaccineRecord[];
   title: string;
@@ -94,6 +131,7 @@ export const ExpiryAlerts: React.FC<ExpiryAlertsProps> = ({
       <SectionHeader title={title} />
       {boosters.length > 0 ? (
         <>
+          <CollapsibleCalendar events={events} />
           {boosters.map((b) => {
             const rec = b.record;
             const { urgency, progress, statusText } = boosterStatus(b, t);
@@ -109,14 +147,6 @@ export const ExpiryAlerts: React.FC<ExpiryAlertsProps> = ({
               />
             );
           })}
-          <Calendar
-            events={events}
-            legend={[
-              { tone: 'alert', label: t("Vencida") },
-              { tone: 'watch', label: t("Vence em breve") },
-              { tone: 'ok', label: t("No prazo") },
-            ]}
-          />
         </>
       ) : (
         <p className="vx-caption">
