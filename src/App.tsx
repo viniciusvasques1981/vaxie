@@ -821,7 +821,6 @@ export default function App() {
             }}
           />
         </List>
-        <p className="vx-caption">{t('Projeto de design para portfólio. Não substitui orientação médica.')}</p>
       </VaxieBottomSheet>
 
       {/* Antes do cadastro: pessoa ou pet */}
