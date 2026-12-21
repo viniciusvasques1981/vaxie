@@ -21,6 +21,8 @@ export interface VaxieProfile {
   lifeStage: LifeStage;
   avatarUrl?: string;
   health?: HealthData;
+  /** Esquema da infância: false = pendente no cadastro inicial; true = salvo ou dispensado (não exibir mais). */
+  scheduleReviewed?: boolean;
 }
 
 /** Compatível com HL7 FHIR Immunization + dados do cartão físico */

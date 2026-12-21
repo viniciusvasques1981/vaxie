@@ -59,6 +59,7 @@ export const FirstProfileSetupScreen: React.FC<{
       avatarUrl,
       role: "titular",
       lifeStage: inferLifeStage(birthDate, pregnant === "yes"),
+      scheduleReviewed: false,
     });
     onCreated?.(name.trim());
   };

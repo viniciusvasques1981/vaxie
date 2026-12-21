@@ -45,6 +45,7 @@ import { REPEAT_OPTIONS } from './data/boosterRules';
 import { REFERENCE_PNI_CODE, VACCINE_REFERENCES, resolveVaccineReference } from './data/susSchedule';
 import { LOCALES, type Locale } from './i18n/translations';
 import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
+import { ScheduleSetupScreen } from './screens/ScheduleSetupScreen';
 import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { PassportScreen } from './screens/PassportScreen';
@@ -303,6 +304,18 @@ export default function App() {
     );
   }
 
+  const scheduleDone = (n: number) =>
+    toasts.push({ title: n > 0 ? t('{n} vacinas salvas no passaporte', { n }) : t('Esquema da infância dispensado'), tone: 'success' });
+
+  if (activeProfile.scheduleReviewed === false && /^(brasil|brazil)$/i.test(activeProfile.country?.trim() ?? '')) {
+    return (
+      <>
+        <ToastRegion toasts={toasts} />
+        <ScheduleSetupScreen onDone={scheduleDone} />
+      </>
+    );
+  }
+
   const handleOcrPhoto = async (file: File | null) => {
     if (!file) return;
     setOcrBusy(true);
@@ -462,7 +475,7 @@ export default function App() {
           ) : null}
 
           {!alertsOpen && tab === 'reminder' ? (
-            <PniScreen onSelectVaccine={setVaccineInfoName} />
+            <PniScreen onSelectVaccine={setVaccineInfoName} onScheduleDone={scheduleDone} />
           ) : null}
 
           {!alertsOpen && tab === 'guide' ? <VaccineGuideScreen onSelectVaccine={setVaccineInfoName} /> : null}
