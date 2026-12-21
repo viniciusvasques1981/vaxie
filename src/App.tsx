@@ -39,6 +39,7 @@ import {
   findVaccineReference,
   initialsOf,
 } from './components/vaxie';
+import { REPEAT_OPTIONS } from './data/boosterRules';
 import { REFERENCE_PNI_CODE, VACCINE_REFERENCES, resolveVaccineReference } from './data/susSchedule';
 import { LOCALES, type Locale } from './i18n/translations';
 import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
@@ -140,6 +141,7 @@ export default function App() {
   const [unknownDate, setUnknownDate] = useState(false);
   const [pickerKey, setPickerKey] = useState(0);
   const [expirationDate, setExpirationDate] = useState('');
+  const [repeatId, setRepeatId] = useState<string>('auto');
   const [dose, setDose] = useState<DoseOption>('dose 1');
   const [ocrBusy, setOcrBusy] = useState(false);
 
@@ -316,6 +318,7 @@ export default function App() {
       batchNumber: batchNumber.trim(),
       appliedDate: unknownDate ? undefined : appliedDate,
       expirationDate: expirationDate.trim() || undefined,
+      repeatMonths: REPEAT_OPTIONS.find((o) => o.id === repeatId)?.months,
       dose,
     });
     setRegisterOpen(false);
@@ -323,6 +326,7 @@ export default function App() {
     setVaccineName('');
     setBatchNumber('');
     setExpirationDate('');
+    setRepeatId('auto');
     setUnknownDate(false);
     setPickerKey((k) => k + 1);
     setAppliedDate(new Date().toISOString().slice(0, 10));
@@ -481,6 +485,13 @@ export default function App() {
           <DatePicker label={t('appliedAt')} value={appliedDate} onChange={setAppliedDate} />
         )}
         <DatePicker label={t('expirationTime')} value={expirationDate} onChange={setExpirationDate} />
+        <VaxieChoice<string>
+          label={t('Repetir a cada')}
+          options={REPEAT_OPTIONS.map((o) => ({ id: o.id, label: t(o.label) }))}
+          value={repeatId}
+          onChange={setRepeatId}
+        />
+        <p className="vx-caption">{t('Automático usa a regra oficial da vacina, quando existe (dT/dTpa 10 anos, gripe anual).')}</p>
         <VaxieDoseSelector value={dose} onChange={setDose} label={t('doseNumber')} />
       </VaxieBottomSheet>
 
