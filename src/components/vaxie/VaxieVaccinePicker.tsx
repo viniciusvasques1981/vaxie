@@ -3,6 +3,7 @@ import { MagnifyingGlass, Plus, Syringe } from '@phosphor-icons/react';
 import { Button, Chip, List, ListItem, TextField } from '../../ds';
 import { VaxieSearchInput } from './VaxieSearchInput';
 import type { VaccineReferenceInfo } from '../../types/vaxie';
+import { useVaxie } from '../../state/vaxieStore';
 
 const MAX_RESULTS = 6;
 
@@ -27,12 +28,18 @@ export function findVaccineReference(
   );
 }
 
-function searchCatalog(catalog: VaccineReferenceInfo[], query: string): VaccineReferenceInfo[] {
+function searchCatalog(
+  catalog: VaccineReferenceInfo[],
+  query: string,
+  t: (key: string) => string,
+): VaccineReferenceInfo[] {
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return [];
   return catalog
     .filter((r) => {
-      const haystack = normalize(`${r.name} ${r.protectsAgainst.join(' ')}`);
+      const haystack = normalize(
+        `${r.name} ${t(r.name)} ${r.protectsAgainst.join(' ')} ${r.protectsAgainst.map((d) => t(d)).join(' ')}`,
+      );
       return tokens.every((tok) => haystack.includes(tok));
     })
     .slice(0, MAX_RESULTS);
@@ -62,6 +69,7 @@ export const VaxieVaccinePicker: React.FC<VaxieVaccinePickerProps> = ({
   disease,
   onChange,
 }) => {
+  const { t } = useVaxie();
   const [query, setQuery] = useState('');
   const [manual, setManual] = useState(false);
 
@@ -69,7 +77,7 @@ export const VaxieVaccinePicker: React.FC<VaxieVaccinePickerProps> = ({
     () => (name ? catalog.find((r) => r.name === name) : undefined),
     [catalog, name],
   );
-  const results = useMemo(() => searchCatalog(catalog, query), [catalog, query]);
+  const results = useMemo(() => searchCatalog(catalog, query, t), [catalog, query, t]);
   const isManual = !selected && (manual || name !== '');
 
   const choose = (ref: VaccineReferenceInfo) => {
@@ -87,17 +95,17 @@ export const VaxieVaccinePicker: React.FC<VaxieVaccinePickerProps> = ({
   if (selected) {
     return (
       <div className="vx-picked">
-        <span className="vx-label">Vacina</span>
-        <h3 className="vx-heading">{selected.name}</h3>
-        <p className="vx-caption">{selected.manufacturer}</p>
-        <span className="vx-label">Protege contra</span>
+        <span className="vx-label">{t("Vacina")}</span>
+        <h3 className="vx-heading">{t(selected.name)}</h3>
+        <p className="vx-caption">{t(selected.manufacturer)}</p>
+        <span className="vx-label">{t("Protege contra")}</span>
         <div className="vx-wrap">
           {selected.protectsAgainst.map((d) => (
-            <Chip key={d} icon="shield-check" label={d} />
+            <Chip key={d} icon="shield-check" label={t(d)} />
           ))}
         </div>
         <Button variant="ghost" icon={<MagnifyingGlass size={18} />} iconPosition="start" onClick={reset}>
-          Trocar vacina
+          {t("Trocar vacina")}
         </Button>
       </div>
     );
@@ -106,10 +114,10 @@ export const VaxieVaccinePicker: React.FC<VaxieVaccinePickerProps> = ({
   if (isManual) {
     return (
       <div className="vx-stack">
-        <TextField label="Nome da vacina" value={name} onChange={(v) => onChange({ name: v, disease })} placeholder="Nome como está na carteirinha" />
-        <TextField label="Doença protegida" value={disease} onChange={(v) => onChange({ name, disease: v })} placeholder="Ex.: Febre amarela" />
+        <TextField label={t("Nome da vacina")} value={name} onChange={(v) => onChange({ name: v, disease })} placeholder={t("Nome como está na carteirinha")} />
+        <TextField label={t("Doença protegida")} value={disease} onChange={(v) => onChange({ name, disease: v })} placeholder={t("Ex.: Febre amarela")} />
         <Button variant="ghost" icon={<MagnifyingGlass size={18} />} iconPosition="start" onClick={reset}>
-          Buscar no banco de vacinas
+          {t("Buscar no banco de vacinas")}
         </Button>
       </div>
     );
@@ -121,24 +129,24 @@ export const VaxieVaccinePicker: React.FC<VaxieVaccinePickerProps> = ({
       <VaxieSearchInput
         value={query}
         onChange={setQuery}
-        placeholder="Buscar vacina ou doença"
-        ariaLabel="Buscar vacina no banco do app, por nome ou doença"
+        placeholder={t("Buscar vacina ou doença")}
+        ariaLabel={t("Buscar vacina no banco do app, por nome ou doença")}
       />
       {trimmed ? (
-        <List inset label="Vacinas encontradas">
+        <List inset label={t("Vacinas encontradas")}>
           {results.map((r) => (
             <ListItem
               key={r.id}
               icon={<Syringe size={20} />}
-              title={r.name}
-              description={r.protectsAgainst.join(', ')}
+              title={t(r.name)}
+              description={r.protectsAgainst.map((d) => t(d)).join(', ')}
               onClick={() => choose(r)}
             />
           ))}
           <ListItem
             icon={<Plus size={20} />}
-            title={results.length === 0 ? `Nenhuma vacina encontrada para “${trimmed}”` : 'Não é nenhuma destas?'}
-            description={`Usar “${trimmed}” como vacina fora do banco`}
+            title={results.length === 0 ? t('Nenhuma vacina encontrada para “{q}”', { q: trimmed }) : t('Não é nenhuma destas?')}
+            description={t('Usar “{q}” como vacina fora do banco', { q: trimmed })}
             onClick={() => {
               setManual(true);
               onChange({ name: trimmed, disease: '' });
@@ -147,7 +155,7 @@ export const VaxieVaccinePicker: React.FC<VaxieVaccinePickerProps> = ({
         </List>
       ) : (
         <Button variant="ghost" onClick={() => setManual(true)}>
-          Não encontrei: informar manualmente
+          {t("Não encontrei: informar manualmente")}
         </Button>
       )}
     </div>

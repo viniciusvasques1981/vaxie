@@ -47,7 +47,7 @@ export const OnboardingScreen: React.FC<{
         <main className="vx-page is-scene">
           <VaxieScene
             image={`${import.meta.env.BASE_URL}img/scene-vaccination.jpg`}
-            alt="Mãe com o filho no colo sendo vacinado por uma enfermeira"
+            alt={t("Mãe com o filho no colo sendo vacinado por uma enfermeira")}
             focus="45% 50%"
             top={
               <span className="vx-wordmark">VAXIE</span>

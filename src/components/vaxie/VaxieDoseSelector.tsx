@@ -1,5 +1,6 @@
 import React from 'react';
 import { VaxieChoice } from './VaxieChoice';
+import { useVaxie } from '../../state/vaxieStore';
 
 export type DoseOption = 'dose 1' | 'dose 2' | 'single dose' | 'booster dose';
 
@@ -21,11 +22,8 @@ export interface VaxieDoseSelectorProps {
   label?: string;
 }
 
-const OPTIONS = (Object.keys(DOSE_LABELS) as DoseOption[]).map((id) => ({
-  id,
-  label: DOSE_LABELS[id],
-}));
-
-export const VaxieDoseSelector: React.FC<VaxieDoseSelectorProps> = ({ value, onChange, label = 'Dose' }) => (
-  <VaxieChoice<DoseOption> options={OPTIONS} value={value} onChange={onChange} label={label} />
-);
+export const VaxieDoseSelector: React.FC<VaxieDoseSelectorProps> = ({ value, onChange, label }) => {
+  const { t } = useVaxie();
+  const options = (Object.keys(DOSE_LABELS) as DoseOption[]).map((id) => ({ id, label: t(DOSE_LABELS[id]) }));
+  return <VaxieChoice<DoseOption> options={options} value={value} onChange={onChange} label={label ?? t('Dose')} />;
+};

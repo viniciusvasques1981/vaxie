@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info, MagnifyingGlass } from '@phosphor-icons/react';
 import { Button, IconButton, ProgressBar } from '../../ds';
+import { useVaxie } from '../../state/vaxieStore';
 
 export type ReminderUrgency = 'expired' | 'warning' | 'ok' | 'single';
 
@@ -27,13 +28,15 @@ export const VaccineReminderCard: React.FC<VaccineReminderCardProps> = ({
   statusText,
   onFindHealthCenter,
   onInfoClick,
-}) => (
+}) => {
+  const { t } = useVaxie();
+  return (
   <article className="vx-container">
     <div className="vx-row">
-      <h3 className="vx-heading is-grow">{vaccineName}</h3>
+      <h3 className="vx-heading is-grow">{t(vaccineName)}</h3>
       <IconButton
         variant="ghost"
-        label={`Sobre ${vaccineName}`}
+        label={t('Sobre {name}', { name: t(vaccineName) })}
         icon={<Info size={20} />}
         onClick={onInfoClick}
       />
@@ -41,7 +44,7 @@ export const VaccineReminderCard: React.FC<VaccineReminderCardProps> = ({
     <ProgressBar
       value={Math.max(4, Math.min(100, progress))}
       label={false}
-      ariaLabel={`${vaccineName}: ${statusText ?? ''}`}
+      ariaLabel={`${t(vaccineName)}: ${statusText ?? ''}`}
       color={URGENCY_COLORS[urgency]}
       fluid
       animate={false}
@@ -50,9 +53,10 @@ export const VaccineReminderCard: React.FC<VaccineReminderCardProps> = ({
       <span className="vx-caption is-grow">{statusText}</span>
       {urgency === 'expired' ? (
         <Button variant="primary" icon={<MagnifyingGlass size={18} />} iconPosition="start" onClick={onFindHealthCenter}>
-          Buscar posto
+          {t("Buscar posto")}
         </Button>
       ) : null}
     </div>
   </article>
-);
+  );
+};

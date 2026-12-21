@@ -4,11 +4,13 @@ import { IconButton, List, ListItem, Tag } from '../../ds';
 import {
   PNI_TIMELINE_2026,
   calcAgeMonths,
+  formatAge,
   findActiveMilestoneId,
   type PniTimelineMilestone,
 } from '../../data/pniTimeline';
 import type { LifeStage, VaccineRecord } from '../../types/vaxie';
 import { VaxieChoice } from './VaxieChoice';
+import { useVaxie } from '../../state/vaxieStore';
 
 export interface PniTimelineProps {
   birthDate: string;
@@ -19,7 +21,7 @@ export interface PniTimelineProps {
 
 type StageFilter = 'all' | 'current' | LifeStage;
 
-const STAGE_FILTERS: { id: StageFilter; label: string }[] = [
+const STAGE_FILTER_IDS: { id: StageFilter; label: string }[] = [
   { id: 'all', label: 'Todas' },
   { id: 'current', label: 'Sua idade atual' },
   { id: 'child', label: 'Criança' },
@@ -30,7 +32,9 @@ const STAGE_FILTERS: { id: StageFilter; label: string }[] = [
 ];
 
 export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, records, onSelectVaccine }) => {
+  const { t } = useVaxie();
   const [filter, setFilter] = useState<StageFilter>('all');
+  const stageFilters = STAGE_FILTER_IDS.map((f) => ({ ...f, label: t(f.label) }));
   const nowRef = useRef<HTMLDivElement>(null);
 
   const age = useMemo(() => calcAgeMonths(birthDate), [birthDate]);
@@ -69,18 +73,18 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
           <MapPin size={22} weight="fill" />
         </span>
         <div className="vx-age-body">
-          <span className="vx-caption">Você está aqui</span>
-          <p className="vx-age-value">{age.label}</p>
+          <span className="vx-caption">{t("Você está aqui")}</span>
+          <p className="vx-age-value">{formatAge(age, t)}</p>
         </div>
         <IconButton
           variant="outline"
-          label="Ir para minha idade"
+          label={t("Ir para minha idade")}
           icon={<ArrowDown size={20} />}
           onClick={jumpToCurrentAge}
         />
       </div>
 
-      <VaxieChoice<StageFilter> ariaLabel="Filtrar por fase" options={STAGE_FILTERS} value={filter} onChange={setFilter} />
+      <VaxieChoice<StageFilter> ariaLabel={t("Filtrar por fase")} options={stageFilters} value={filter} onChange={setFilter} />
 
       <div className="vx-timeline">
         {milestones.map((m) => {
@@ -95,27 +99,27 @@ export const PniTimeline: React.FC<PniTimelineProps> = ({ birthDate, lifeStage, 
               <span className={`vx-timeline-dot${current ? ' is-now' : past ? ' is-done' : ''}`} aria-hidden="true" />
               <div className="vx-container">
                 <div className="vx-row is-wrap">
-                  <h3 className="vx-heading is-grow">{m.ageLabel}</h3>
-                  {current ? <Tag tone="ambition">Você está aqui</Tag> : null}
-                  <span className={`vx-stage is-${m.stage}`}>{m.stageLabel}</span>
+                  <h3 className="vx-heading is-grow">{t(m.ageLabel)}</h3>
+                  {current ? <Tag tone="ambition">{t("Você está aqui")}</Tag> : null}
+                  <span className={`vx-stage is-${m.stage}`}>{t(m.stageLabel)}</span>
                 </div>
-                <List inset label={`Vacinas aos ${m.ageLabel}`}>
+                <List inset label={t('Vacinas aos {age}', { age: t(m.ageLabel) })}>
                   {m.vaccines.map((v, idx) => {
                     const taken = hasTaken(v.name, v.pniCode);
                     return (
                       <ListItem
                         key={`${m.id}-${v.name}-${idx}`}
-                        title={`${v.name} · ${v.dose}`}
-                        description={`${v.disease}${v.note ? ` (${v.note})` : ''}`}
+                        title={`${t(v.name)} · ${t(v.dose)}`}
+                        description={`${t(v.disease)}${v.note ? ` (${t(v.note)})` : ''}`}
                         trailing={
                           taken ? (
-                            <CheckCircle size={22} weight="fill" color="var(--status-ok-fg)" aria-label="Em dia" />
+                            <CheckCircle size={22} weight="fill" color="var(--status-ok-fg)" aria-label={t("Em dia")} />
                           ) : (
                             <WarningDiamond
                               size={22}
                               weight="fill"
                               color={current ? 'var(--status-watch-fg)' : 'var(--faded)'}
-                              aria-label="Pendente"
+                              aria-label={t("Pendente")}
                             />
                           )
                         }

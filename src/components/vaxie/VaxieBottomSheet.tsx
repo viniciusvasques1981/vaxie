@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X } from '@phosphor-icons/react';
 import { IconButton } from '../../ds';
+import { useVaxie } from '../../state/vaxieStore';
 
 export interface VaxieBottomSheetProps {
   open: boolean;
@@ -27,6 +28,7 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
   footer,
   children,
 }) => {
+  const { t } = useVaxie();
   const sheetRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const [mounted, setMounted] = React.useState(open);
@@ -101,7 +103,7 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
       className={`vx-scrim${closing ? ' is-closing' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label={title ?? 'Painel'}
+      aria-label={title ?? t('Painel')}
       onClick={(e) => {
         if (e.target === e.currentTarget && !closing) onClose();
       }}
@@ -112,7 +114,7 @@ export const VaxieBottomSheet: React.FC<VaxieBottomSheetProps> = ({
             <h2 className="vx-title">{title ?? ''}</h2>
             {subtitle ? <p className="vx-text">{subtitle}</p> : null}
           </div>
-          <IconButton variant="ghost" label="Fechar" icon={<X size={20} />} onClick={onClose} />
+          <IconButton variant="ghost" label={t("Fechar")} icon={<X size={20} />} onClick={onClose} />
         </div>
         <div className="vx-sheet-body">{children}</div>
         {footer ? <div className="vx-sheet-foot">{footer}</div> : null}

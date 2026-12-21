@@ -42,7 +42,8 @@ import {
   findVaccineReference,
   initialsOf,
 } from './components/vaxie';
-import { REFERENCE_PNI_CODE, VACCINE_REFERENCES } from './data/susSchedule';
+import { REFERENCE_PNI_CODE, VACCINE_REFERENCES, resolveVaccineReference } from './data/susSchedule';
+import { LOCALES, type Locale } from './i18n/translations';
 import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
 import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
@@ -57,7 +58,7 @@ import { parseHealthExportFile } from './services/healthImportService';
 import { readVaccineCardOcr } from './services/ocrService';
 import { signOutGoogle } from './services/firebaseService';
 import { useVaxie } from './state/vaxieStore';
-import type { HealthCenterResult, LifeStage, ProfileRole, VaxieProfile } from './types/vaxie';
+import type { HealthCenterResult, LifeStage, ProfileRole, VaccineReferenceInfo, VaxieProfile } from './types/vaxie';
 
 type VaxieTab = 'passport' | 'reminder' | 'guide' | 'centers' | 'travel';
 
@@ -91,6 +92,8 @@ export default function App() {
     profiles,
     records,
     t,
+    locale,
+    setLocale,
     setActiveProfileId,
     addProfile,
     updateProfile,
@@ -186,11 +189,11 @@ export default function App() {
 
   const handleSaveProfile = () => {
     if (!pfName.trim()) {
-      toasts.push({ title: 'Informe o nome completo do perfil', tone: 'alert' });
+      toasts.push({ title: t("Informe o nome completo do perfil"), tone: 'alert' });
       return;
     }
     if (!pfBirthDate) {
-      toasts.push({ title: 'Informe a data de nascimento do perfil', tone: 'alert' });
+      toasts.push({ title: t("Informe a data de nascimento do perfil"), tone: 'alert' });
       return;
     }
     const payload = {
@@ -211,10 +214,10 @@ export default function App() {
     };
     if (editingProfileId) {
       updateProfile(editingProfileId, payload);
-      toasts.push({ title: 'Dados do perfil atualizados!', tone: 'success' });
+      toasts.push({ title: t("Dados do perfil atualizados!"), tone: 'success' });
     } else {
       addProfile(payload);
-      toasts.push({ title: 'Perfil cadastrado!', tone: 'success' });
+      toasts.push({ title: t("Perfil cadastrado!"), tone: 'success' });
     }
     setProfileFormOpen(false);
   };
@@ -243,12 +246,12 @@ export default function App() {
       });
       setHealthImportOpen(false);
       toasts.push({
-        title: `Importação concluída: ${imported.vaccines.length} vacina(s) e dados de saúde`,
+        title: t('Importação concluída: {n} vacina(s) e dados de saúde', { n: imported.vaccines.length }),
         tone: 'success',
       });
     } catch (err) {
       toasts.push({
-        title: err instanceof Error ? err.message : 'Erro ao ler arquivo de saúde',
+        title: err instanceof Error ? t(err.message) : t('Erro ao ler arquivo de saúde'),
         tone: 'error',
       });
     }
@@ -271,7 +274,7 @@ export default function App() {
       <>
         <ToastRegion toasts={toasts} />
         <FirstProfileSetupScreen
-          onCreated={(name) => toasts.push({ title: `Carteira de ${name} criada!`, tone: 'success' })}
+          onCreated={(name) => toasts.push({ title: t('Carteira de {name} criada!', { name }), tone: 'success' })}
         />
       </>
     );
@@ -317,12 +320,12 @@ export default function App() {
       if (extracted.date) setAppliedDate(extracted.date);
       toasts.push({
         title: extracted.vaccineName
-          ? `OCR detectou: ${extracted.vaccineName}`
-          : 'Foto anexada! Preencha os campos se necessário.',
+          ? t('OCR detectou: {name}', { name: t(extracted.vaccineName) })
+          : t('Foto anexada! Preencha os campos se necessário.'),
         tone: 'info',
       });
     } catch {
-      toasts.push({ title: 'Foto anexada como backup!', tone: 'info' });
+      toasts.push({ title: t("Foto anexada como backup!"), tone: 'info' });
     } finally {
       setOcrBusy(false);
     }
@@ -330,11 +333,11 @@ export default function App() {
 
   const handleSaveVaccine = () => {
     if (!vaccineName.trim()) {
-      toasts.push({ title: 'Escolha a vacina na busca ou informe o nome manualmente', tone: 'alert' });
+      toasts.push({ title: t("Escolha a vacina na busca ou informe o nome manualmente"), tone: 'alert' });
       return;
     }
     if (!unknownDate && !appliedDate) {
-      toasts.push({ title: 'Informe a data da aplicação ou marque que não sabe a data', tone: 'alert' });
+      toasts.push({ title: t("Informe a data da aplicação ou marque que não sabe a data"), tone: 'alert' });
       return;
     }
     addRecord({
@@ -355,19 +358,18 @@ export default function App() {
     setUnknownDate(false);
     setPickerKey((k) => k + 1);
     setAppliedDate(new Date().toISOString().slice(0, 10));
-    toasts.push({ title: 'Vacina salva no passaporte!', tone: 'success' });
+    toasts.push({ title: t("Vacina salva no passaporte!"), tone: 'success' });
   };
 
-  const matchedRef = vaccineInfoName
-    ? VACCINE_REFERENCES.find((r) =>
-        r.name.toLowerCase().includes(vaccineInfoName.toLowerCase().split(' ')[0]),
-      ) ?? {
+  const matchedRef: VaccineReferenceInfo | null = vaccineInfoName
+    ? resolveVaccineReference(vaccineInfoName) ?? {
         id: 'custom',
         name: vaccineInfoName,
         manufacturer: 'OMS / PNI-SUS',
-        summary: `Imunizante registrado para proteção contra ${vaccineInfoName}. Consulte uma UBS ou clínica credenciada para orientações sobre esquema de doses e reforços.`,
-        protectsAgainst: [vaccineInfoName],
-        sideEffects: 'Sensibilidade leve no local da aplicação.',
+        summary:
+          'Imunizante registrado por você. Consulte uma UBS ou clínica credenciada para orientações sobre esquema de doses e reforços.',
+        protectsAgainst: [],
+        sideEffects: 'Consulte a bula e o profissional de saúde.',
         source: 'OMS / Ministério da Saúde',
       }
     : null;
@@ -379,10 +381,10 @@ export default function App() {
       : tab === 'reminder'
         ? t('reminderTitle')
         : tab === 'guide'
-          ? 'O que cada vacina faz'
+          ? t('O que cada vacina faz')
           : tab === 'centers'
             ? t('findHealthCenter')
-            : 'Guia de viagem';
+            : t('Guia de viagem');
 
   const navItems = [
     { id: 'passport', label: t('tabPassport'), icon: 'shield-check' },
@@ -413,7 +415,7 @@ export default function App() {
             showBack ? undefined : (
               <IconButton
                 variant="ghost"
-                label="Perfis e privacidade"
+                label={t("Perfis e privacidade")}
                 icon={<UserCircle size={24} />}
                 onClick={() => setProfileSheetOpen(true)}
               />
@@ -422,7 +424,7 @@ export default function App() {
           actions={
             <IconButton
               variant="ghost"
-              label="Notificações"
+              label={t("Notificações")}
               icon={<Bell size={22} />}
               onClick={() => setAlertsOpen(true)}
             />
@@ -465,9 +467,9 @@ export default function App() {
 
         <div className="vx-dock">
           {showFab ? (
-            <Fab label="Registrar vacina" icon="plus" contained onClick={() => setRegisterOpen(true)} />
+            <Fab label={t("Registrar vacina")} icon="plus" contained onClick={() => setRegisterOpen(true)} />
           ) : null}
-          <BottomNav contained items={navItems} value={tab} onChange={goToTab} />
+          <BottomNav contained label={t('Navegação principal')} items={navItems} value={tab} onChange={goToTab} />
         </div>
       </div>
 
@@ -479,7 +481,7 @@ export default function App() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setRegisterOpen(false)}>
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button variant="primary" onClick={handleSaveVaccine}>
               {t('registerBtn')}
@@ -492,7 +494,7 @@ export default function App() {
           disabled={ocrBusy}
           onFileSelected={handleOcrPhoto}
         />
-        <p className="vx-caption">Opcional: preenche nome, lote e data a partir da foto.</p>
+        <p className="vx-caption">{t("Opcional: preenche nome, lote e data a partir da foto.")}</p>
         <VaxieVaccinePicker
           key={pickerKey}
           catalog={VACCINE_REFERENCES}
@@ -503,7 +505,7 @@ export default function App() {
             setDisease(v.disease);
           }}
         />
-        <TextField label={t('batchNumber')} value={batchNumber} onChange={setBatchNumber} placeholder="BM-2026-09B" />
+        <TextField label={t('batchNumber')} value={batchNumber} onChange={setBatchNumber} placeholder={t("BM-2026-09B")} />
         <Toggle label={t('appliedUnknown')} checked={unknownDate} onChange={setUnknownDate} describedBy="vx-unknown-date-hint" />
         {unknownDate ? (
           <p id="vx-unknown-date-hint" className="vx-caption">{t('appliedUnknownHint')}</p>
@@ -519,18 +521,18 @@ export default function App() {
         <VaxieSearchInput
           value={cityQuery}
           onChange={setCityQuery}
-          placeholder="Buscar UBS por cidade ou bairro"
+          placeholder={t("Buscar UBS por cidade ou bairro")}
           onSubmit={() => handleOpenHealthCenters(cityQuery)}
         />
         {loadingCenters ? (
-          <Loading label="Buscando unidades de saúde próximas" />
+          <Loading label={t("Buscando unidades de saúde próximas")} />
         ) : (
           centers.map((c) => (
             <HealthCenterCard
               key={c.id}
               name={c.name}
               address={c.address}
-              distanceLabel={`${c.distanceKm} km de distância`}
+              distanceLabel={t('{km} km de distância', { km: c.distanceKm })}
               source={c.source}
               onMapClick={() => setSelectedCenterForMap(c)}
               onPhoneClick={c.phone ? () => window.open(`tel:${c.phone}`) : undefined}
@@ -575,16 +577,31 @@ export default function App() {
         {matchedRef ? (
           <>
             <div className="vx-container is-brand">
-              <h3 className="vx-heading">{matchedRef.name}</h3>
-              <p className="vx-caption">{matchedRef.manufacturer}</p>
+              <h3 className="vx-heading">{t(matchedRef.name)}</h3>
+              <p className="vx-caption">{t(matchedRef.manufacturer)}</p>
             </div>
-            <p className="vx-text">{matchedRef.summary}</p>
-            <span className="vx-label">{t('protectsAgainst')}</span>
-            <div className="vx-wrap">
-              {matchedRef.protectsAgainst.map((d) => (
-                <Chip key={d} icon="shield-check" label={d} />
-              ))}
-            </div>
+            <p className="vx-text">{t(matchedRef.summary)}</p>
+            {matchedRef.protectsAgainst.length > 0 ? (
+              <>
+                <span className="vx-label">{t('protectsAgainst')}</span>
+                <div className="vx-wrap">
+                  {matchedRef.protectsAgainst.map((d) => (
+                    <Chip key={d} icon="shield-check" label={t(d)} />
+                  ))}
+                </div>
+              </>
+            ) : null}
+            <span className="vx-label">{t('Cuidados e eventos adversos')}</span>
+            <p className="vx-text">{t(matchedRef.sideEffects)}</p>
+            <p className="vx-caption">
+              {t('Fonte')}: {matchedRef.sourceUrl ? (
+                <a href={matchedRef.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  {t(matchedRef.source)}
+                </a>
+              ) : (
+                t(matchedRef.source)
+              )}
+            </p>
           </>
         ) : null}
       </VaxieBottomSheet>
@@ -594,38 +611,38 @@ export default function App() {
         open={profileSheetOpen}
         onClose={() => setProfileSheetOpen(false)}
         title={t('selectProfile')}
-        subtitle="Troque de carteira, adicione dependentes ou gerencie a privacidade."
+        subtitle={t("Troque de carteira, adicione dependentes ou gerencie a privacidade.")}
         footer={
           <Button variant="primary" icon={<Plus size={18} />} iconPosition="start" onClick={() => openProfileForm()}>
-            Cadastrar novo perfil
+            {t("Cadastrar novo perfil")}
           </Button>
         }
       >
-        <List inset label="Perfis">
+        <List inset label={t("Perfis")}>
           {profiles.map((p) => (
             <ListItem
               key={p.id}
               icon={p.avatarUrl ? <Avatar name={p.name} initials={initialsOf(p.name)} src={p.avatarUrl} /> : <UserCircle size={20} />}
               title={p.name}
-              description={`${ROLE_LABELS[p.role]}${p.health?.bloodType ? ` · ${p.health.bloodType}` : ''}`}
+              description={`${t(ROLE_LABELS[p.role])}${p.health?.bloodType ? ` · ${p.health.bloodType}` : ''}`}
               selected={p.id === activeProfile.id}
               onClick={() => {
                 setActiveProfileId(p.id);
                 setProfileSheetOpen(false);
-                toasts.push({ title: `Perfil ativo: ${p.name}`, tone: 'info' });
+                toasts.push({ title: t('Perfil ativo: {name}', { name: p.name }), tone: 'info' });
               }}
               action={
                 <>
                   <IconButton
                     variant="ghost"
-                    label={`Editar ${p.name}`}
+                    label={t('Editar {name}', { name: p.name })}
                     icon={<PencilSimple size={20} />}
                     onClick={() => openProfileForm(p)}
                   />
                   {profiles.length > 1 ? (
                     <IconButton
                       variant="ghost"
-                      label={`Excluir ${p.name}`}
+                      label={t('Excluir {name}', { name: p.name })}
                       icon={<Trash size={20} />}
                       onClick={() => setProfileToDelete(p)}
                     />
@@ -636,11 +653,18 @@ export default function App() {
           ))}
         </List>
 
-        <List inset label="Dados e privacidade">
+        <VaxieChoice<Locale>
+          label={t('Idioma')}
+          options={LOCALES.map((l) => ({ id: l.id, label: l.label }))}
+          value={locale}
+          onChange={setLocale}
+        />
+
+        <List inset label={t("Dados e privacidade")}>
           <ListItem
             icon={<Heartbeat size={20} />}
-            title="Importar do App Saúde"
-            description="iOS (Apple Saúde) e Android (Health Connect)"
+            title={t("Importar do App Saúde")}
+            description={t("iOS (Apple Saúde) e Android (Health Connect)")}
             chevron
             onClick={() => setHealthImportOpen(true)}
           />
@@ -650,15 +674,15 @@ export default function App() {
             chevron
             onClick={() => {
               exportLgpdJson({ profiles, records });
-              toasts.push({ title: 'Dados exportados (JSON)', tone: 'success' });
+              toasts.push({ title: t("Dados exportados (JSON)"), tone: 'success' });
             }}
           />
           <ListItem
             icon={<ClipboardText size={20} />}
-            title="Termos de uso e privacidade"
+            title={t("Termos de uso e privacidade")}
             chevron
             onClick={() =>
-              toasts.push({ title: 'Termos de uso e LGPD: os dados ficam salvos só neste aparelho.', tone: 'info' })
+              toasts.push({ title: t("Termos de uso e LGPD: os dados ficam salvos só neste aparelho."), tone: 'info' })
             }
           />
           <ListItem
@@ -669,7 +693,7 @@ export default function App() {
           />
           <ListItem
             icon={<SignOut size={20} />}
-            title="Sair da conta"
+            title={t("Sair da conta")}
             onClick={async () => {
               await signOutGoogle();
               logout();
@@ -684,49 +708,49 @@ export default function App() {
         open={profileFormOpen}
         onClose={() => setProfileFormOpen(false)}
         title={editingProfileId ? 'Editar perfil' : 'Novo perfil'}
-        subtitle="Personalize o calendário SUS (PNI) e mantenha dados críticos de saúde na carteira."
+        subtitle={t("Personalize o calendário SUS (PNI) e mantenha dados críticos de saúde na carteira.")}
         footer={
           <>
             <Button variant="secondary" onClick={() => setProfileFormOpen(false)}>
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button variant="primary" onClick={handleSaveProfile}>
-              Salvar perfil
+              {t("Salvar perfil")}
             </Button>
           </>
         }
       >
         <VaxieAvatarField value={pfAvatar} onChange={setPfAvatar} name={pfName} />
-        <TextField label="Nome completo" value={pfName} onChange={setPfName} placeholder="Nome e sobrenome" />
-        <DatePicker label="Data de nascimento" value={pfBirthDate} onChange={setPfBirthDate} />
-        <TextField label="País" value={pfCountry} onChange={setPfCountry} placeholder="Brasil" />
-        <TextField label="CPF ou passaporte" value={pfDocument} onChange={setPfDocument} placeholder="000.000.000-00" />
-        <TextField label="Cartão do SUS (CNS)" value={pfCnsNumber} onChange={setPfCnsNumber} placeholder="000 0000 0000 0000" />
-        <VaxieChoice<ProfileRole> label="Tipo de perfil" options={ROLE_OPTIONS} value={pfRole} onChange={setPfRole} />
+        <TextField label={t("Nome completo")} value={pfName} onChange={setPfName} placeholder={t("Nome e sobrenome")} />
+        <DatePicker label={t("Data de nascimento")} value={pfBirthDate} onChange={setPfBirthDate} />
+        <TextField label={t("País")} value={pfCountry} onChange={setPfCountry} placeholder={t("Brasil")} />
+        <TextField label={t("CPF ou passaporte")} value={pfDocument} onChange={setPfDocument} placeholder="000.000.000-00" />
+        <TextField label={t("Cartão do SUS (CNS)")} value={pfCnsNumber} onChange={setPfCnsNumber} placeholder="000 0000 0000 0000" />
+        <VaxieChoice<ProfileRole> label={t("Tipo de perfil")} options={ROLE_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))} value={pfRole} onChange={setPfRole} />
         <VaxieChoice<LifeStage>
-          label="Ciclo de vida (calendário SUS)"
-          options={LIFE_STAGE_OPTIONS}
+          label={t("Ciclo de vida (calendário SUS)")}
+          options={LIFE_STAGE_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
           value={pfLifeStage}
           onChange={setPfLifeStage}
         />
-        <span className="vx-heading">Dados de saúde</span>
+        <span className="vx-heading">{t("Dados de saúde")}</span>
         <VaxieChoice
-          label="Tipo sanguíneo"
+          label={t("Tipo sanguíneo")}
           options={BLOOD_TYPE_OPTIONS}
           value={pfBloodType}
           onChange={(bt) => setPfBloodType(pfBloodType === bt ? '' : bt)}
         />
-        <TextField label="Alergias (ovo, látex, medicamentos)" value={pfAllergies} onChange={setPfAllergies} placeholder="Nenhuma conhecida" />
-        <TextField label="Condições médicas" value={pfConditions} onChange={setPfConditions} placeholder="Ex.: diabetes, asma" />
-        <TextField label="Contato de emergência" value={pfEmergency} onChange={setPfEmergency} placeholder="Nome e telefone" />
+        <TextField label={t("Alergias (ovo, látex, medicamentos)")} value={pfAllergies} onChange={setPfAllergies} placeholder={t("Nenhuma conhecida")} />
+        <TextField label={t("Condições médicas")} value={pfConditions} onChange={setPfConditions} placeholder={t("Ex.: diabetes, asma")} />
+        <TextField label={t("Contato de emergência")} value={pfEmergency} onChange={setPfEmergency} placeholder={t("Nome e telefone")} />
       </VaxieBottomSheet>
 
       {/* Importar do App Saúde */}
       <VaxieBottomSheet
         open={healthImportOpen}
         onClose={() => setHealthImportOpen(false)}
-        title="Importar do App Saúde"
-        subtitle={`Os dados entram no perfil ativo (${activeProfile.name}).`}
+        title={t("Importar do App Saúde")}
+        subtitle={t('Os dados entram no perfil ativo ({name}).', { name: activeProfile.name })}
         footer={
           <>
             <input
@@ -745,54 +769,53 @@ export default function App() {
               iconPosition="start"
               onClick={() => healthFileRef.current?.click()}
             >
-              Selecionar arquivo (XML ou JSON)
+              {t("Selecionar arquivo (XML ou JSON)")}
             </Button>
           </>
         }
       >
         <div className="vx-container is-tint">
-          <span className="vx-label">Por que via arquivo?</span>
+          <span className="vx-label">{t("Por que via arquivo?")}</span>
           <p className="vx-text">
-            Por segurança do iOS e do Android, o navegador não acessa o Apple HealthKit nem o Google Health Connect sem app
-            nativo. Exporte o arquivo no app de saúde e envie aqui.
+            {t("Por segurança do iOS e do Android, o navegador não acessa o Apple HealthKit nem o Google Health Connect sem app nativo. Exporte o arquivo no app de saúde e envie aqui.")}
           </p>
         </div>
-        <span className="vx-label">iOS (Apple Saúde)</span>
+        <span className="vx-label">{t("iOS (Apple Saúde)")}</span>
         <p className="vx-text">
-          Abra o app Saúde, toque na sua foto, escolha Exportar todos os dados de saúde e envie o arquivo export.xml.
+          {t("Abra o app Saúde, toque na sua foto, escolha Exportar todos os dados de saúde e envie o arquivo export.xml.")}
         </p>
-        <span className="vx-label">Android (Health Connect e Meu SUS Digital)</span>
-        <p className="vx-text">Exporte os registros em HL7 FHIR (.json) ou use um backup JSON gerado pelo Vaxie.</p>
+        <span className="vx-label">{t("Android (Health Connect e Meu SUS Digital)")}</span>
+        <p className="vx-text">{t("Exporte os registros em HL7 FHIR (.json) ou use um backup JSON gerado pelo Vaxie.")}</p>
       </VaxieBottomSheet>
 
       {/* Confirmar exclusão de perfil */}
       <VaxieBottomSheet
         open={Boolean(profileToDelete)}
         onClose={() => setProfileToDelete(null)}
-        title={`Excluir ${profileToDelete?.name ?? 'perfil'}?`}
-        subtitle="O perfil e todas as vacinas vinculadas a ele serão removidos."
+        title={t('Excluir {name}?', { name: profileToDelete?.name ?? t('perfil') })}
+        subtitle={t("O perfil e todas as vacinas vinculadas a ele serão removidos.")}
         footer={
           <>
             <Button variant="secondary" onClick={() => setProfileToDelete(null)}>
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button
               variant="danger"
               onClick={() => {
                 if (profileToDelete) {
                   removeProfile(profileToDelete.id);
-                  toasts.push({ title: `Perfil ${profileToDelete.name} excluído`, tone: 'info' });
+                  toasts.push({ title: t('Perfil {name} excluído', { name: profileToDelete.name }), tone: 'info' });
                   setProfileToDelete(null);
                 }
               }}
             >
-              Excluir perfil
+              {t("Excluir perfil")}
             </Button>
           </>
         }
       >
         <p className="vx-text">
-          Para guardar uma cópia antes, cancele e use <strong>{t('exportJson')}</strong>.
+          {t("Para guardar uma cópia antes, cancele e use")} <strong>{t('exportJson')}</strong>.
         </p>
       </VaxieBottomSheet>
 
@@ -815,7 +838,7 @@ export default function App() {
                 )
               }
             >
-              Traçar rota
+              {t("Traçar rota")}
             </Button>
           ) : undefined
         }
@@ -823,7 +846,7 @@ export default function App() {
         {selectedCenterForMap ? (
           <iframe
             className="vx-map"
-            title={`Mapa de ${selectedCenterForMap.name}`}
+            title={t('Mapa de {name}', { name: selectedCenterForMap.name })}
             loading="lazy"
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${selectedCenterForMap.lng - 0.01},${selectedCenterForMap.lat - 0.01},${selectedCenterForMap.lng + 0.01},${selectedCenterForMap.lat + 0.01}&layer=mapnik&marker=${selectedCenterForMap.lat},${selectedCenterForMap.lng}`}
           />
@@ -835,11 +858,11 @@ export default function App() {
         open={clearSheetOpen}
         onClose={() => setClearSheetOpen(false)}
         title={t('clearData')}
-        subtitle="Todos os registros locais serão removidos deste aparelho (LGPD)."
+        subtitle={t("Todos os registros locais serão removidos deste aparelho (LGPD).")}
         footer={
           <>
             <Button variant="secondary" onClick={() => setClearSheetOpen(false)}>
-              Cancelar
+              {t("Cancelar")}
             </Button>
             <Button
               variant="danger"
@@ -847,16 +870,16 @@ export default function App() {
                 clearAllLocalData();
                 setClearSheetOpen(false);
                 setProfileSheetOpen(false);
-                toasts.push({ title: 'Dados locais apagados', tone: 'info' });
+                toasts.push({ title: t("Dados locais apagados"), tone: 'info' });
               }}
             >
-              Apagar
+              {t("Apagar")}
             </Button>
           </>
         }
       >
         <p className="vx-text">
-          Esta ação não pode ser desfeita. Para guardar uma cópia antes, use <strong>{t('exportJson')}</strong>.
+          {t("Esta ação não pode ser desfeita. Para guardar uma cópia antes, use")} <strong>{t('exportJson')}</strong>.
         </p>
       </VaxieBottomSheet>
     </div>

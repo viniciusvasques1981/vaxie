@@ -142,7 +142,7 @@
       p.title || p.actions || p.onClose ? h('header', { className: 'pm-surface-head' },
         p.title ? h('h2', { className: 'pm-surface-title', id: p.titleId }, p.title) : h('span'),
         h('div', { className: 'pm-row' }, p.actions || null,
-          p.onClose ? h('button', { type: 'button', className: 'pm-btn pm-btn-ghost pm-iconbtn', 'aria-label': 'Fechar', title: 'Fechar', onClick: p.onClose }, h(Icon, { name: 'x', size: 20 })) : null)) : null,
+          p.onClose ? h('button', { type: 'button', className: 'pm-btn pm-btn-ghost pm-iconbtn', 'aria-label': DT().close, title: DT().close, onClick: p.onClose }, h(Icon, { name: 'x', size: 20 })) : null)) : null,
       h('div', { className: cx('pm-surface-body', p.divided && 'is-divided', p.scroll && 'pm-scroll pm-scroll-y'), tabIndex: p.scroll ? 0 : undefined }, p.children),
       foot ? h('footer', { className: 'pm-surface-foot' }, foot.map(function (f, i) { return h(React.Fragment, { key: i }, f); })) : null);
   }
@@ -862,9 +862,23 @@
     return v === 'banner' ? h(El, attrs, body, media) : h(El, attrs, media, body);
   }
   /* ---- Datas (pt-BR, semana começa no domingo) ---- */
-  var MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  var WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-  var WEEKDAYS_S = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+  /* Idioma do calendário: pt-BR por padrão; o app troca com ConviverOS.setLocale('en' | 'es' | 'pt-BR'). */
+  var PT_MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var PT_WEEKDAYS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  var DATE_TEXT = {
+    'pt-BR': { today: 'Hoje', todayAria: ', hoje', off: ', indisponível', prev: 'Mês anterior', next: 'Próximo mês', close: 'Fechar', placeholder: 'dd/mm/aaaa', invalid: 'Data inválida. Use dd/mm/aaaa.', choose: 'Escolher data' },
+    en: { today: 'Today', todayAria: ', today', off: ', unavailable', prev: 'Previous month', next: 'Next month', close: 'Close', placeholder: 'dd/mm/yyyy', invalid: 'Invalid date. Use dd/mm/yyyy.', choose: 'Choose date' },
+    es: { today: 'Hoy', todayAria: ', hoy', off: ', no disponible', prev: 'Mes anterior', next: 'Mes siguiente', close: 'Cerrar', placeholder: 'dd/mm/aaaa', invalid: 'Fecha no válida. Usa dd/mm/aaaa.', choose: 'Elegir fecha' }
+  };
+  var dsLocale = 'pt-BR';
+  function DT() { return DATE_TEXT[dsLocale] || DATE_TEXT['pt-BR']; }
+  function intlName(opts, d) { return new Intl.DateTimeFormat(dsLocale, opts).format(d); }
+  function monthName(i) { return dsLocale === 'pt-BR' ? PT_MONTHS[i] : intlName({ month: 'long' }, new Date(2021, i, 1)); }
+  function weekdayName(i) { return dsLocale === 'pt-BR' ? PT_WEEKDAYS[i] : intlName({ weekday: 'long' }, new Date(2023, 0, 1 + i)); }
+  function weekdayLetter(i) {
+    if (dsLocale === 'pt-BR') return ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'][i];
+    return weekdayName(i).charAt(0).toUpperCase();
+  }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function toIso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function fromIso(s) {
@@ -878,7 +892,7 @@
     var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((t || '').trim()); if (!m) return null;
     var d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? toIso(d) : null;
   }
-  function longDate(d) { return WEEKDAYS[d.getDay()] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear(); }
+  function longDate(d) { return dsLocale === 'pt-BR' ? PT_WEEKDAYS[d.getDay()] + ', ' + d.getDate() + ' de ' + PT_MONTHS[d.getMonth()] + ' de ' + d.getFullYear() : intlName({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, d); }
   function dateDisabled(p, iso) { return (p.min && iso < p.min) || (p.max && iso > p.max) || (p.isDateDisabled ? !!p.isDateDisabled(iso) : false); }
 
   /* ---- Calendar: mês em grade, seleção de um dia e marcas de eventos ---- */
@@ -920,7 +934,7 @@
         var d = new Date(first.getFullYear(), first.getMonth(), dn); var iso = toIso(d);
         var ev = (p.events && p.events[iso]) || []; var off = dateDisabled(p, iso);
         var sel = iso === value; var isToday = iso === today;
-        var label = longDate(d) + (isToday ? ', hoje' : '') + (ev.length ? '. ' + ev.map(function (x) { return x.label; }).join('; ') : '') + (off ? ', indisponível' : '');
+        var label = longDate(d) + (isToday ? DT().todayAria : '') + (ev.length ? '. ' + ev.map(function (x) { return x.label; }).join('; ') : '') + (off ? DT().off : '');
         tds.push(h('td', { key: c, role: 'gridcell', 'aria-selected': sel ? 'true' : 'false', className: 'pm-cal-cell' },
           h('button', { type: 'button', 'data-date': iso, tabIndex: iso === tabTarget ? 0 : -1, 'aria-label': label, 'aria-current': isToday ? 'date' : undefined,
             'aria-disabled': off ? 'true' : undefined,
@@ -931,16 +945,16 @@
       }
       rows.push(h('tr', { key: r }, tds));
     }
-    var title = MONTHS[first.getMonth()] + ' de ' + first.getFullYear();
+    var title = dsLocale === 'pt-BR' ? PT_MONTHS[first.getMonth()] + ' de ' + first.getFullYear() : intlName({ month: 'long', year: 'numeric' }, first);
     var tid = useSurfaceId();
     return h('div', { className: cx('pm-cal', p.className) },
       h('div', { className: 'pm-cal-head' },
         h('h2', { className: 'pm-cal-title', id: tid, 'aria-live': 'polite' }, title),
-        p.showToday ? h(Button, { variant: 'ghost', className: 'pm-cal-today', onClick: function () { var t = fromIso(today); fs[1](today); setMonth(t); } }, 'Hoje') : null,
-        h(IconButton, { variant: 'ghost', icon: 'caret-left', label: 'Mês anterior', onClick: function () { setMonth(addMonths(first, -1)); } }),
-        h(IconButton, { variant: 'ghost', icon: 'caret-right', label: 'Próximo mês', onClick: function () { setMonth(addMonths(first, 1)); } })),
+        p.showToday ? h(Button, { variant: 'ghost', className: 'pm-cal-today', onClick: function () { var t = fromIso(today); fs[1](today); setMonth(t); } }, DT().today) : null,
+        h(IconButton, { variant: 'ghost', icon: 'caret-left', label: DT().prev, onClick: function () { setMonth(addMonths(first, -1)); } }),
+        h(IconButton, { variant: 'ghost', icon: 'caret-right', label: DT().next, onClick: function () { setMonth(addMonths(first, 1)); } })),
       h('table', { ref: grid, role: 'grid', className: 'pm-cal-grid', 'aria-labelledby': tid, onKeyDown: onKey },
-        h('thead', null, h('tr', null, WEEKDAYS_S.map(function (w, i) { return h('th', { key: i, scope: 'col', abbr: WEEKDAYS[i], className: 'pm-cal-wd' }, h('span', { 'aria-hidden': 'true' }, w), h('span', { className: 'pm-sr-only' }, WEEKDAYS[i])); }))),
+        h('thead', null, h('tr', null, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return h('th', { key: i, scope: 'col', abbr: weekdayName(i), className: 'pm-cal-wd' }, h('span', { 'aria-hidden': 'true' }, weekdayLetter(i)), h('span', { className: 'pm-sr-only' }, weekdayName(i))); }))),
         h('tbody', null, rows)),
       p.legend && p.legend.length ? h('ul', { className: 'pm-cal-legend' }, p.legend.map(function (l, i) {
         return h('li', { key: i }, h('i', { className: 'pm-cal-dot is-' + (l.tone || 'info'), 'aria-hidden': 'true' }), l.label); })) : null);
@@ -977,7 +991,7 @@
     function commit(text) {
       if (!text) { err[1](null); if (value) vs[1](''); return; }
       var iso = parseDateBr(text);
-      if (!iso) { err[1]('Data inválida. Use dd/mm/aaaa.'); return; }
+      if (!iso) { err[1](DT().invalid); return; }
       if (dateDisabled(p, iso)) { err[1](rangeMsg(iso)); return; }
       err[1](null); if (iso !== value) vs[1](iso);
     }
@@ -990,7 +1004,7 @@
         onChange: function (e) { vs[1](e.target.value, e); } }));
       return FieldShell(shellProps, id, nat);
     }
-    var input = h('input', { id: id, type: 'text', inputMode: 'numeric', autoComplete: 'off', placeholder: p.placeholder || 'dd/mm/aaaa', value: ts[0],
+    var input = h('input', { id: id, type: 'text', inputMode: 'numeric', autoComplete: 'off', placeholder: p.placeholder || DT().placeholder, value: ts[0],
       disabled: p.disabled, readOnly: p.readOnly, required: p.required, 'aria-invalid': status === 'error' ? 'true' : undefined, 'aria-describedby': described,
       className: 'pm-field-input', onChange: function (e) { var m = maskDate(e.target.value); ts[1](m); if (m.length === 10) commit(m); else if (err[0]) err[1](null); },
       onBlur: function () { commit(ts[0]); } });
@@ -999,7 +1013,7 @@
     var box = h('div', { className: 'pm-field-box' }, input, btn);
     var pop = open[0] ? [
       h('div', { key: 's', className: 'pm-datepicker-scrim', 'aria-hidden': 'true', onClick: function () { open[1](false); } }),
-      h('div', { key: 'p', id: popId, role: 'dialog', 'aria-modal': 'false', 'aria-label': p.label ? 'Escolher ' + String(p.label).toLowerCase() : 'Escolher data', className: cx('pm-datepicker-pop', p.align === 'end' && 'is-end') },
+      h('div', { key: 'p', id: popId, role: 'dialog', 'aria-modal': 'false', 'aria-label': p.label ? (dsLocale === 'pt-BR' ? 'Escolher ' : DT().choose + ': ') + String(p.label).toLowerCase() : DT().choose, className: cx('pm-datepicker-pop', p.align === 'end' && 'is-end') },
         h('span', { className: 'pm-datepicker-grab', 'aria-hidden': 'true' }),
         h(Calendar, { value: value || '', min: p.min, max: p.max, isDateDisabled: p.isDateDisabled, events: p.events, legend: p.legend, today: p.today, showToday: true,
           defaultMonth: value || p.defaultMonth,
@@ -1505,6 +1519,7 @@
   }
 
   window.ConviverOS = Object.assign(window.ConviverOS || {}, {
+    setLocale: function (tag) { dsLocale = DATE_TEXT[tag] ? tag : 'pt-BR'; },
     Icon: Icon, icons: Object.keys(ICONS), iconAliases: ICON_ALIASES, Button: Button, StatusChip: StatusChip, Tag: Tag, ProgressBar: ProgressBar, Slider: Slider, Avatar: Avatar,
     KpiTile: KpiTile, InitiativeCard: InitiativeCard, Surface: Surface, Panel: Panel, Modal: Modal, Drawer: Drawer, ViewSwitcher: ViewSwitcher, Grid: Grid, Sections: Sections,
     IconButton: IconButton, Checkbox: Checkbox, Radio: Radio, Toggle: Toggle, Dropdown: Dropdown, Callout: Callout,

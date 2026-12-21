@@ -37,7 +37,7 @@ export const PassportScreen: React.FC<{
       {allergies ? (
         <div className="vx-container is-tint">
           <span className="vx-caption">
-            <strong className="vx-label">Alergias:</strong> {allergies}
+            <strong className="vx-label">{t("Alergias:")}</strong> {allergies}
           </span>
         </div>
       ) : null}
@@ -52,8 +52,8 @@ export const PassportScreen: React.FC<{
                   key={rec.id}
                   icon={<Syringe size={20} />}
                   tone="ok"
-                  title={rec.vaccineName}
-                  description={rec.appliedDate ? doseLabel(rec.dose) : `${doseLabel(rec.dose)} · Data não informada`}
+                  title={t(rec.vaccineName)}
+                  description={rec.appliedDate ? t(doseLabel(rec.dose)) : `${t(doseLabel(rec.dose))} · ${t('Data não informada')}`}
                   chevron
                   onClick={() => onSelectVaccine(rec.vaccineName)}
                 />
@@ -69,14 +69,14 @@ export const PassportScreen: React.FC<{
           <EmptyState
             compact
             icon="shield-check"
-            title="Nenhuma vacina registrada ainda"
+            title={t("Nenhuma vacina registrada ainda")}
             actions={
               <Button variant="primary" icon={<Plus size={18} />} iconPosition="start" onClick={onAddVaccine}>
-                Registrar primeira vacina
+                {t("Registrar primeira vacina")}
               </Button>
             }
           >
-            Comece registrando a primeira dose ou fotografando a carteirinha.
+            {t("Comece registrando a primeira dose ou fotografando a carteirinha.")}
           </EmptyState>
         )}
       </section>

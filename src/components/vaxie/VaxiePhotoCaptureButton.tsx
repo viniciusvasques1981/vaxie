@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Camera } from '@phosphor-icons/react';
 import { Button } from '../../ds';
+import { useVaxie } from '../../state/vaxieStore';
 
 export interface VaxiePhotoCaptureButtonProps {
   label?: string;
@@ -9,10 +10,11 @@ export interface VaxiePhotoCaptureButtonProps {
 }
 
 export const VaxiePhotoCaptureButton: React.FC<VaxiePhotoCaptureButtonProps> = ({
-  label = 'Foto',
+  label,
   disabled,
   onFileSelected,
 }) => {
+  const { t } = useVaxie();
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
 
@@ -38,7 +40,7 @@ export const VaxiePhotoCaptureButton: React.FC<VaxiePhotoCaptureButtonProps> = (
         iconPosition="start"
         onClick={() => inputRef.current?.click()}
       >
-        {fileName ?? label}
+        {fileName ?? label ?? t('Foto')}
       </Button>
     </>
   );

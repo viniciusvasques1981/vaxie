@@ -45,7 +45,7 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
     vaccines: [
       { name: 'Penta (DTP+Hib+HB)', dose: '1ª dose', disease: 'Difteria, tétano, coqueluche, H. influenzae b e hepatite B', pniCode: 'PNI-03' },
       { name: 'Poliomielite inativada (VIP)', dose: '1ª dose', disease: 'Poliomielite (paralisia infantil)', pniCode: 'PNI-04' },
-      { name: 'Rotavírus humano', dose: '1ª dose', disease: 'Gastrenterite viral causada por rotavírus' },
+      { name: 'Rotavírus humano', dose: '1ª dose', disease: 'Gastrenterite viral causada por rotavírus', pniCode: 'PNI-14' },
       { name: 'Pneumocócica 20-valente', dose: '1ª dose', disease: 'Doenças pneumocócicas invasivas', pniCode: 'PNI-05' },
     ],
   },
@@ -70,7 +70,7 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
     vaccines: [
       { name: 'Penta (DTP+Hib+HB)', dose: '2ª dose', disease: 'Difteria, tétano, coqueluche, H. influenzae b e hepatite B', pniCode: 'PNI-03' },
       { name: 'Poliomielite inativada (VIP)', dose: '2ª dose', disease: 'Poliomielite (paralisia infantil)', pniCode: 'PNI-04' },
-      { name: 'Rotavírus humano', dose: '2ª dose', disease: 'Gastrenterite viral causada por rotavírus' },
+      { name: 'Rotavírus humano', dose: '2ª dose', disease: 'Gastrenterite viral causada por rotavírus', pniCode: 'PNI-14' },
       { name: 'Pneumocócica 10-valente', dose: '2ª dose', disease: 'Doenças pneumocócicas invasivas', pniCode: 'PNI-05' },
     ],
   },
@@ -147,8 +147,8 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
       { name: 'DTP', dose: '1ª dose reforço', disease: 'Difteria, tétano e coqueluche', pniCode: 'PNI-10' },
       { name: 'Poliomielite inativada (VIP)', dose: '1ª dose reforço', disease: 'Poliomielite (paralisia infantil)', pniCode: 'PNI-04' },
       { name: 'Tríplice viral (SCR)', dose: '2ª dose', disease: 'Sarampo, caxumba e rubéola', pniCode: 'PNI-08' },
-      { name: 'Varicela', dose: '1ª dose', disease: 'Varicela (catapora)' },
-      { name: 'Hepatite A', dose: '1 dose', disease: 'Hepatite A' },
+      { name: 'Varicela', dose: '1ª dose', disease: 'Varicela (catapora)', pniCode: 'PNI-16' },
+      { name: 'Hepatite A', dose: '1 dose', disease: 'Hepatite A', pniCode: 'PNI-15' },
     ],
   },
   {
@@ -161,7 +161,7 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
     vaccines: [
       { name: 'DTP', dose: '2ª dose reforço', disease: 'Difteria, tétano e coqueluche', pniCode: 'PNI-10' },
       { name: 'Poliomielite inativada (VIP)', dose: '2ª dose reforço', disease: 'Poliomielite (paralisia infantil)', pniCode: 'PNI-04' },
-      { name: 'Varicela', dose: '2ª dose', disease: 'Varicela (catapora)' },
+      { name: 'Varicela', dose: '2ª dose', disease: 'Varicela (catapora)', pniCode: 'PNI-16' },
       { name: 'Febre Amarela', dose: '1 dose reforço', disease: 'Febre amarela', pniCode: 'PNI-07' },
     ],
   },
@@ -195,7 +195,7 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
     minMonths: 120,
     maxMonths: 131,
     vaccines: [
-      { name: 'DNG4 (Dengue)', dose: '2 doses', disease: 'Dengue (sorotipos 1, 2, 3 e 4)' },
+      { name: 'DNG4 (Dengue)', dose: '2 doses', disease: 'Dengue (sorotipos 1, 2, 3 e 4)', pniCode: 'PNI-17' },
     ],
   },
   {
@@ -222,6 +222,7 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
       { name: 'Hepatite B', dose: '3 doses (conforme histórico)', disease: 'Hepatite B e hepatite D', pniCode: 'PNI-02' },
       { name: 'Tríplice viral (SCR)', dose: '2 doses (conforme histórico)', disease: 'Sarampo, caxumba e rubéola', pniCode: 'PNI-08' },
       { name: 'Febre Amarela', dose: '1 dose (conforme histórico)', disease: 'Febre amarela', pniCode: 'PNI-07' },
+      { name: 'Dengue (Butantan-DV)', dose: 'Dose única (ampliação gradual)', disease: 'Dengue (sorotipos 1, 2, 3 e 4)', pniCode: 'PNI-17', note: 'A partir de 15 anos; a oferta começou pelos trabalhadores da Atenção Primária' },
     ],
   },
   {
@@ -233,6 +234,7 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
     maxMonths: 299,
     vaccines: [
       { name: 'dT (ou dTpa p/ saúde)', dose: '4ª dose reforço', disease: 'Difteria e tétano', pniCode: 'PNI-10' },
+      { name: 'Dengue (Butantan-DV)', dose: 'Dose única (ampliação gradual)', disease: 'Dengue (sorotipos 1, 2, 3 e 4)', pniCode: 'PNI-17', note: 'A oferta começou pelos trabalhadores da Atenção Primária' },
     ],
   },
   {
@@ -247,8 +249,9 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
       { name: 'dT (Dupla adulto)', dose: '3 doses + reforço a cada 10 anos', disease: 'Difteria e tétano', pniCode: 'PNI-10' },
       { name: 'Febre Amarela', dose: '1 dose', disease: 'Febre amarela', pniCode: 'PNI-07' },
       { name: 'Tríplice viral (SCR)', dose: '2 doses (até 29a) / 1 dose (30–59a)', disease: 'Sarampo, caxumba e rubéola', pniCode: 'PNI-08' },
-      { name: 'Varicela', dose: '2 doses (trab. saúde / indígenas)', disease: 'Varicela (catapora)' },
+      { name: 'Varicela', dose: '2 doses (trab. saúde / indígenas)', disease: 'Varicela (catapora)', pniCode: 'PNI-16' },
       { name: 'Pneumocócica 20-valente', dose: '1 dose (povos indígenas)', disease: 'Doenças pneumocócicas invasivas', pniCode: 'PNI-05' },
+      { name: 'Dengue (Butantan-DV)', dose: 'Dose única (ampliação gradual)', disease: 'Dengue (sorotipos 1, 2, 3 e 4)', pniCode: 'PNI-17', note: 'Até 59 anos; a oferta começou pelos trabalhadores da Atenção Primária' },
     ],
   },
   {
@@ -280,16 +283,16 @@ export const PNI_TIMELINE_2026: PniTimelineMilestone[] = [
       { name: 'Influenza trivalente', dose: '1 dose por temporada', disease: 'Influenza (gripe)', pniCode: 'PNI-11' },
       { name: 'COVID-19', dose: '1 dose a cada gestação', disease: 'Formas graves da COVID-19', pniCode: 'PNI-12' },
       { name: 'dTpa', dose: '1 dose a partir da 20ª semana', disease: 'Difteria, tétano e coqueluche', pniCode: 'PNI-10' },
-      { name: 'Vírus Sincicial Respiratório (VVSR)', dose: '1 dose a partir da 28ª semana', disease: 'Bronquiolite e pneumonia no bebê' },
+      { name: 'Vírus Sincicial Respiratório (VVSR)', dose: '1 dose a partir da 28ª semana', disease: 'Bronquiolite e pneumonia no bebê', pniCode: 'PNI-18' },
       { name: 'Febre Amarela', dose: '1 dose (casos excepcionais)', disease: 'Febre amarela', pniCode: 'PNI-07' },
     ],
   },
 ];
 
-export function calcAgeMonths(birthDate: string): { years: number; months: number; totalMonths: number; label: string } {
+export function calcAgeMonths(birthDate: string): { years: number; months: number; totalMonths: number } {
   const b = new Date(birthDate);
   if (Number.isNaN(b.getTime())) {
-    return { years: 30, months: 0, totalMonths: 360, label: '30 anos' };
+    return { years: 30, months: 0, totalMonths: 360 };
   }
   const now = new Date();
   let totalMonths = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
@@ -300,18 +303,20 @@ export function calcAgeMonths(birthDate: string): { years: number; months: numbe
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
 
-  if (years === 0) {
-    return { years, months, totalMonths, label: months === 1 ? '1 mês' : `${months} meses` };
-  }
+  return { years, months, totalMonths };
+}
+
+/** Idade para exibição ("5 meses", "1 ano e 3 meses", "36 anos"), no idioma de `t`. */
+export function formatAge(
+  age: { years: number; months: number },
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): string {
+  const { years, months } = age;
+  if (years === 0) return months === 1 ? t('1 mês') : t('{n} meses', { n: months });
   if (years < 2 && months > 0) {
-    return {
-      years,
-      months,
-      totalMonths,
-      label: `${years} ano e ${months} ${months === 1 ? 'mês' : 'meses'}`,
-    };
+    return t(months === 1 ? '{y} ano e {m} mês' : '{y} ano e {m} meses', { y: years, m: months });
   }
-  return { years, months, totalMonths, label: years === 1 ? '1 ano' : `${years} anos` };
+  return years === 1 ? t('1 ano') : t('{n} anos', { n: years });
 }
 
 export function findActiveMilestoneId(totalMonths: number): string {

@@ -13,6 +13,7 @@ import { VaxieScene, VaxieSearchInput } from '../components/vaxie';
 import { fetchAllCountries } from '../services/travelService';
 import { useVaxie } from '../state/vaxieStore';
 import type { CountryTravelRule, VaccineRecord } from '../types/vaxie';
+import { intlTag } from '../i18n/format';
 
 const REGIONS = [
   'North America',
@@ -97,7 +98,14 @@ export const TravelScreen: React.FC<{
   /** Registra a ação de voltar no cabeçalho do app (null quando não há para onde voltar). */
   onBackChange: (back: (() => void) | null) => void;
 }> = ({ onFindHealthCenter, onSelectVaccineInfo, onBackChange }) => {
-  const { activeRecords, t } = useVaxie();
+  const { activeRecords, t, locale } = useVaxie();
+  const countryName = (c: CountryTravelRule): string => {
+    try {
+      return new Intl.DisplayNames([intlTag(locale)], { type: 'region' }).of(c.iso2) ?? c.name;
+    } catch {
+      return c.name;
+    }
+  };
   const [step, setStep] = useState<TravelStep>('hero');
   const [countries, setCountries] = useState<CountryTravelRule[]>([]);
   const [search, setSearch] = useState('');
@@ -118,7 +126,7 @@ export const TravelScreen: React.FC<{
   ): { status: TravelVaccineStatus; note?: string } => {
     const rec = findMatchingRecord(name, activeRecords);
     if (!rec) {
-      return { status: 'missing', note: 'Nunca tomada' };
+      return { status: 'missing', note: t("Nunca tomada") };
     }
 
     const now = Date.now();
@@ -130,11 +138,11 @@ export const TravelScreen: React.FC<{
       const expMs = new Date(rec.expirationDate).getTime();
       if (!Number.isNaN(expMs)) {
         if (expMs < now) {
-          return { status: 'renewal', note: 'Vencida · Renovar' };
+          return { status: 'renewal', note: t("Vencida · Renovar") };
         }
         const daysLeft = (expMs - now) / (1000 * 60 * 60 * 24);
         if (daysLeft <= 30) {
-          return { status: 'renewal', note: 'Vence em breve' };
+          return { status: 'renewal', note: t("Vence em breve") };
         }
       }
     }
@@ -146,21 +154,21 @@ export const TravelScreen: React.FC<{
     if (!Number.isNaN(appliedMs)) {
       const daysSinceApplied = (now - appliedMs) / (1000 * 60 * 60 * 24);
       if (isYellowFever && daysSinceApplied < 10) {
-        return { status: 'renewal', note: 'Carência 10 dias' };
+        return { status: 'renewal', note: t("Carência 10 dias") };
       }
       if ((isFlu || isCovid) && daysSinceApplied > 365) {
-        return { status: 'renewal', note: 'Reforço anual' };
+        return { status: 'renewal', note: t("Reforço anual") };
       }
       if (isTetanus && daysSinceApplied > 3650) {
-        return { status: 'renewal', note: 'Reforço 10 anos' };
+        return { status: 'renewal', note: t("Reforço 10 anos") };
       }
     }
 
-    return { status: 'compliant', note: 'OK · No prazo' };
+    return { status: 'compliant', note: t("OK · No prazo") };
   };
 
   const renderRequirements = (names: string[]) => (
-    <List inset label="Vacinas exigidas">
+    <List inset label={t("Vacinas exigidas")}>
       {names.map((name) => {
         const res = getVaccineStatus(name);
         const view = STATUS_VIEW[res.status];
@@ -169,9 +177,9 @@ export const TravelScreen: React.FC<{
             key={name}
             icon={<Syringe size={20} />}
             tone={view.tone}
-            title={name}
-            description={res.note ?? view.label}
-            trailing={<view.Icon size={22} weight="fill" color={view.color} aria-label={view.label} />}
+            title={t(name)}
+            description={res.note ?? t(view.label)}
+            trailing={<view.Icon size={22} weight="fill" color={view.color} aria-label={t(view.label)} />}
             onClick={() => onSelectVaccineInfo(name)}
           />
         );
@@ -184,7 +192,7 @@ export const TravelScreen: React.FC<{
       <div className="vx-page is-scene">
         <VaxieScene
           image={`${import.meta.env.BASE_URL}img/scene-travel-map.jpg`}
-          alt="Mapa-múndi com um avião em rota"
+          alt={t("Mapa-múndi com um avião em rota")}
           focus="50% 60%"
           variant="tab"
         >
@@ -209,11 +217,11 @@ export const TravelScreen: React.FC<{
       <div className="vx-page">
         <div className="vx-container">
           <div className="vx-row">
-            <Avatar name={selectedCountry.name} initials={selectedCountry.iso2} src={selectedCountry.flagUrl} size="lg" />
-            <h2 className="vx-title is-grow">{selectedCountry.name}</h2>
+            <Avatar name={countryName(selectedCountry)} initials={selectedCountry.iso2} src={selectedCountry.flagUrl} size="lg" />
+            <h2 className="vx-title is-grow">{countryName(selectedCountry)}</h2>
           </div>
           <p className="vx-caption">
-            <Info size={14} aria-hidden="true" /> {selectedCountry.quarantineNote}
+            <Info size={14} aria-hidden="true" /> {t(selectedCountry.quarantineNote)}
           </p>
         </div>
 
@@ -249,7 +257,10 @@ export const TravelScreen: React.FC<{
   const searching = search.trim().length > 0;
   const showCountries = searching || step === 'countries';
   const filteredCountries = searching
-    ? countries.filter((c) => c.name.toLowerCase().includes(search.trim().toLowerCase()))
+    ? countries.filter((c) => {
+        const q = search.trim().toLowerCase();
+        return c.name.toLowerCase().includes(q) || countryName(c).toLowerCase().includes(q);
+      })
     : countries.filter((c) => c.region === selectedRegion);
 
   return (
@@ -257,16 +268,16 @@ export const TravelScreen: React.FC<{
       <VaxieSearchInput value={search} onChange={setSearch} placeholder={t('enterCountry')} />
 
       <section className="vx-section">
-        <SectionHeader title={showCountries ? (searching ? 'Resultados' : REGION_LABELS[selectedRegion] ?? selectedRegion) : t('selectRegion')} />
+        <SectionHeader title={showCountries ? (searching ? t('Resultados') : t(REGION_LABELS[selectedRegion] ?? selectedRegion)) : t('selectRegion')} />
 
         {showCountries ? (
           filteredCountries.length > 0 ? (
-            <List inset label="Países">
+            <List inset label={t("Países")}>
               {filteredCountries.slice(0, 30).map((c) => (
                 <ListItem
                   key={c.iso2}
                   icon={<GlobeHemisphereWest size={20} />}
-                  title={c.name}
+                  title={countryName(c)}
                   chevron
                   onClick={() => {
                     setSelectedCountry(c);
@@ -276,20 +287,20 @@ export const TravelScreen: React.FC<{
               ))}
             </List>
           ) : (
-            <EmptyState compact icon="magnifying-glass" title="Nenhum país encontrado">
-              Tente outro nome.
+            <EmptyState compact icon="magnifying-glass" title={t("Nenhum país encontrado")}>
+              {t("Tente outro nome.")}
             </EmptyState>
           )
         ) : (
-          <List inset label="Regiões">
+          <List inset label={t("Regiões")}>
             {REGIONS.map((reg) => {
               const count = countries.filter((c) => c.region === reg).length;
               return (
                 <ListItem
                   key={reg}
                   icon={<GlobeHemisphereWest size={20} />}
-                  title={REGION_LABELS[reg] ?? reg}
-                  meta={`${count} ${count === 1 ? 'país' : 'países'}`}
+                  title={t(REGION_LABELS[reg] ?? reg)}
+                  meta={t(count === 1 ? '{n} país' : '{n} países', { n: count })}
                   disabled={count === 0}
                   chevron
                   onClick={() => {

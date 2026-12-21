@@ -22,6 +22,7 @@ export const FirstProfileSetupScreen: React.FC<{
   onCreated?: (name: string) => void;
   onImportHealth?: () => void;
 }> = ({ onCreated, onImportHealth }) => {
+  const { t } = useVaxie();
   const { addProfile } = useVaxie();
   const [name, setName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
@@ -68,7 +69,7 @@ export const FirstProfileSetupScreen: React.FC<{
         <main className="vx-page is-scene">
           <VaxieScene
             image={`${import.meta.env.BASE_URL}img/scene-reception.jpg`}
-            alt="Atendimento em um posto de vacinação: a enfermeira entrega o cartão de vacina"
+            alt={t("Atendimento em um posto de vacinação: a enfermeira entrega o cartão de vacina")}
             focus="62% 50%"
             variant="peek"
             top={
@@ -76,10 +77,9 @@ export const FirstProfileSetupScreen: React.FC<{
             }
           >
             <header className="vx-stack">
-              <h1 className="vx-page-title">Crie sua carteira do zero</h1>
+              <h1 className="vx-page-title">{t("Crie sua carteira do zero")}</h1>
               <p className="vx-text">
-                Os dados ficam salvos só neste aparelho e posicionam você na
-                linha do tempo do SUS (PNI) e nas exigências de viagem.
+                {t("Os dados ficam salvos só neste aparelho e posicionam você na linha do tempo do SUS (PNI) e nas exigências de viagem.")}
               </p>
             </header>
 
@@ -95,19 +95,19 @@ export const FirstProfileSetupScreen: React.FC<{
               />
               <TextField
                 id="vaxie-first-name"
-                label="Nome completo"
+                label={t("Nome completo")}
                 value={name}
                 onChange={(v) => {
                   setName(v);
                   if (error) setError("");
                 }}
-                placeholder="Ex.: Ana Paula Souza"
+                placeholder={t("Ex.: Ana Paula Souza")}
                 status={error ? "error" : undefined}
                 message={error || undefined}
               />
               <DatePicker
                 id="vaxie-first-birth"
-                label="Data de nascimento"
+                label={t("Data de nascimento")}
                 value={birthDate}
                 onChange={(v) => {
                   setBirthDate(v);
@@ -117,22 +117,22 @@ export const FirstProfileSetupScreen: React.FC<{
                 message={dateError || undefined}
               />
               <VaxieChoice
-                label="Está gestante? (calendário PNI)"
+                label={t("Está gestante? (calendário PNI)")}
                 value={pregnant}
                 onChange={setPregnant}
                 options={[
-                  { id: "no", label: "Não" },
-                  { id: "yes", label: "Sim" },
+                  { id: "no", label: t("Não") },
+                  { id: "yes", label: t("Sim") },
                 ]}
               />
               <TextField
-                label="CPF ou passaporte (opcional)"
+                label={t("CPF ou passaporte (opcional)")}
                 value={documentId}
                 onChange={setDocumentId}
                 placeholder="000.000.000-00"
               />
               <TextField
-                label="Cartão do SUS, CNS (opcional)"
+                label={t("Cartão do SUS, CNS (opcional)")}
                 value={cnsNumber}
                 onChange={setCnsNumber}
                 placeholder="000 0000 0000 0000"
@@ -146,7 +146,7 @@ export const FirstProfileSetupScreen: React.FC<{
                 variant="primary"
                 className="is-block"
               >
-                Criar minha carteira
+                {t("Criar minha carteira")}
               </Button>
               {onImportHealth ? (
                 <Button
@@ -156,7 +156,7 @@ export const FirstProfileSetupScreen: React.FC<{
                   iconPosition="start"
                   onClick={onImportHealth}
                 >
-                  Importar do App Saúde
+                  {t("Importar do App Saúde")}
                 </Button>
               ) : null}
             </div>
