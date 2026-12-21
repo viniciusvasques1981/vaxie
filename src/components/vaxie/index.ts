@@ -13,6 +13,7 @@ export { VaxieDoseSelector, doseLabel, DOSE_LABELS } from './VaxieDoseSelector';
 export type { VaxieDoseSelectorProps, DoseOption } from './VaxieDoseSelector';
 export { VaxiePhotoCaptureButton } from './VaxiePhotoCaptureButton';
 export type { VaxiePhotoCaptureButtonProps } from './VaxiePhotoCaptureButton';
+export { ChildSchedule } from './ChildSchedule';
 export { PniTimeline } from './PniTimeline';
 export type { PniTimelineProps } from './PniTimeline';
 export { VaxieAvatarField, initialsOf } from './VaxieAvatarField';
