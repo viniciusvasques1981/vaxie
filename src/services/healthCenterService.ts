@@ -63,91 +63,168 @@ const FALLBACK_SUS_UBS: HealthCenterResult[] = [
   },
 ];
 
+/** Campos da API de Dados Abertos do CNES (/cnes/estabelecimentos) usados aqui. */
 interface CnesEstabelecimento {
   codigo_cnes?: number;
-  nome_fantasia?: string;
-  nome_razao_social?: string;
-  endereco_estabelecimento?: string;
-  numero_estabelecimento?: string;
-  bairro_estabelecimento?: string;
-  numero_telefone_estabelecimento?: string;
-  email_estabelecimento?: string;
+  nome_fantasia?: string | null;
+  nome_razao_social?: string | null;
+  endereco_estabelecimento?: string | null;
+  numero_estabelecimento?: string | null;
+  bairro_estabelecimento?: string | null;
+  numero_telefone_estabelecimento?: string | null;
+  endereco_email_estabelecimento?: string | null;
   latitude_estabelecimento_decimo_grau?: number | null;
   longitude_estabelecimento_decimo_grau?: number | null;
+  estabelecimento_faz_atendimento_ambulatorial_sus?: string | null;
+  codigo_motivo_desabilitacao_estabelecimento?: string | number | null;
 }
 
-async function resolveIbgeMunicipio6(cityQuery: string): Promise<string | null> {
-  const cleanCity = cityQuery
+const CNES_BASE = 'https://apidadosabertos.saude.gov.br/cnes/estabelecimentos';
+/** codigo_tipo_unidade=2: Centro de Saúde / Unidade Básica de Saúde. */
+const CNES_TIPO_UBS = 2;
+const CNES_PAGE_SIZE = 100;
+const CNES_MAX_PAGES = 8;
+const CNES_CACHE_MS = 24 * 60 * 60 * 1000;
+
+const cnesCache = new Map<string, { at: number; items: CnesEstabelecimento[] }>();
+
+/** O CNES grava tudo em maiúsculas e sem acento: devolve "Centro de Saude Lindeia". */
+function titleCase(text: string): string {
+  const small = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+  return text
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w, i) => (i > 0 && small.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ')
+    .replace(/\bUbs\b/g, 'UBS')
+    .replace(/\bPsf\b/g, 'PSF');
+}
+
+/** "(31)32775825" -> "(31) 3277-5825". Mantém o original se não reconhecer o formato. */
+function formatPhone(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  if (digits.length === 11) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  return raw.trim() || undefined;
+}
+
+function normalizeCity(name: string): string {
+  return name
     .split(',')[0]
-    .split('-')[0]
+    .split(' - ')[0]
     .trim()
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, '-');
-  if (!cleanCity || cleanCity.length < 2) return null;
+}
 
+/** Código IBGE de 6 dígitos (o CNES usa 6) a partir do nome do município. */
+async function resolveIbgeMunicipio6(cityName: string): Promise<string | null> {
+  const slug = normalizeCity(cityName);
+  if (!slug || slug.length < 2) return null;
   try {
     const res = await fetch(
-      `https://servicodados.ibge.gov.br/api/v1/localidades/municipios/${encodeURIComponent(cleanCity)}`,
+      `https://servicodados.ibge.gov.br/api/v1/localidades/municipios/${encodeURIComponent(slug)}`,
     );
     if (!res.ok) return null;
     const data = (await res.json()) as { id?: number } | Array<{ id?: number }>;
     const first = Array.isArray(data) ? data[0] : data;
-    if (first?.id) {
-      return String(first.id).slice(0, 6);
-    }
+    return first?.id ? String(first.id).slice(0, 6) : null;
   } catch {
-    // ignora e segue para outras fontes
+    return null;
   }
-  return null;
+}
+
+/** Todas as UBS do município (paginado, com cache de 24h na sessão). */
+async function fetchCnesMunicipio(ibge6: string): Promise<CnesEstabelecimento[]> {
+  const cached = cnesCache.get(ibge6);
+  if (cached && Date.now() - cached.at < CNES_CACHE_MS) return cached.items;
+
+  const all: CnesEstabelecimento[] = [];
+  for (let page = 0; page < CNES_MAX_PAGES; page++) {
+    const url = `${CNES_BASE}?codigo_tipo_unidade=${CNES_TIPO_UBS}&codigo_municipio=${ibge6}&limit=${CNES_PAGE_SIZE}&offset=${all.length}`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!res.ok) break;
+    const json = (await res.json()) as { estabelecimentos?: CnesEstabelecimento[] };
+    const list = json.estabelecimentos ?? [];
+    if (list.length === 0) break;
+    // A API pode limitar o tamanho da página, então avança pelo que veio; para se nada novo aparecer.
+    const known = new Set(all.map((e) => e.codigo_cnes));
+    const fresh = list.filter((e) => !known.has(e.codigo_cnes));
+    if (fresh.length === 0) break;
+    all.push(...fresh);
+  }
+  if (all.length > 0) cnesCache.set(ibge6, { at: Date.now(), items: all });
+  return all;
+}
+
+function validCoord(lat?: number | null, lng?: number | null): lat is number {
+  return (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    // O Brasil fica entre ~5°N e ~34°S, ~74°W e ~34°W; zeros e trocas de sinal são erro de cadastro.
+    lat < 6 &&
+    lat > -34 &&
+    lng < -33 &&
+    lng > -74
+  );
 }
 
 async function fetchSusCnesUbs(
-  cityQuery: string,
+  cityName: string,
   refLat: number,
   refLng: number,
 ): Promise<HealthCenterResult[]> {
-  const ibge6 = await resolveIbgeMunicipio6(cityQuery || 'Belo Horizonte');
+  const ibge6 = await resolveIbgeMunicipio6(cityName || 'Belo Horizonte');
   if (!ibge6) return [];
 
   try {
-    // codigo_tipo_unidade=2 corresponde a Centro de Saúde / Unidade Básica de Saúde (UBS) no CNES/SUS
-    const url = `https://apidadosabertos.saude.gov.br/cnes/estabelecimentos?codigo_tipo_unidade=2&codigo_municipio=${ibge6}&limit=20&offset=0`;
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!res.ok) return [];
-    const json = (await res.json()) as { estabelecimentos?: CnesEstabelecimento[] };
-    const list = json.estabelecimentos ?? [];
-    if (list.length === 0) return [];
-
+    const list = await fetchCnesMunicipio(ibge6);
     return list
-      .filter((e) => e.nome_fantasia || e.nome_razao_social)
+      .filter((e) => (e.nome_fantasia || e.nome_razao_social) && !e.codigo_motivo_desabilitacao_estabelecimento)
+      .filter((e) => validCoord(e.latitude_estabelecimento_decimo_grau, e.longitude_estabelecimento_decimo_grau))
       .map((e, idx) => {
-        const pLat = e.latitude_estabelecimento_decimo_grau ?? refLat;
-        const pLng = e.longitude_estabelecimento_decimo_grau ?? refLng;
-        const address = [
-          e.endereco_estabelecimento,
-          e.numero_estabelecimento,
-          e.bairro_estabelecimento,
-        ]
+        const pLat = e.latitude_estabelecimento_decimo_grau as number;
+        const pLng = e.longitude_estabelecimento_decimo_grau as number;
+        const street = [e.endereco_estabelecimento, e.numero_estabelecimento]
           .filter(Boolean)
           .join(', ');
+        const address = [street, e.bairro_estabelecimento].filter(Boolean).join(' - ');
         return {
           id: `cnes-${e.codigo_cnes ?? idx}`,
-          name: e.nome_fantasia || e.nome_razao_social || 'UBS (SUS)',
-          address: address || 'Unidade Básica de Saúde · CNES/SUS',
+          name: titleCase(e.nome_fantasia || e.nome_razao_social || 'UBS (SUS)'),
+          address: address ? titleCase(address) : 'Unidade Básica de Saúde · CNES/SUS',
           distanceKm: haversineKm(refLat, refLng, pLat, pLng),
-          phone: e.numero_telefone_estabelecimento,
-          email: e.email_estabelecimento,
+          phone: formatPhone(e.numero_telefone_estabelecimento),
+          email: e.endereco_email_estabelecimento?.trim().toLowerCase() || undefined,
           lat: pLat,
           lng: pLng,
           source: 'sus' as const,
         };
       })
       .sort((a, b) => a.distanceKm - b.distanceKm)
-      .slice(0, 12);
+      .slice(0, 15);
   } catch {
     return [];
+  }
+}
+
+/** Município de um ponto (reverse geocoding), para buscar por GPS no município certo. */
+async function cityFromCoords(lat: number, lng: number): Promise<string | null> {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&addressdetails=1&lat=${lat}&lon=${lng}`,
+    );
+    if (!res.ok) return null;
+    const j = (await res.json()) as { address?: Record<string, string> };
+    const a = j.address ?? {};
+    return a.city || a.town || a.municipality || a.village || null;
+  } catch {
+    return null;
   }
 }
 
@@ -167,17 +244,22 @@ export async function searchHealthCenters(params: {
   let lng = params.lng ?? -43.9345;
   const queryText = params.cityQuery?.trim() || 'Belo Horizonte, MG';
 
-  // Geocodifica cidade/bairro via Nominatim para cálculo de distância
-  if (queryText.length > 2) {
+  // Geocodifica cidade/bairro via Nominatim (com o município) para distância e para o CNES
+  let cityName: string | null = null;
+  if (params.lat !== undefined && params.lng !== undefined && !params.cityQuery?.trim()) {
+    cityName = await cityFromCoords(lat, lng);
+  } else if (queryText.length > 2) {
     try {
       const geoRes = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(queryText)}`,
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=br&q=${encodeURIComponent(queryText)}`,
       );
       if (geoRes.ok) {
-        const geo = (await geoRes.json()) as { lat: string; lon: string }[];
+        const geo = (await geoRes.json()) as { lat: string; lon: string; address?: Record<string, string> }[];
         if (geo[0]) {
           lat = parseFloat(geo[0].lat);
           lng = parseFloat(geo[0].lon);
+          const a = geo[0].address ?? {};
+          cityName = a.city || a.town || a.municipality || a.village || null;
         }
       }
     } catch {
@@ -185,8 +267,13 @@ export async function searchHealthCenters(params: {
     }
   }
 
-  // 1) Lista oficial de UBS do próprio SUS (CNES / Dados Abertos)
-  const susResults = await fetchSusCnesUbs(queryText, lat, lng);
+  // 1) Lista oficial de UBS do próprio SUS (CNES / Dados Abertos), ordenada pela distância real
+  const susResults = await fetchSusCnesUbs(cityName ?? queryText, lat, lng);
+  if (susResults.length === 0 && cityName) {
+    // O nome do OSM pode divergir do IBGE: tenta o texto digitado
+    const retry = await fetchSusCnesUbs(queryText, lat, lng);
+    if (retry.length > 0) return retry;
+  }
   if (susResults.length > 0) {
     return susResults;
   }
