@@ -1,6 +1,6 @@
 export { PassportCard } from './PassportCard';
 export type { PassportCardProps } from './PassportCard';
-export { ExpiryAlerts, TONE_BY_URGENCY, computeUrgency } from './ExpiryAlerts';
+export { ExpiryAlerts, TONE_BY_URGENCY, boosterEvents, boosterStatus, computeUrgency } from './ExpiryAlerts';
 export { VaccineReminderCard } from './VaccineReminderCard';
 export type { VaccineReminderCardProps, ReminderUrgency } from './VaccineReminderCard';
 export { HealthCenterCard } from './HealthCenterCard';

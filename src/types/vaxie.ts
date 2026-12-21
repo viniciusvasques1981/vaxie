@@ -34,6 +34,8 @@ export interface VaccineRecord {
   batchNumber: string;
   appliedDate?: string;     // YYYY-MM-DD; ausente quando a data da aplicação não é conhecida
   expirationDate?: string;  // YYYY-MM-DD
+  /** Repetição do reforço em meses; 0 = não repete; ausente = regra da vacina. */
+  repeatMonths?: number;
   dose: DoseOption;
   healthCenter?: string;
   pniCode?: string;

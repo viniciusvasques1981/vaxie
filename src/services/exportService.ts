@@ -1,3 +1,4 @@
+import { computeBoosters } from './boosterService';
 import { jsPDF } from 'jspdf';
 import type { VaccineRecord, VaxieProfile } from '../types/vaxie';
 
@@ -58,20 +59,20 @@ export function exportRemindersIcs(
   records: VaccineRecord[],
   t: (key: string, vars?: Record<string, string | number>) => string = (k) => k,
 ) {
-  const upcoming = records.filter((r) => r.expirationDate);
+  const upcoming = computeBoosters(records);
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Vaxie//Vaccination Reminder//PT',
   ];
 
-  upcoming.forEach((r) => {
-    const dt = (r.expirationDate ?? '').replace(/-/g, '');
-    if (!dt) return;
+  upcoming.forEach(({ record: r, nextDue, months }) => {
+    const dt = nextDue.replace(/-/g, '');
     lines.push(
       'BEGIN:VEVENT',
       `UID:${r.id}@vaxie.app`,
       `DTSTART;VALUE=DATE:${dt}`,
+      ...(months ? [`RRULE:FREQ=MONTHLY;INTERVAL=${months};COUNT=12`] : []),
       `SUMMARY:${t('Vaxie Reforço: {vaccine} ({name})', { vaccine: t(r.vaccineName), name: profile.name })}`,
       `DESCRIPTION:${t('Proteção: {disease}. Lote anterior: {batch}.', { disease: t(r.diseaseProtection), batch: r.batchNumber || '-' })}`,
       'END:VEVENT',

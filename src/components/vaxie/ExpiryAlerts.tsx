@@ -3,6 +3,7 @@ import { Calendar, SectionHeader, type Types } from '../../ds';
 import type { VaccineRecord } from '../../types/vaxie';
 import { VaccineReminderCard, type ReminderUrgency } from './VaccineReminderCard';
 import { useVaxie } from '../../state/vaxieStore';
+import { computeBoosters, repeatLabelKey, type Booster } from '../../services/boosterService';
 
 type CalendarEvent = Types.CalendarEvent;
 
@@ -44,6 +45,32 @@ export const TONE_BY_URGENCY: Record<ReminderUrgency, CalendarEvent['tone']> = {
   single: 'neutral',
 };
 
+type Translate = (key: string, vars?: Record<string, string | number>) => string;
+
+/** Texto de situação do reforço, com a recorrência quando houver. */
+export function boosterStatus(b: Booster, t: Translate) {
+  const base = computeUrgency(b.nextDue, t);
+  if (!b.months) return base;
+  const { key, vars } = repeatLabelKey(b.months);
+  return { ...base, statusText: `${base.statusText} · ${t(key, vars)}` };
+}
+
+/** Eventos do calendário: a próxima data com a urgência, e as seguintes como previstas. */
+export function boosterEvents(boosters: Booster[], t: Translate): Record<string, CalendarEvent[]> {
+  const byDay: Record<string, CalendarEvent[]> = {};
+  boosters.forEach((b) => {
+    const { urgency, statusText } = computeUrgency(b.nextDue, t);
+    b.occurrences.forEach((day, i) => {
+      const event: CalendarEvent =
+        i === 0
+          ? { tone: TONE_BY_URGENCY[urgency], label: `${t(b.record.vaccineName)}: ${statusText}` }
+          : { tone: 'neutral', label: `${t(b.record.vaccineName)}: ${t('Reforço previsto')}` };
+      (byDay[day] ??= []).push(event);
+    });
+  });
+  return byDay;
+}
+
 export interface ExpiryAlertsProps {
   records: VaccineRecord[];
   title: string;
@@ -59,31 +86,17 @@ export const ExpiryAlerts: React.FC<ExpiryAlertsProps> = ({
   onSelectVaccineInfo,
 }) => {
   const { t } = useVaxie();
-  const withExpiration = useMemo(
-    () =>
-      records
-        .filter((r): r is VaccineRecord & { expirationDate: string } => Boolean(r.expirationDate))
-        .sort((a, b) => new Date(a.expirationDate).getTime() - new Date(b.expirationDate).getTime()),
-    [records],
-  );
-
-  const events = useMemo(() => {
-    const byDay: Record<string, CalendarEvent[]> = {};
-    withExpiration.forEach((rec) => {
-      const { urgency, statusText } = computeUrgency(rec.expirationDate, t);
-      const day = rec.expirationDate.slice(0, 10);
-      (byDay[day] ??= []).push({ tone: TONE_BY_URGENCY[urgency], label: `${t(rec.vaccineName)}: ${statusText}` });
-    });
-    return byDay;
-  }, [withExpiration]);
+  const boosters = useMemo(() => computeBoosters(records), [records]);
+  const events = useMemo(() => boosterEvents(boosters, t), [boosters, t]);
 
   return (
     <section className="vx-section">
       <SectionHeader title={title} />
-      {withExpiration.length > 0 ? (
+      {boosters.length > 0 ? (
         <>
-          {withExpiration.map((rec) => {
-            const { urgency, progress, statusText } = computeUrgency(rec.expirationDate, t);
+          {boosters.map((b) => {
+            const rec = b.record;
+            const { urgency, progress, statusText } = boosterStatus(b, t);
             return (
               <VaccineReminderCard
                 key={rec.id}

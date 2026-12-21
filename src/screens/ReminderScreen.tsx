@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
 import { Plus } from '@phosphor-icons/react';
-import { Button, Calendar, EmptyState, SectionHeader, type Types } from '../ds';
-import { TONE_BY_URGENCY, VaccineReminderCard, computeUrgency } from '../components/vaxie';
+import { Button, Calendar, EmptyState, SectionHeader } from '../ds';
+import { VaccineReminderCard, boosterEvents, boosterStatus } from '../components/vaxie';
+import { NO_RECURRENCE_NOTES } from '../data/boosterRules';
+import { resolveVaccineReference } from '../data/susSchedule';
+import { computeBoosters } from '../services/boosterService';
 import { useVaxie } from '../state/vaxieStore';
-
-type CalendarEvent = Types.CalendarEvent;
 
 export const ReminderScreen: React.FC<{
   onFindHealthCenter: () => void;
@@ -13,15 +14,15 @@ export const ReminderScreen: React.FC<{
 }> = ({ onFindHealthCenter, onSelectVaccineInfo, onAddVaccine }) => {
   const { activeRecords, t } = useVaxie();
 
-  const events = useMemo(() => {
-    const byDay: Record<string, CalendarEvent[]> = {};
+  const boosters = useMemo(() => computeBoosters(activeRecords), [activeRecords]);
+  const events = useMemo(() => boosterEvents(boosters, t), [boosters, t]);
+  const notes = useMemo(() => {
+    const ids = new Set<string>();
     activeRecords.forEach((rec) => {
-      if (!rec.expirationDate) return;
-      const { urgency, statusText } = computeUrgency(rec.expirationDate, t);
-      const day = rec.expirationDate.slice(0, 10);
-      (byDay[day] ??= []).push({ tone: TONE_BY_URGENCY[urgency], label: `${t(rec.vaccineName)}: ${statusText}` });
+      const id = resolveVaccineReference(rec.vaccineName)?.id;
+      if (id && NO_RECURRENCE_NOTES[id] && rec.repeatMonths === undefined) ids.add(id);
     });
-    return byDay;
+    return [...ids].map((id) => NO_RECURRENCE_NOTES[id]);
   }, [activeRecords]);
 
   return (
@@ -29,30 +30,42 @@ export const ReminderScreen: React.FC<{
       {activeRecords.length > 0 ? (
         <>
           <Calendar
+            key={boosters[0]?.nextDue ?? 'empty'}
+            defaultMonth={boosters[0]?.nextDue}
             events={events}
             legend={[
               { tone: 'alert', label: t("Vencida") },
               { tone: 'watch', label: t("Vence em breve") },
               { tone: 'ok', label: t("No prazo") },
+              { tone: 'neutral', label: t("Reforço previsto") },
             ]}
           />
 
           <section className="vx-section">
             <SectionHeader title={t('nextDoses')} />
-            {activeRecords.map((rec) => {
-              const { urgency, progress, statusText } = computeUrgency(rec.expirationDate, t);
-              return (
-                <VaccineReminderCard
-                  key={rec.id}
-                  vaccineName={rec.vaccineName}
-                  urgency={urgency}
-                  progress={progress}
-                  statusText={statusText}
-                  onFindHealthCenter={onFindHealthCenter}
-                  onInfoClick={() => onSelectVaccineInfo(rec.vaccineName)}
-                />
-              );
-            })}
+            {boosters.length > 0 ? (
+              boosters.map((b) => {
+                const { urgency, progress, statusText } = boosterStatus(b, t);
+                return (
+                  <VaccineReminderCard
+                    key={b.record.id}
+                    vaccineName={b.record.vaccineName}
+                    urgency={urgency}
+                    progress={progress}
+                    statusText={statusText}
+                    onFindHealthCenter={onFindHealthCenter}
+                    onInfoClick={() => onSelectVaccineInfo(b.record.vaccineName)}
+                  />
+                );
+              })
+            ) : (
+              <p className="vx-caption">
+                {t('Nenhum reforço previsto. As vacinas com reforço periódico (como dT/dTpa e gripe) entram aqui a partir da data da última dose.')}
+              </p>
+            )}
+            {notes.map((n) => (
+              <p key={n} className="vx-caption">{t(n)}</p>
+            ))}
           </section>
         </>
       ) : (
