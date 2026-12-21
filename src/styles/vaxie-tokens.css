@@ -32,6 +32,7 @@
   /* Papéis semânticos que o DS consome */
   --bg: #e6f4f4; /* [Figma] */
   --bg-top: #f1f9f9;
+  --vx-bg-bottom: #e0f0f0; /* [derivado] fim do degradê; mantém o texto muted acima de 4,5:1 (4,55:1) */
   --surface: #ffffff;
   --surface-2: #f5f5f5; /* [Figma] */
   --ink: #585858; /* [Figma] texto */
@@ -82,6 +83,7 @@
 [data-theme="dark"] {
   --bg: #0e1b1b;
   --bg-top: #132525;
+  --vx-bg-bottom: #0b1717;
   --surface: #152626;
   --surface-2: #1d3333;
   --ink: #ecf6f5;
@@ -144,7 +146,8 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  /* Degradê vertical sutil: topo claro, base levemente mais densa */
+  background: linear-gradient(180deg, var(--bg-top) 0, var(--bg) 40%, var(--vx-bg-bottom) 100%);
 }
 
 @media (min-width: 541px) {
@@ -155,7 +158,7 @@
 
 /* Cabeçalho e navegação: mesma superfície, separadas por borda */
 .vx-app .pm-appheader {
-  background: var(--bg);
+  background: var(--bg-top);
   border-bottom: var(--border-1) solid var(--line);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
