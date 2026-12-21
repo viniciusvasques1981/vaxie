@@ -33,6 +33,8 @@ export const EN: Record<string, string> = {
   "Foto da carteirinha (com OCR)": "Photo of the vaccination card (with OCR)",
   "Opcional: preenche nome, lote e data a partir da foto.": "Optional: fills in name, batch and date from the photo.",
   "Número do lote": "Batch number",
+  "Sem a data da aplicação, o reforço não é calculado.": "Without the application date, the booster is not calculated.",
+  "Reforço calculado pela data da dose e pela regra da vacina. Você pode editar.": "Booster calculated from the dose date and the vaccine's rule. You can edit it.",
   "Não sei a data da aplicação": "I don't know the date it was given",
   "A vacina entra no passaporte sem data. Você pode editar depois.": "The vaccine goes into your passport without a date. You can edit it later.",
   "Data da aplicação": "Date given",
