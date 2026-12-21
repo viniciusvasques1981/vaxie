@@ -1370,3 +1370,48 @@ body .pm-toast.is-leaving {
     animation: none;
   }
 }
+
+/* ---------- Privacidade e LGPD ---------- */
+
+.vx-priv-bar {
+  padding: calc(var(--vaxie-safe-top) + var(--space-2)) var(--size-page-margin-mobile) 0;
+}
+
+.vx-priv {
+  gap: var(--space-4);
+}
+
+.vx-priv-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.vx-priv-h {
+  margin: 0;
+  font: var(--text-title-section);
+  color: var(--ink);
+}
+
+.vx-priv-note {
+  margin: 0;
+  text-align: center;
+  color: var(--vx-box-glass-text);
+}
+
+.vx-inline-link {
+  /* área de toque de 44px sem aumentar a linha */
+  padding: 12px 4px;
+  margin: -12px -4px;
+  border: 0;
+  background: transparent;
+  color: var(--vaxie-teal-800);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.vx-inline-link:focus-visible {
+  outline: 2px solid var(--vaxie-teal-600);
+  outline-offset: 2px;
+}
