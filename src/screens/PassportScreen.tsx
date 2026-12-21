@@ -62,7 +62,7 @@ export const PassportScreen: React.FC<{
                   icon={<Syringe size={20} />}
                   tone="ok"
                   title={rec.vaccineName}
-                  description={doseLabel(rec.dose)}
+                  description={rec.appliedDate ? doseLabel(rec.dose) : `${doseLabel(rec.dose)} · Data não informada`}
                   chevron
                   onClick={() => onSelectVaccine(rec.vaccineName)}
                 />

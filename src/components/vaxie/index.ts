@@ -14,6 +14,8 @@ export { VaxiePhotoCaptureButton } from './VaxiePhotoCaptureButton';
 export type { VaxiePhotoCaptureButtonProps } from './VaxiePhotoCaptureButton';
 export { PniTimeline } from './PniTimeline';
 export type { PniTimelineProps } from './PniTimeline';
+export { VaxieAvatarField, initialsOf } from './VaxieAvatarField';
+export type { VaxieAvatarFieldProps } from './VaxieAvatarField';
 export { VaxieSearchInput } from './VaxieSearchInput';
 export type { VaxieSearchInputProps } from './VaxieSearchInput';
 export { VaxieScene } from './VaxieScene';

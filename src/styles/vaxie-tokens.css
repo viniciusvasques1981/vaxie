@@ -305,6 +305,10 @@
 }
 
 /* Escolha (chips selecionáveis): alvo de toque de 44px sobre o chip de 28px */
+/* Foto de perfil: avatar ao lado do texto, igual na tela de cadastro e no formulário */
+.vx-avatar-field .pm-avatarup { flex-wrap: nowrap; gap: var(--space-4); }
+.vx-avatar-field .pm-avatarup-side { flex: 1 1 0; }
+
 .vx-choice {
   display: flex;
   flex-direction: column;

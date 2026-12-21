@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Heartbeat, ShieldCheck } from "@phosphor-icons/react";
 import { Button, DatePicker, TextField } from "../ds";
-import { VaxieChoice, VaxieScene } from "../components/vaxie";
+import { VaxieAvatarField, VaxieChoice, VaxieScene } from "../components/vaxie";
 import { useVaxie } from "../state/vaxieStore";
 import type { LifeStage } from "../types/vaxie";
 
@@ -24,6 +24,7 @@ export const FirstProfileSetupScreen: React.FC<{
 }> = ({ onCreated, onImportHealth }) => {
   const { addProfile } = useVaxie();
   const [name, setName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
   const [birthDate, setBirthDate] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [cnsNumber, setCnsNumber] = useState("");
@@ -54,6 +55,7 @@ export const FirstProfileSetupScreen: React.FC<{
       country: "Brasil",
       documentId: documentId.trim(),
       cnsNumber: cnsNumber.trim() || undefined,
+      avatarUrl,
       role: "titular",
       lifeStage: inferLifeStage(birthDate, pregnant === "yes"),
     });
@@ -89,6 +91,11 @@ export const FirstProfileSetupScreen: React.FC<{
               className="vx-stack"
               onSubmit={handleSubmit}
             >
+              <VaxieAvatarField
+                value={avatarUrl}
+                onChange={setAvatarUrl}
+                name={name}
+              />
               <TextField
                 id="vaxie-first-name"
                 label="Nome completo"

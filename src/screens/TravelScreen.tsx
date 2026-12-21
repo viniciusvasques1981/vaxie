@@ -47,6 +47,12 @@ const VACCINE_SYNONYMS: [string, string[]][] = [
   ['covid', ['covid', 'sars-cov-2']],
 ];
 
+/** Data sem valor vai para o fim da ordenação (a mais recente primeiro). */
+function dateMs(date?: string): number {
+  const ms = date ? new Date(date).getTime() : NaN;
+  return Number.isNaN(ms) ? -Infinity : ms;
+}
+
 function findMatchingRecord(requiredName: string, records: VaccineRecord[]): VaccineRecord | undefined {
   const lower = requiredName.toLowerCase();
   const firstToken = lower.split(' ')[0];
@@ -62,7 +68,7 @@ function findMatchingRecord(requiredName: string, records: VaccineRecord[]): Vac
 
   if (matches.length === 0) return undefined;
   return [...matches].sort(
-    (a, b) => new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime(),
+    (a, b) => dateMs(b.appliedDate) - dateMs(a.appliedDate),
   )[0];
 }
 
@@ -116,7 +122,7 @@ export const TravelScreen: React.FC<{
     }
 
     const now = Date.now();
-    const appliedMs = new Date(rec.appliedDate).getTime();
+    const appliedMs = rec.appliedDate ? new Date(rec.appliedDate).getTime() : NaN;
     const lower = name.toLowerCase();
     const isYellowFever = lower.includes('yellow') || lower.includes('febre amarela');
 

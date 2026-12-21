@@ -6,6 +6,7 @@ import {
   ShieldPlus,
 } from '@phosphor-icons/react';
 import { Avatar } from '../../ds';
+import { initialsOf } from './VaxieAvatarField';
 
 export interface PassportCardProps {
   name: string;
@@ -61,12 +62,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
   const brCountry = useMemo(() => formatCountryBr(country), [country]);
   const cnsDisplay = cnsNumber?.trim() || 'Não informado';
   const barcodeBars = useMemo(() => buildBarcodeBars(cnsDisplay), [cnsDisplay]);
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
+  const initials = initialsOf(name);
 
   return (
     <article className="vx-container is-brand">

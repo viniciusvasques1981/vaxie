@@ -32,7 +32,7 @@ export interface VaccineRecord {
   vaccineName: string;
   diseaseProtection: string;
   batchNumber: string;
-  appliedDate: string;      // YYYY-MM-DD
+  appliedDate?: string;     // YYYY-MM-DD; ausente quando a data da aplicação não é conhecida
   expirationDate?: string;  // YYYY-MM-DD
   dose: DoseOption;
   healthCenter?: string;
