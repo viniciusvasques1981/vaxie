@@ -50,6 +50,7 @@ export const EN: Record<string, string> = {
   "Marque as vacinas do calendário que você já tomou. Você pode pular e registrar depois.": "Tick the vaccines from the schedule you already took. You can skip and add them later.",
   "{n} vacinas salvas no passaporte": "{n} vaccines saved to the passport",
   "Esquema de vacinação dispensado": "Vaccination schedule dismissed",
+  "Marcar todos": "Select all",
   "Não sei a data da aplicação": "I don't know the date it was given",
   "A vacina entra no passaporte sem data. Você pode editar depois.": "The vaccine goes into your passport without a date. You can edit it later.",
   "Data da aplicação": "Date given",
