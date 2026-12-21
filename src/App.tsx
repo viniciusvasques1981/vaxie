@@ -305,7 +305,7 @@ export default function App() {
   }
 
   const scheduleDone = (n: number) =>
-    toasts.push({ title: n > 0 ? t('{n} vacinas salvas no passaporte', { n }) : t('Esquema da infância dispensado'), tone: 'success' });
+    toasts.push({ title: n > 0 ? t('{n} vacinas salvas no passaporte', { n }) : t('Esquema de vacinação dispensado'), tone: 'success' });
 
   if (activeProfile.scheduleReviewed === false && /^(brasil|brazil)$/i.test(activeProfile.country?.trim() ?? '')) {
     return (

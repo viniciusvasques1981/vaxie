@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Button, Callout, Checkbox } from '../../ds';
 import { PNI_TIMELINE_2026, calcAgeMonths, type PniTimelineVaccine } from '../../data/pniTimeline';
+import { FIRST_AVAILABLE_BR } from '../../data/availability';
+import { resolveVaccineReference } from '../../data/susSchedule';
 import { addMonths } from '../../services/boosterService';
 import type { DoseOption } from './VaxieDoseSelector';
 import type { VaccineRecord } from '../../types/vaxie';
@@ -20,14 +22,22 @@ export function doseFromLabel(label: string): DoseOption {
   if (l.includes('única') || l.startsWith('1 dose')) return 'single dose';
   if (l.startsWith('1ª')) return 'dose 1';
   if (l.startsWith('2ª')) return 'dose 2';
+  if (l.includes('reforço')) return 'booster dose';
+  if (/^[23] doses/.test(l)) return 'dose 1';
   return 'booster dose';
 }
+
+/** Vacina com data de início conhecida e posterior à data estimada da dose: não é oferecida. */
+const existedAt = (v: PniTimelineVaccine, est: string) => {
+  const info = FIRST_AVAILABLE_BR[resolveVaccineReference(v.name)?.id ?? ''];
+  return !info || info.from <= est;
+};
 
 const sameVaccine = (r: VaccineRecord, v: PniTimelineVaccine) =>
   v.pniCode ? r.pniCode === v.pniCode : r.vaccineName.toLowerCase().includes(v.name.split(' ')[0].toLowerCase());
 
 /**
- * Esquema da infância (calendário PNI) a partir da data de nascimento. A pessoa marca o que foi tomado
+ * Esquema de vacinação (calendário PNI) da data de nascimento até a idade atual. A pessoa marca o que foi tomado
  * e salva de uma vez; as datas são estimadas (nascimento + idade da dose) e sinalizadas como tal.
  * Depois de salvar ou dispensar, o esquema não aparece mais para o perfil.
  */
@@ -36,12 +46,18 @@ export const ChildSchedule: React.FC<ChildScheduleProps> = ({ profileId, birthDa
   const age = useMemo(() => calcAgeMonths(birthDate), [birthDate]);
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const milestones = PNI_TIMELINE_2026.filter(
-    (m) => m.stage === 'child' && m.minMonths <= age.totalMonths && m.vaccines.some((v) => v.pniCode),
+    (m) => m.stage !== 'pregnant' && m.minMonths <= age.totalMonths && m.vaccines.some((v) => v.pniCode),
   );
   if (milestones.length === 0) return null;
 
-  const find = (v: PniTimelineVaccine) =>
-    records.find((r) => sameVaccine(r, v) && r.dose === doseFromLabel(v.dose));
+  // Registro estimado vale só para a linha da própria idade; o informado pela pessoa vale para a vacina.
+  const find = (v: PniTimelineVaccine, est: string) =>
+    records.find(
+      (r) =>
+        sameVaccine(r, v) &&
+        r.dose === doseFromLabel(v.dose) &&
+        (!r.dateEstimated || r.appliedDate === est),
+    );
   const keyOf = (mId: string, v: PniTimelineVaccine) => `${mId}|${v.name}|${v.dose}`;
   const pickedCount = Object.values(picked).filter(Boolean).length;
 
@@ -50,7 +66,7 @@ export const ChildSchedule: React.FC<ChildScheduleProps> = ({ profileId, birthDa
     if (save) {
       const recs = milestones.flatMap((m) =>
         m.vaccines
-          .filter((v) => v.pniCode && picked[keyOf(m.id, v)] && !find(v))
+          .filter((v) => v.pniCode && existedAt(v, addMonths(birthDate, m.minMonths)) && picked[keyOf(m.id, v)] && !find(v, addMonths(birthDate, m.minMonths)))
           .map((v) => ({
             profileId,
             vaccineName: v.name,
@@ -71,7 +87,7 @@ export const ChildSchedule: React.FC<ChildScheduleProps> = ({ profileId, birthDa
 
   return (
     <section className="vx-section">
-      <h2 className="vx-heading">{t("Esquema da infância")}</h2>
+      <h2 className="vx-heading">{t("Esquema de vacinação")}</h2>
       <Callout tone="info" role="note">
         {t("As datas vêm do calendário (nascimento + idade da dose) e são estimadas. Marque o que foi tomado e ajuste a data pelo passaporte.")}
       </Callout>
@@ -82,14 +98,15 @@ export const ChildSchedule: React.FC<ChildScheduleProps> = ({ profileId, birthDa
       ) : null}
       {milestones.map((m) => {
         const est = addMonths(birthDate, m.minMonths);
+        if (!m.vaccines.some((v) => v.pniCode && existedAt(v, est))) return null;
         return (
           <div key={m.id} className="vx-container">
             <h3 className="vx-heading">{t(m.ageLabel)}</h3>
             <div role="group" aria-label={t('Vacinas aos {age}', { age: t(m.ageLabel) })} className="vx-schedule-list">
               {m.vaccines
-                .filter((v) => v.pniCode)
+                .filter((v) => v.pniCode && existedAt(v, est))
                 .map((v) => {
-                  const rec = find(v);
+                  const rec = find(v, est);
                   const key = keyOf(m.id, v);
                   const locked = !!rec && !rec.dateEstimated;
                   return (
