@@ -8,7 +8,7 @@
 
 ## Principais Funcionalidades
 
-- **Onboarding & Autenticação:** Login com Google via Firebase Auth (plano Spark gratuito), obrigatório; o app começa sem nenhum perfil ou vacina e o primeiro acesso cria a carteira do zero.
+- **Onboarding & Autenticação:** Login com Google via Firebase Auth (plano Spark gratuito) ou **Modo Local** sem conta, com os dados salvos só no aparelho; o app começa sem nenhum perfil ou vacina e o primeiro acesso cria a carteira do zero.
 - **Passaporte Vacinal Digital:** Cartão com código de barras do CNS, histórico completo, lista automática de vacinas do **SUS (PNI)** por ciclo de vida (`child`, `adolescent`, `adult`, `pregnant`, `elderly`) e exportação em **PDF bilíngue (PT/EN)** com QR Code.
 - **Lembretes Inteligentes:** Calendário mensal retrátil, barras de urgência por validade/reforço (`expired`, `warning`, `ok`, `single`) e exportação de eventos **`.ics`** para Google/Apple Calendar.
 - **Cadastro com OCR Gratuito:** Registro manual ou por foto da carteirinha física com leitura automática no navegador via **Tesseract.js** (nome da vacina, lote e data).
@@ -64,7 +64,7 @@ npm run build
 
 ### Variáveis de Ambiente (`.env`)
 
-O login com Google exige as variáveis do Firebase abaixo; sem elas a tela de entrada informa que a autenticação não está configurada. A busca de postos funciona sem chave, via **OpenStreetMap**:
+Sem as variáveis do Firebase abaixo, o login com Google fica indisponível e o app opera no **Modo Local**. A busca de postos funciona sem chave, via **OpenStreetMap**:
 
-- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`: **obrigatórias** para entrar com Google via Firebase.
+- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`: habilitam o login com Google via Firebase (opcional; sem elas vale o Modo Local).
 - `VITE_GOOGLE_MAPS_API_KEY`: habilita a Google Places API (New) no localizador de postos de saúde (com fallback automático para OpenStreetMap Overpass).
