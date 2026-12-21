@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Heartbeat, ShieldCheck } from "@phosphor-icons/react";
+import { Heartbeat } from "@phosphor-icons/react";
 import { Button, DatePicker, TextField } from "../ds";
 import { VaxieAvatarField, VaxieChoice, VaxieScene } from "../components/vaxie";
 import { useVaxie } from "../state/vaxieStore";
@@ -72,10 +72,7 @@ export const FirstProfileSetupScreen: React.FC<{
             focus="62% 50%"
             variant="peek"
             top={
-              <span className="vx-brand-on-image">
-                <ShieldCheck size={20} weight="fill" />
-                VAXIE
-              </span>
+              <span className="vx-wordmark">VAXIE</span>
             }
           >
             <header className="vx-stack">

@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Syringe } from '@phosphor-icons/react';
 import { Button, EmptyState, List, ListItem, SectionHeader } from '../ds';
-import { PassportCard, PniTimeline, VaxieChoice, doseLabel } from '../components/vaxie';
-import { SUS_PNI_SCHEDULE } from '../data/susSchedule';
+import { ExpiryAlerts, PassportCard, doseLabel } from '../components/vaxie';
 import { useVaxie } from '../state/vaxieStore';
 
 function calcAge(birthDate: string): number {
@@ -14,13 +13,12 @@ function calcAge(birthDate: string): number {
 export const PassportScreen: React.FC<{
   onSelectVaccine: (vaccineName: string) => void;
   onAddVaccine: () => void;
-}> = ({ onSelectVaccine, onAddVaccine }) => {
+  onFindHealthCenter: () => void;
+}> = ({ onSelectVaccine, onAddVaccine, onFindHealthCenter }) => {
   const { activeProfile, activeRecords, t } = useVaxie();
   const [showAll, setShowAll] = useState(false);
-  const [susView, setSusView] = useState<'timeline' | 'stage'>('timeline');
 
   const visibleRecords = showAll ? activeRecords : activeRecords.slice(0, 4);
-  const susItems = SUS_PNI_SCHEDULE.filter((item) => item.lifeStages.includes(activeProfile.lifeStage));
   const { bloodType, allergies } = activeProfile.health ?? {};
 
   return (
@@ -36,18 +34,11 @@ export const PassportScreen: React.FC<{
         avatarUrl={activeProfile.avatarUrl}
       />
 
-      {bloodType || allergies ? (
+      {allergies ? (
         <div className="vx-container is-tint">
-          {bloodType ? (
-            <span className="vx-caption">
-              <strong className="vx-label">Tipo sanguíneo:</strong> {bloodType}
-            </span>
-          ) : null}
-          {allergies ? (
-            <span className="vx-caption">
-              <strong className="vx-label">Alergias:</strong> {allergies}
-            </span>
-          ) : null}
+          <span className="vx-caption">
+            <strong className="vx-label">Alergias:</strong> {allergies}
+          </span>
         </div>
       ) : null}
 
@@ -90,49 +81,12 @@ export const PassportScreen: React.FC<{
         )}
       </section>
 
-      <section className="vx-section">
-        <SectionHeader title={t('susCalendar')} />
-        <VaxieChoice
-          ariaLabel="Visão do calendário"
-          value={susView}
-          onChange={setSusView}
-          options={[
-            { id: 'timeline', label: 'Linha do tempo' },
-            { id: 'stage', label: 'Minha fase' },
-          ]}
-        />
-        {susView === 'timeline' ? (
-          <PniTimeline
-            birthDate={activeProfile.birthDate}
-            lifeStage={activeProfile.lifeStage}
-            records={activeRecords}
-            onSelectVaccine={onSelectVaccine}
-          />
-        ) : (
-          <List inset label="Vacinas da minha fase">
-            {susItems.map((item) => {
-              const taken = activeRecords.some(
-                (r) =>
-                  r.pniCode === item.pniCode ||
-                  r.vaccineName.toLowerCase().includes(item.name.split(' ')[0].toLowerCase()),
-              );
-              return (
-                <ListItem
-                  key={item.id}
-                  icon={<Syringe size={20} />}
-                  tone={taken ? 'ok' : 'watch'}
-                  title={item.name}
-                  description={item.dosesDescription}
-                  meta={taken ? 'Em dia' : 'Pendente'}
-                  chevron
-                  onClick={() => onSelectVaccine(item.name)}
-                />
-              );
-            })}
-          </List>
-        )}
-      </section>
-
+      <ExpiryAlerts
+        records={activeRecords}
+        title={t('expiryAlerts')}
+        onFindHealthCenter={onFindHealthCenter}
+        onSelectVaccineInfo={onSelectVaccine}
+      />
     </div>
   );
 };

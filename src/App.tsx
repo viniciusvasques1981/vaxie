@@ -47,7 +47,7 @@ import { FirstProfileSetupScreen } from './screens/FirstProfileSetupScreen';
 import { HealthCentersScreen } from './screens/HealthCentersScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { PassportScreen } from './screens/PassportScreen';
-import { ReminderScreen } from './screens/ReminderScreen';
+import { PniScreen } from './screens/PniScreen';
 import { TravelScreen } from './screens/TravelScreen';
 import { VaccineGuideScreen } from './screens/VaccineGuideScreen';
 import { exportLgpdJson } from './services/exportService';
@@ -427,15 +427,15 @@ export default function App() {
 
         <main>
           {tab === 'passport' ? (
-            <PassportScreen onSelectVaccine={setVaccineInfoName} onAddVaccine={() => setRegisterOpen(true)} />
+            <PassportScreen
+              onSelectVaccine={setVaccineInfoName}
+              onAddVaccine={() => setRegisterOpen(true)}
+              onFindHealthCenter={() => goToTab('centers')}
+            />
           ) : null}
 
           {tab === 'reminder' ? (
-            <ReminderScreen
-              onFindHealthCenter={() => goToTab('centers')}
-              onSelectVaccineInfo={setVaccineInfoName}
-              onAddVaccine={() => setRegisterOpen(true)}
-            />
+            <PniScreen onSelectVaccine={setVaccineInfoName} />
           ) : null}
 
           {tab === 'guide' ? <VaccineGuideScreen onSelectVaccine={setVaccineInfoName} /> : null}

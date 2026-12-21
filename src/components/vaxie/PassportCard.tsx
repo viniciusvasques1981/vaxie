@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import {
   Cake,
+  Drop,
   GlobeHemisphereWest,
   IdentificationCard,
   ShieldPlus,
@@ -75,7 +76,6 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           </h2>
           <p className="vx-caption">Carteira Digital · Sistema Único de Saúde</p>
         </div>
-        {bloodType ? <span className="vx-badge-on-brand">{bloodType}</span> : null}
       </div>
 
       {/* Prioridade: Código de barras do Cartão Nacional de Saúde (CNS / SUS) */}
@@ -119,6 +119,9 @@ export const PassportCard: React.FC<PassportCardProps> = ({
           </span>
           <span className="vx-fact">
             <IdentificationCard size={17} /> CPF: {documentId?.trim() || 'Não informado'}
+          </span>
+          <span className="vx-fact">
+            <Drop size={17} /> Tipo sanguíneo: {bloodType?.trim() || 'Não informado'}
           </span>
         </div>
       </div>

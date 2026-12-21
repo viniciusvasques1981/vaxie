@@ -1,5 +1,6 @@
 export { PassportCard } from './PassportCard';
 export type { PassportCardProps } from './PassportCard';
+export { ExpiryAlerts } from './ExpiryAlerts';
 export { VaccineReminderCard } from './VaccineReminderCard';
 export type { VaccineReminderCardProps, ReminderUrgency } from './VaccineReminderCard';
 export { HealthCenterCard } from './HealthCenterCard';
