@@ -16,6 +16,7 @@ export type { VaxiePhotoCaptureButtonProps } from './VaxiePhotoCaptureButton';
 export { ProfileFilter } from './ProfileFilter';
 export { ChildSchedule } from './ChildSchedule';
 export { PetSchedule } from './PetSchedule';
+export { ProfileCarousel } from './ProfileCarousel';
 export { PetPassportCard } from './PetPassportCard';
 export { petAgeLabel } from './petAge';
 export { PniTimeline } from './PniTimeline';

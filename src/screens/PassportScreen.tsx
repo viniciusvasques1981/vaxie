@@ -1,14 +1,8 @@
 import React, { useState } from 'react';
 import { Plus, Syringe } from '@phosphor-icons/react';
 import { Button, EmptyState, List, ListItem, SectionHeader } from '../ds';
-import { ExpiryAlerts, PassportCard, PetPassportCard, ProfileFilter, doseLabel } from '../components/vaxie';
+import { ExpiryAlerts, ProfileCarousel, ProfileFilter, doseLabel } from '../components/vaxie';
 import { useVaxie } from '../state/vaxieStore';
-
-function calcAge(birthDate: string): number {
-  const b = new Date(birthDate);
-  if (Number.isNaN(b.getTime())) return 30;
-  return Math.max(0, Math.floor((Date.now() - b.getTime()) / (1000 * 60 * 60 * 24 * 365.25)));
-}
 
 export const PassportScreen: React.FC<{
   onSelectVaccine: (vaccineName: string) => void;
@@ -19,31 +13,12 @@ export const PassportScreen: React.FC<{
   const [showAll, setShowAll] = useState(false);
 
   const visibleRecords = showAll ? activeRecords : activeRecords.slice(0, 4);
-  const { bloodType, allergies } = activeProfile.health ?? {};
+  const { allergies } = activeProfile.health ?? {};
 
   return (
     <div className="vx-page has-fab">
       <ProfileFilter />
-      {profileFilter === 'all' && profiles.length > 1 ? null : (
-      activeProfile.species ? (
-        <PetPassportCard
-          name={activeProfile.name}
-          birthDate={activeProfile.birthDate}
-          species={activeProfile.species}
-          avatarUrl={activeProfile.avatarUrl}
-        />
-      ) : (
-      <PassportCard
-        name={activeProfile.name}
-        age={calcAge(activeProfile.birthDate)}
-        birthDate={activeProfile.birthDate}
-        country={activeProfile.country}
-        documentId={activeProfile.documentId}
-        cnsNumber={activeProfile.cnsNumber}
-        bloodType={bloodType}
-        avatarUrl={activeProfile.avatarUrl}
-      />
-      ))}
+      {profileFilter === 'all' && profiles.length > 1 ? null : <ProfileCarousel />}
 
       {allergies && !(profileFilter === 'all' && profiles.length > 1) ? (
         <div className="vx-container is-tint">

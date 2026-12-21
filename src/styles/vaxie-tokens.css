@@ -1127,3 +1127,36 @@ body .pm-toast.is-leaving {
   color: var(--vx-title-color);
   white-space: nowrap;
 }
+
+/* Carrossel de carteiras: um cartão por perfil, com ajuste ao deslizar. */
+.vx-carousel { display: flex; flex-direction: column; }
+.vx-carousel-track {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.vx-carousel-track::-webkit-scrollbar { display: none; }
+.vx-carousel-slide { display: flex; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.vx-carousel-slide > * { flex: 1; }
+.vx-dots { display: flex; justify-content: center; }
+.vx-dot {
+  display: grid;
+  place-items: center;
+  min-width: var(--size-touch-min);
+  min-height: var(--size-touch-min);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.vx-dot::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.4;
+}
+.vx-dot[aria-current='true']::before { background: var(--vaxie-teal-500); opacity: 1; }
