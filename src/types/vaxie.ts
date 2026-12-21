@@ -56,10 +56,8 @@ export interface CountryTravelRule {
   name: string;
   region: string;
   flagUrl?: string;
-  quarantineNote: string;
-  mandatory: string[];
-  recommended: string[];
-  source: 'OMS / CDC';
+  /** O país consta na lista da OMS de risco de febre amarela. */
+  yellowFeverRisk: boolean;
 }
 
 export interface HealthCenterResult {

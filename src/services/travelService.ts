@@ -1,4 +1,5 @@
 import type { CountryTravelRule } from '../types/vaxie';
+import { YF_RISK_ISO2 } from '../data/travelSources';
 
 interface RestCountryRaw {
   cca2: string;
@@ -7,71 +8,6 @@ interface RestCountryRaw {
   subregion?: string;
   flags?: { png?: string; svg?: string };
 }
-
-/**
- * Regras oficiais baseadas em OMS (ITH / CIVP) e CDC Travelers' Health.
- * Países sem regra específica recebem o pacote padrão de rotina + recomendações regionais.
- */
-const OMS_CDC_RULES: Record<
-  string,
-  { quarantineNote: string; mandatory: string[]; recommended: string[] }
-> = {
-  BR: {
-    quarantineNote: 'Sem quarentena obrigatória; CIVP de Febre Amarela recomendado para áreas de risco.',
-    mandatory: ['COVID-19 (recomendação sanitária)', 'Varicela'],
-    recommended: ['Febre amarela', 'Tdap', 'Influenza', 'Hepatite A'],
-  },
-  CO: {
-    quarantineNote: 'CIVP de Febre Amarela exigido para viajantes vindos de áreas endêmicas ou parques nacionais.',
-    mandatory: ['Febre amarela (atenuada)'],
-    recommended: ['Hepatite A', 'Tdap', 'Febre Tifoide', 'Influenza'],
-  },
-  BO: {
-    quarantineNote: 'CIVP de Febre Amarela obrigatório para áreas tropicais e entrada por fronteira aérea/terrestre.',
-    mandatory: ['Febre amarela (atenuada)'],
-    recommended: ['Hepatite A', 'Hepatite B', 'Tdap', 'Febre Tifoide'],
-  },
-  AR: {
-    quarantineNote: 'Sem quarentena obrigatória; vacinação de rotina atualizada recomendada.',
-    mandatory: [],
-    recommended: ['Febre amarela (Misiones/Corrientes)', 'Tríplice Viral (SCR)', 'Hepatite A', 'Influenza'],
-  },
-  CL: {
-    quarantineNote: 'Sem quarentena obrigatória na imigração.',
-    mandatory: [],
-    recommended: ['Tríplice Viral (SCR)', 'Hepatite A', 'Tdap', 'Influenza'],
-  },
-  US: {
-    quarantineNote: 'Sem quarentena; histórico vacinal de rotina recomendado pelo CDC.',
-    mandatory: [],
-    recommended: ['Tríplice Viral (SCR)', 'Tdap', 'Influenza', 'COVID-19'],
-  },
-  ES: {
-    quarantineNote: 'Sem quarentena obrigatória no Espaço Schengen.',
-    mandatory: [],
-    recommended: ['Tríplice Viral (SCR)', 'Tdap', 'Hepatite B', 'Influenza'],
-  },
-  PT: {
-    quarantineNote: 'Sem quarentena obrigatória; cartão vacinal atualizado recomendado.',
-    mandatory: [],
-    recommended: ['Tríplice Viral (SCR)', 'Tdap', 'Hepatite B', 'Influenza'],
-  },
-  TH: {
-    quarantineNote: 'CIVP de Febre Amarela obrigatório para viajantes vindos de países com risco (inclui Brasil).',
-    mandatory: ['Febre amarela (atenuada)'],
-    recommended: ['Hepatite A', 'Febre Tifoide', 'Encefalite Japonesa', 'Tdap'],
-  },
-  ZA: {
-    quarantineNote: 'CIVP de Febre Amarela obrigatório para viajantes procedentes de áreas com risco (inclui Brasil).',
-    mandatory: ['Febre amarela (atenuada)'],
-    recommended: ['Hepatite A', 'Febre Tifoide', 'Tdap', 'Influenza'],
-  },
-  AU: {
-    quarantineNote: 'CIVP de Febre Amarela exigido se esteve em país com risco nos últimos 6 dias.',
-    mandatory: ['Febre amarela (se procedente de área endêmica)'],
-    recommended: ['Tríplice Viral (SCR)', 'Tdap', 'Hepatite A', 'Influenza'],
-  },
-};
 
 const PT_COUNTRY_NAMES = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
 
@@ -109,19 +45,12 @@ function countryNamePt(iso2: string, fallback: string): string {
 }
 
 function buildRule(iso2: string, englishName: string, region: string, flagUrl?: string): CountryTravelRule {
-  const name = countryNamePt(iso2, englishName);
-  const custom = OMS_CDC_RULES[iso2];
   return {
     iso2,
-    name,
+    name: countryNamePt(iso2, englishName),
     region,
     flagUrl,
-    quarantineNote:
-      custom?.quarantineNote ??
-      'Verifique se há exigência de CIVP (Febre Amarela) caso tenha passado por área endêmica.',
-    mandatory: custom?.mandatory ?? [],
-    recommended: custom?.recommended ?? ['Tríplice Viral (SCR)', 'Tdap', 'Hepatite A', 'Influenza'],
-    source: 'OMS / CDC',
+    yellowFeverRisk: YF_RISK_ISO2.has(iso2),
   };
 }
 
