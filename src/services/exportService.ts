@@ -1,9 +1,8 @@
 import { jsPDF } from 'jspdf';
-import QRCode from 'qrcode';
 import type { VaccineRecord, VaxieProfile } from '../types/vaxie';
 
 /**
- * Gera PDF bilíngue (PT/EN) do Passaporte Vacinal com QR Code de verificação.
+ * Gera PDF bilíngue (PT/EN) do Passaporte Vacinal .
  */
 export async function exportPassportPdf(profile: VaxieProfile, records: VaccineRecord[]) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -16,23 +15,13 @@ export async function exportPassportPdf(profile: VaxieProfile, records: VaccineR
   doc.setFontSize(10);
   doc.text('Passaporte Digital de Saúde · HL7 FHIR Immunization Ready', 16, 24);
 
-  const qrPayload = JSON.stringify({
-    vaxie: 1,
-    name: profile.name,
-    doc: profile.documentId,
-    country: profile.country,
-    count: records.length,
-  });
-  const qrUrl = await QRCode.toDataURL(qrPayload, { width: 140, margin: 1 });
-  doc.addImage(qrUrl, 'PNG', 162, 42, 32, 32);
-
   doc.setTextColor(36, 52, 52);
   doc.setFontSize(13);
   doc.text(`Holder / Titular: ${profile.name}`, 16, 48);
   doc.setFontSize(10);
   doc.text(`Birth Date / Nascimento: ${profile.birthDate}`, 16, 56);
   doc.text(`Country / País: ${profile.country}`, 16, 63);
-  doc.text(`Document / Documento: ${profile.documentId}`, 16, 70);
+  doc.text(`Document / Documento: ${profile.documentId?.trim() || '—'}`, 16, 70);
 
   doc.setDrawColor(204, 227, 226);
   doc.line(16, 80, 194, 80);

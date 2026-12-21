@@ -79,3 +79,11 @@ Fonte: protótipo no Figma (arquivo "Project for a Vaccination Tracking App"). O
 - Elevação: `--vx-elev-1` reduzida (sombra curta, 3px de offset, opacidade ≤ 0,14) e aplicada a cartões e listas. Decisão do projeto: manter sombra discreta, não cartões sem sombra.
 - Cartão "Você está aqui": `.vx-age` (pino âmbar, idade em `--text-title-page`, botão de ícone para ir à idade).
 - Proibido `!important` e `style={{}}` fora de valores dinâmicos (`objectPosition` em `VaxieScene`). Toasts usam `body .pm-toast*` para vencer a especificidade do DS.
+
+## Revisão better-interface (dez/2026)
+
+- Foco: `--focus` usa `--vaxie-teal-700` (≥ 3:1 sobre o fundo claro e sobre o âmbar).
+- Legendas sobre o cartão de marca em branco sólido (a 86% davam 4,1:1).
+- Movimento de folha e toast sem overshoot: `cubic-bezier(0.2, 0, 0, 1)`.
+- `:hover` do botão principal só em `@media (hover: hover)`.
+- Tokens de fase redefinem o fundo também no bloco escuro (var() resolve no `:root`). O tema escuro segue sem chave de ativação no app.

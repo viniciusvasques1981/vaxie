@@ -112,7 +112,7 @@ export default function App() {
   const healthFileRef = useRef<HTMLInputElement>(null);
 
   const [pfName, setPfName] = useState('');
-  const [pfBirthDate, setPfBirthDate] = useState('1995-01-01');
+  const [pfBirthDate, setPfBirthDate] = useState('');
   const [pfCountry, setPfCountry] = useState('Brazil');
   const [pfDocument, setPfDocument] = useState('');
   const [pfCnsNumber, setPfCnsNumber] = useState('');
@@ -157,7 +157,7 @@ export default function App() {
     } else {
       setEditingProfileId(null);
       setPfName('');
-      setPfBirthDate('1995-01-01');
+      setPfBirthDate('');
       setPfCountry('Brasil');
       setPfDocument('');
       setPfCnsNumber('');
@@ -176,11 +176,15 @@ export default function App() {
       toasts.push({ title: 'Informe o nome completo do perfil', tone: 'alert' });
       return;
     }
+    if (!pfBirthDate) {
+      toasts.push({ title: 'Informe a data de nascimento do perfil', tone: 'alert' });
+      return;
+    }
     const payload = {
       name: pfName.trim(),
-      birthDate: pfBirthDate || '1995-01-01',
+      birthDate: pfBirthDate,
       country: pfCountry.trim() || 'Brasil',
-      documentId: pfDocument.trim() || 'SUS-LOCAL',
+      documentId: pfDocument.trim(),
       cnsNumber: pfCnsNumber.trim() || undefined,
       role: pfRole,
       lifeStage: pfLifeStage,
@@ -240,7 +244,10 @@ export default function App() {
     return (
       <>
         <ToastRegion toasts={toasts} />
-        <OnboardingScreen onSuccess={(msg) => toasts.push({ title: msg, tone: 'success' })} />
+        <OnboardingScreen
+          onSuccess={(msg) => toasts.push({ title: msg, tone: 'success' })}
+          onError={(msg) => toasts.push({ title: msg, tone: 'alert' })}
+        />
       </>
     );
   }
@@ -601,7 +608,7 @@ export default function App() {
             title="Termos de uso e privacidade"
             chevron
             onClick={() =>
-              toasts.push({ title: 'Termos de uso e LGPD: dados criptografados localmente', tone: 'info' })
+              toasts.push({ title: 'Termos de uso e LGPD: os dados ficam salvos só neste aparelho.', tone: 'info' })
             }
           />
           <ListItem
@@ -639,11 +646,11 @@ export default function App() {
           </>
         }
       >
-        <TextField label="Nome completo" value={pfName} onChange={setPfName} placeholder="Ex.: Ellen Peartree" />
+        <TextField label="Nome completo" value={pfName} onChange={setPfName} placeholder="Nome e sobrenome" />
         <DatePicker label="Data de nascimento" value={pfBirthDate} onChange={setPfBirthDate} />
         <TextField label="País" value={pfCountry} onChange={setPfCountry} placeholder="Brasil" />
-        <TextField label="CPF ou passaporte" value={pfDocument} onChange={setPfDocument} placeholder="123.456.789-00" />
-        <TextField label="Cartão do SUS (CNS)" value={pfCnsNumber} onChange={setPfCnsNumber} placeholder="704 2087 1635 0001" />
+        <TextField label="CPF ou passaporte" value={pfDocument} onChange={setPfDocument} placeholder="000.000.000-00" />
+        <TextField label="Cartão do SUS (CNS)" value={pfCnsNumber} onChange={setPfCnsNumber} placeholder="000 0000 0000 0000" />
         <VaxieChoice<ProfileRole> label="Tipo de perfil" options={ROLE_OPTIONS} value={pfRole} onChange={setPfRole} />
         <VaxieChoice<LifeStage>
           label="Ciclo de vida (calendário SUS)"
@@ -789,7 +796,7 @@ export default function App() {
                 clearAllLocalData();
                 setClearSheetOpen(false);
                 setProfileSheetOpen(false);
-                toasts.push({ title: 'Dados locais apagados', tone: 'error' });
+                toasts.push({ title: 'Dados locais apagados', tone: 'info' });
               }}
             >
               Apagar

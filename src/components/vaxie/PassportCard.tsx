@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import QRCode from 'qrcode';
+import React, { useMemo } from 'react';
 import {
   Cake,
   GlobeHemisphereWest,
@@ -17,7 +16,6 @@ export interface PassportCardProps {
   cnsNumber?: string;
   bloodType?: string;
   avatarUrl?: string;
-  qrPayload: string;
 }
 
 function formatBrDate(iso: string): string {
@@ -58,10 +56,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
   cnsNumber,
   bloodType,
   avatarUrl,
-  qrPayload,
 }) => {
-  const [qrDataUrl, setQrDataUrl] = useState<string>('');
-
   const brDate = useMemo(() => formatBrDate(birthDate), [birthDate]);
   const brCountry = useMemo(() => formatCountryBr(country), [country]);
   const cnsDisplay = cnsNumber?.trim() || 'Não informado';
@@ -72,20 +67,6 @@ export const PassportCard: React.FC<PassportCardProps> = ({
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() ?? '')
     .join('');
-
-  useEffect(() => {
-    let active = true;
-    QRCode.toDataURL(qrPayload, {
-      width: 96,
-      margin: 1,
-      color: { dark: '#142626', light: '#FFFFFF' },
-    }).then((url) => {
-      if (active) setQrDataUrl(url);
-    });
-    return () => {
-      active = false;
-    };
-  }, [qrPayload]);
 
   return (
     <article className="vx-container is-brand">
@@ -131,7 +112,7 @@ export const PassportCard: React.FC<PassportCardProps> = ({
         )}
       </div>
 
-      {/* Dados civis + QR Code Vaxie */}
+      {/* Dados civis */}
       <div className="vx-row">
         <div className="vx-stack is-grow">
           <span className="vx-fact">
@@ -141,11 +122,8 @@ export const PassportCard: React.FC<PassportCardProps> = ({
             <GlobeHemisphereWest size={17} /> {brCountry}
           </span>
           <span className="vx-fact">
-            <IdentificationCard size={17} /> CPF: {documentId}
+            <IdentificationCard size={17} /> CPF: {documentId?.trim() || 'Não informado'}
           </span>
-        </div>
-        <div className="vx-qr">
-          {qrDataUrl ? <img src={qrDataUrl} alt={`QR Code de ${name}`} width="100%" height="100%" /> : null}
         </div>
       </div>
 
